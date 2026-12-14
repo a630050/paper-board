@@ -425,8 +425,6 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .nmodal-foot .nbtn.danger{color:var(--danger)}
 .nmodal-foot .nbtn.danger:hover{background:rgba(220,38,38,.08)}
 .nmodal-meta{font-size:10.5px;color:var(--dim)}
-.appfoot{padding:2px 84px 6px;text-align:center;font-size:11px;line-height:1.4;color:var(--dim)}
-.appfoot button{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .noticecard{border-radius:14px;border:1px solid rgba(217,119,6,.35);background:color-mix(in srgb,#fef3c7 55%,var(--surface));padding:11px 13px;font-size:12px;line-height:1.65;color:var(--text)}
 .noticecard b{color:#b45309}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -452,7 +450,6 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
     </div>
   </header>
   <main id="main"></main>
-  <footer class="appfoot">所有資料僅於本機瀏覽器處理並儲存於瀏覽器本機空間（不上傳雲端）；清除瀏覽器「Cookie 與網站資料」或使用無痕模式可能導致資料清空，請定期 <button type="button" data-banner="open-data">匯出 JSON 備份</button>。</footer>
 </div>
 <div id="drawerroot"></div>
 <div id="batchroot"></div>
@@ -1902,7 +1899,8 @@ function settingsPaneHTML(tab) {
       + '<div><label class="flabel" for="sp-focus">專注</label><input id="sp-focus" type="number" min="1" max="180" class="finput" data-spomo="focus" value="' + s.pomodoro.focus + '" /></div>'
       + '<div><label class="flabel" for="sp-short">短休息</label><input id="sp-short" type="number" min="1" max="60" class="finput" data-spomo="short" value="' + s.pomodoro.short + '" /></div>'
       + '<div><label class="flabel" for="sp-long">長休息</label><input id="sp-long" type="number" min="1" max="90" class="finput" data-spomo="long" value="' + s.pomodoro.long + '" /></div>'
-      + "</div></div>";
+      + "</div></div>"
+      + '<div class="noticecard"><b>本機儲存提醒：</b>本看板所有工作、筆記與設定皆僅於本機瀏覽器處理，儲存在瀏覽器本機空間（不上傳雲端）。若清除瀏覽器的「Cookie 與其他網站資料」、重置瀏覽器或使用無痕模式，資料將會清空，請定期至「資料與備份」匯出 JSON。</div>';
   }
   if (tab === "quadrants") {
     return '<div class="card"><div class="row"><h3>四象限名稱與配色</h3><span class="spacer"></span>'
