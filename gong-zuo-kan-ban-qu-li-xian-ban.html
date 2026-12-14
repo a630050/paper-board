@@ -182,7 +182,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .chip:hover{color:var(--text)}
 .chip.active{background:var(--text);color:var(--bg);box-shadow:none}
 .selects{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.sel{border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:6px 10px;min-height:32px;font-size:12px;font-weight:600;outline:none}
+select.sel{border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:6px 10px;min-height:32px;font-size:12px;font-weight:600;outline:none}
 .rows{list-style:none;margin:12px 0 0;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:20px;background:var(--surface)}
 .rows li{display:flex;align-items:center;gap:12px;padding:9px 14px}
 .rows li+li{border-top:1px solid var(--border)}
@@ -355,64 +355,76 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .tomatobadge{position:absolute;right:-8px;top:-8px;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:2px 6px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
 @keyframes tomato-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .tomato-running{animation:tomato-pulse 2s ease-in-out infinite}
-/* ===== 常駐筆記板（左下角浮動按鈕 + 全螢幕板塊 + 彈出編輯） ===== */
+/* ===== 筆記板（左下角浮動按鈕 + 全螢幕板塊 + 低飽和彈出編輯） ===== */
 .notesfab{position:fixed;left:16px;z-index:40;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .notesbtn{position:relative;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:999px;border:1px solid var(--border);background:var(--surface);box-shadow:0 16px 32px rgba(0,0,0,.22);transition:transform .15s}
 .notesbtn:hover{transform:scale(1.06)}
-.notesbadge{position:absolute;left:-6px;top:-6px;min-width:20px;border-radius:999px;background:var(--text);color:var(--bg);padding:2px 6px;font-size:10px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 .notesboard{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background-color:var(--bg);
   background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:22px 22px;animation:fade-in .18s ease-out}
 @keyframes fade-in{from{opacity:0;transform:scale(.99)}to{opacity:1;transform:none}}
-.nbhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg)}
-.nbhead h2{margin:0;font-family:var(--font-display);font-size:19px;font-weight:900;display:inline-flex;align-items:center;gap:8px}
+.nbhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg)}
+.nbhead h2{margin:0;font-family:var(--font-display);font-size:18px;font-weight:900;display:inline-flex;align-items:center;gap:8px}
 .nbsub{font-size:11px;color:var(--dim)}
 .nbtools{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.nbbody{flex:1;min-height:0;overflow-y:auto;padding:18px 22px 36px}
-.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),1fr));gap:16px;align-items:start;max-width:1680px;margin:0 auto}
-.ncard{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;user-select:none;
-  border-radius:6px 6px 18px 6px;padding:14px 14px 12px;color:#292524;background:var(--nc);
-  box-shadow:0 1px 3px rgba(60,45,20,.14),0 10px 22px -10px rgba(60,45,20,.36);transition:transform .16s,box-shadow .16s}
-.ncard:hover{transform:translateY(-3px);box-shadow:0 3px 6px rgba(60,45,20,.18),0 16px 30px -10px rgba(60,45,20,.45)}
-.ncard.pinned{box-shadow:inset 0 4px 0 #d97706,0 1px 3px rgba(60,45,20,.14),0 10px 22px -10px rgba(60,45,20,.36)}
-.ncard .ntape{position:absolute;left:50%;top:-5px;height:10px;width:40px;transform:translateX(-50%) rotate(-1.5deg);border-radius:2px;background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.ncard-tl,.ncard-tr{position:absolute;top:7px;z-index:4;display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .15s}
-.ncard-tl{left:7px}.ncard-tr{right:7px}
+.nbbody{flex:1;min-height:0;overflow-y:auto;padding:22px 22px 36px}
+.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(212px,100%),1fr));gap:16px 14px;align-items:start;max-width:1680px;margin:0 auto}
+.ncard{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;cursor:pointer;user-select:none;
+  border-radius:8px 8px 14px 8px;padding:11px 12px 9px;color:var(--text);
+  background:color-mix(in srgb,var(--nc) 38%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--nc) 55%,var(--border));
+  box-shadow:0 1px 2px rgba(60,45,20,.08),0 6px 14px -8px rgba(60,45,20,.24);transition:transform .16s,box-shadow .16s}
+.ncard:hover{transform:translateY(-2px);box-shadow:0 3px 6px rgba(60,45,20,.12),0 12px 22px -10px rgba(60,45,20,.32)}
+.ncard.pinned{border-top:3px solid #d97706}
+.ncard-tl,.ncard-tr{position:absolute;top:-11px;z-index:5;display:flex;align-items:center;gap:3px;opacity:0;transition:opacity .15s}
+.ncard-tl{left:-8px}.ncard-tr{right:-8px}
 .ncard:hover .ncard-tl,.ncard:focus-within .ncard-tl,.ncard:hover .ncard-tr,.ncard:focus-within .ncard-tr,.ncard.confirming .ncard-tr{opacity:1}
 .ncard.pinned .ncard-tr{opacity:1}
 .ncard.pinned .ncard-tr .ndelbtn{opacity:0;transition:opacity .15s}
 .ncard.pinned:hover .ncard-tr .ndelbtn,.ncard.pinned:focus-within .ncard-tr .ndelbtn,.ncard.confirming .ncard-tr .ndelbtn{opacity:1}
-@media(hover:none){.ncard-tl,.ncard-tr,.ncard.pinned .ncard-tr .ndelbtn{opacity:.9}}
-.nact{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;
-  background:rgba(255,255,255,.88);color:#292524;font-size:11px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.16)}
-.nact:hover{background:#fff;transform:scale(1.06)}
-.nact.copied{background:#047857;color:#fff}
-.nact.star{color:#78716c}.nact.star.on{color:#d97706;background:rgba(255,255,255,.95)}
-.nact.del:hover{background:#fee2e2;color:#b91c1c}
-.nact.delconfirm{background:#dc2626;color:#fff;padding:0 9px}
-.ncard h3{margin:0;padding:24px 0 0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;
+@media(hover:none){.ncard-tl,.ncard-tr,.ncard.pinned .ncard-tr .ndelbtn{opacity:.92}}
+.nact{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.nact:hover{transform:scale(1.06)}
+.nact.copied{background:#047857;border-color:#047857;color:#fff}
+.nact.star{color:var(--dim)}.nact.star.on{color:#d97706}
+.nact.del:hover{background:#fee2e2;border-color:#fecaca;color:#b91c1c}
+.nact.delconfirm{background:#dc2626;border-color:#dc2626;color:#fff;padding:0 8px}
+.ncard h3{margin:0;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ncard-body{margin:0;font-size:12.5px;line-height:1.55;min-height:1.55em;color:#44403c;white-space:pre-wrap;overflow-wrap:anywhere;
+.ncard-body{margin:0;font-size:11.5px;line-height:1.5;min-height:1.5em;color:color-mix(in srgb,var(--text) 78%,transparent);white-space:pre-wrap;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.ncard-body.empty{color:#78716c;font-style:italic}
-.ncard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;font-size:10px;color:#57534e;opacity:.8}
-.nmodal-overlay{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
-.nmodal{width:100%;max-width:640px;max-height:88dvh;display:flex;flex-direction:column;border-radius:20px;background:var(--nc);color:#292524;
-  box-shadow:0 32px 64px rgba(0,0,0,.38);animation:pop-zoom .18s cubic-bezier(.2,.9,.3,1.08)}
-@keyframes pop-zoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-.nmodal-head{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
-.nmodal-title{flex:1;min-width:0;border:none;border-radius:10px;background:rgba(255,255,255,.35);padding:8px 12px;font-family:var(--font-display);font-size:19px;font-weight:900;color:#1c1917;outline:none}
-.nmodal-title:focus{background:rgba(255,255,255,.72);box-shadow:0 0 0 2px rgba(0,0,0,.18)}
-.nmodal-body{flex:1;min-height:0;padding:4px 16px 12px;display:flex;flex-direction:column}
-.nmodal-text{flex:1;width:100%;min-height:260px;resize:vertical;border:none;border-radius:12px;background:rgba(255,255,255,.42);padding:12px 14px;font-size:14px;line-height:1.7;color:#1c1917;outline:none}
-.nmodal-text:focus{background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.15)}
-.nmodal-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid rgba(0,0,0,.08)}
-.nmodal-foot .nbtn{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px;min-height:34px;font-size:12px;font-weight:700;background:rgba(255,255,255,.72);color:#1c1917}
-.nmodal-foot .nbtn:hover{background:#fff}
-.nmodal-foot .nbtn.primary{background:#1c1917;color:#fff}
-.nmodal-foot .nbtn.star.on{background:#d97706;color:#fff}
-.nmodal-foot .nbtn.danger{color:#b91c1c}
-.nmodal-foot .nbtn.danger:hover{background:#fee2e2}
-.nmodal-meta{font-size:11px;color:#57534e}
+.ncard-body.empty{color:var(--dim);font-style:italic}
+.ncard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;font-size:9.5px;color:var(--dim)}
+.nmodal-overlay{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,16,12,.42);backdrop-filter:blur(3px)}
+.nmodal-overlay.full{padding:0}
+.nmodal{width:100%;max-width:560px;max-height:84dvh;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);border-top:4px solid var(--nc);
+  box-shadow:0 24px 56px rgba(0,0,0,.26);animation:pop-zoom .16s cubic-bezier(.2,.9,.3,1.06)}
+.nmodal.full{max-width:100%;height:100%;max-height:100%;border-radius:0;border-left:none;border-right:none;border-bottom:none}
+@keyframes pop-zoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.nmodal-head{display:flex;align-items:center;gap:6px;padding:10px 12px 8px 14px;
+  background:color-mix(in srgb,var(--nc) 18%,var(--surface));border-bottom:1px solid var(--border)}
+.nmodal-title{flex:1;min-width:0;border:1px solid transparent;border-radius:8px;background:transparent;padding:5px 8px;margin-left:-8px;
+  font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--text);outline:none}
+.nmodal-title:hover{border-color:var(--border)}
+.nmodal-title:focus{border-color:var(--accent);background:var(--surface)}
+.nmodal-hbtn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0;border-radius:999px;color:var(--dim)}
+.nmodal-hbtn:hover{background:rgba(0,0,0,.08);color:var(--text)}
+.nmodal-body{flex:1;min-height:0;padding:12px 14px;display:flex;flex-direction:column}
+.nmodal-text{flex:1;width:100%;min-height:220px;resize:none;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);
+  padding:10px 12px;font-size:13px;line-height:1.68;color:var(--text);outline:none}
+.nmodal-text:focus{border-color:var(--accent);background:var(--surface)}
+.nmodal-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 14px;border-top:1px solid var(--border);background:var(--surface)}
+.nmodal-foot .swatches{gap:5px}
+.nmodal-foot .swatch{width:19px;height:19px;min-width:19px;min-height:19px;border-width:1.5px}
+.nmodal-foot .nbtn{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;min-height:28px;font-size:11.5px;font-weight:700;
+  border:1px solid var(--border);background:var(--surface-alt);color:var(--text)}
+.nmodal-foot .nbtn:hover{background:var(--bg)}
+.nmodal-foot .nbtn.primary{background:var(--text);border-color:var(--text);color:var(--bg)}
+.nmodal-foot .nbtn.star.on{background:#fef3c7;border-color:#f59e0b;color:#b45309}
+.nmodal-foot .nbtn.danger{color:var(--danger)}
+.nmodal-foot .nbtn.danger:hover{background:rgba(220,38,38,.08)}
+.nmodal-meta{font-size:10.5px;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -619,14 +631,20 @@ function tomatoSvg(size) {
     + '<circle cx="24" cy="28" r="16" fill="#e4572e"/>'
     + '<ellipse cx="18" cy="22" rx="5" ry="3.4" fill="#ff8a5c" opacity="0.8" transform="rotate(-24 18 22)"/></svg>';
 }
-function notebookSvg(size) {
+function notebookSvg(size, count) {
+  const showNum = typeof count === "number" && count > 0;
+  const label = count > 99 ? "99+" : String(count);
+  const fs = label.length >= 3 ? 10 : label.length === 2 ? 12 : 13;
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">'
     + '<rect x="11" y="7" width="28" height="34" rx="4" fill="#d97706"/>'
     + '<rect x="14" y="9" width="23" height="30" rx="2.5" fill="#fef3c7"/>'
     + '<rect x="9" y="13" width="6" height="3" rx="1.5" fill="#78350f"/>'
     + '<rect x="9" y="22.5" width="6" height="3" rx="1.5" fill="#78350f"/>'
     + '<rect x="9" y="32" width="6" height="3" rx="1.5" fill="#78350f"/>'
-    + '<path d="M19 16h13M19 22h13M19 28h9" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    + (showNum
+      ? '<text x="25.5" y="28.5" text-anchor="middle" fill="#92400e" font-size="' + fs + '" font-weight="800" font-family="system-ui,sans-serif">' + label + "</text>"
+      : '<path d="M19 16h13M19 22h13M19 28h9" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/>')
+    + "</svg>";
 }
 
 /* ===================== 資料正規化（所有外部輸入都先經過這裡） ===================== */
@@ -1910,7 +1928,7 @@ function settingsPaneHTML(tab) {
       + '<p class="desc">可只匯出設定當範本分享，或連同所有工作內容一起完整備份。</p>'
       + '<div class="row">'
       + '<label class="checkline"><input type="checkbox" data-exp="settings"' + (modal.exportSettings ? " checked" : "") + " /> 包含設定（象限、分類、主題、番茄鐘）</label>"
-      + '<label class="checkline"><input type="checkbox" data-exp="data"' + (modal.exportData ? " checked" : "") + " /> 包含工作與筆記內容（" + state.tasks.length + " 件工作、" + state.notes.length + " 則筆記）</label>"
+      + '<label class="checkline"><input type="checkbox" data-exp="data"' + (modal.exportData ? " checked" : "") + " /> 包含工作與筆記板內容（" + state.tasks.length + " 件工作、" + state.notes.length + " 則筆記）</label>"
       + '</div><div class="row">'
       + '<button type="button" class="btn primary" data-settings="export-json">' + icon("download", 15) + " 匯出 JSON</button>"
       + '<button type="button" class="btn" data-settings="import-json">' + icon("upload", 15) + " 匯入 JSON⋯</button>"
@@ -1943,7 +1961,7 @@ function settingsPaneHTML(tab) {
     + "<tr><td><kbd>@等待</kbd> <kbd>@進行中</kbd></td><td>設定初始狀態</td></tr>"
     + "</table></div>"
     + '<div class="card"><h3>鍵盤快捷鍵</h3><table class="keys">'
-    + "<tr><td><kbd>B</kbd></td><td>開啟／關閉常駐筆記板</td></tr>"
+    + "<tr><td><kbd>B</kbd></td><td>開啟／關閉筆記板</td></tr>"
     + "<tr><td><kbd>N</kbd></td><td>在目前象限快速新增工作</td></tr>"
     + "<tr><td><kbd>/</kbd></td><td>聚焦搜尋框</td></tr>"
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>開啟命令面板（快速搜尋、切換密度／主題、匯入匯出）</td></tr>"
@@ -1969,7 +1987,7 @@ function importModalHTML() {
       + '<div class="statgrid">'
       + '<div class="stat"><b>' + (p.settings ? "有" : "無") + "</b><span>設定組態</span></div>"
       + '<div class="stat"><b>' + (p.tasks ? p.tasks.length : 0) + "</b><span>工作筆數</span></div>"
-      + '<div class="stat"><b>' + (p.notes ? p.notes.length : 0) + "</b><span>常駐筆記</span></div>"
+      + '<div class="stat"><b>' + (p.notes ? p.notes.length : 0) + "</b><span>筆記板</span></div>"
       + (previewMerge ? '<div class="stat"><b>+' + previewMerge.added + "</b><span>工作新增</span></div>" : "")
       + "</div>"
       + (p.skipped ? '<p class="desc" style="margin-top:8px;color:var(--danger)">已自動略過 ' + p.skipped + " 筆格式不完整的資料。</p>" : "")
@@ -1992,7 +2010,7 @@ function importModalHTML() {
 function paletteItems(q) {
   const kw = q.trim().toLowerCase();
   const cmds = [
-    { group: "常用動作", id: "cmd:notes", label: "開啟常駐筆記板", hint: "B", run: () => openNotesBoard() },
+    { group: "常用動作", id: "cmd:notes", label: "開啟筆記板", hint: "B", run: () => openNotesBoard() },
     { group: "常用動作", id: "cmd:new", label: "新增工作（開啟詳情）", hint: "N", run: () => openNewTask(maxQuad || "q1") },
     { group: "常用動作", id: "cmd:export", label: "匯出 JSON（設定與內容）", hint: "", run: () => openSettings("data") },
     { group: "常用動作", id: "cmd:import", label: "匯入 JSON⋯", hint: "", run: () => openImportPicker() },
@@ -2048,6 +2066,7 @@ let notesOpen = false;
 let noteSearch = "";
 let noteFilter = "all";       // "all" | "pinned"
 let noteModalId = null;       // 雙擊彈出中的筆記 id
+let noteModalFull = false;    // 彈出視窗是否滿版展開
 let noteConfirmDelId = null;  // 卡片右上角待確認刪除的筆記 id
 let noteCopiedId = null;      // 剛複製完成的筆記 id（短暫顯示打勾）
 let lastNoteEditKey = "", lastNoteEditAt = 0;
@@ -2076,10 +2095,11 @@ function createNote() {
     id: newTaskId(), title: "", content: "", color: nextNoteColor(),
     pinned: false, openCount: 0, lastOpenedAt: 0, createdAt: now, updatedAt: now
   });
-  pushUndo("新增常駐筆記");
+  pushUndo("新增筆記");
   state.notes.push(n);
   saveState();
   noteModalId = n.id;
+  noteModalFull = false;
   renderNotesFab();
   renderNotesBoard();
   const el = document.getElementById("nmodal-title");
@@ -2094,6 +2114,7 @@ function openNoteModal(id) {
   n.lastOpenedAt = Date.now();
   saveState();
   noteModalId = id;
+  noteModalFull = false;
   noteConfirmDelId = null;
   renderNotesBoard();
   const el = document.getElementById("nmodal-text");
@@ -2107,6 +2128,7 @@ function closeNoteModal() {
     saveState();
   }
   noteModalId = null;
+  noteModalFull = false;
   renderNotesFab();
   renderNotesBoard();
 }
@@ -2175,9 +2197,8 @@ function copyNoteText(id) {
 function renderNotesFab() {
   const root = document.getElementById("notesfabroot");
   if (!root) return;
-  root.innerHTML = '<div class="notesfab"><button type="button" class="notesbtn" data-notes="open" title="常駐筆記板（快捷鍵 B）" aria-label="開啟常駐筆記板">'
-    + notebookSvg(30)
-    + (state.notes.length ? '<span class="notesbadge">' + state.notes.length + "</span>" : "")
+  root.innerHTML = '<div class="notesfab"><button type="button" class="notesbtn" data-notes="open" title="筆記板（快捷鍵 B）" aria-label="開啟筆記板（目前 ' + state.notes.length + ' 則）">'
+    + notebookSvg(32, state.notes.length)
     + "</button></div>";
 }
 function renderNotesBoard() {
@@ -2191,9 +2212,9 @@ function renderNotesBoard() {
   if (kwLow) list = list.filter(n => (n.title + " " + n.content).toLowerCase().includes(kwLow));
   const pinnedCount = state.notes.filter(n => n.pinned).length;
 
-  let h = '<div class="notesboard" role="dialog" aria-modal="true" aria-label="常駐筆記板">'
-    + '<div class="nbhead"><div><h2>' + notebookSvg(24) + " 常駐筆記板</h2>"
-    + '<div class="nbsub">常用文字庫 · 星號強制置頂，其餘依點開頻率自動靠前（編輯不影響計數）· 雙擊展開編輯</div></div>'
+  let h = '<div class="notesboard" role="dialog" aria-modal="true" aria-label="筆記板">'
+    + '<div class="nbhead"><div><h2>' + notebookSvg(22) + " 筆記板</h2>"
+    + '<div class="nbsub">星號置頂，其餘依點開頻率靠前（編輯不影響計數）· 雙擊展開編輯</div></div>'
     + '<div class="nbtools">'
     + '<div class="chips">'
     + '<button type="button" class="chip' + (noteFilter === "all" ? " active" : "") + '" data-nfilter="all">全部 ' + state.notes.length + "</button>"
@@ -2207,7 +2228,7 @@ function renderNotesBoard() {
 
   if (!list.length) {
     h += '<div class="emptybox" style="max-width:520px;margin:48px auto">' + notebookSvg(40)
-      + '<p class="big">' + (state.notes.length ? "找不到符合條件的筆記" : "還沒有常駐筆記") + "</p>"
+      + '<p class="big">' + (state.notes.length ? "找不到符合條件的筆記" : "筆記板目前是空的") + "</p>"
       + '<p>把常用的回覆範本、帳號資訊、公文語句或常用連結貼在這裡，隨時一鍵複製。</p>'
       + '<button type="button" class="btn primary" style="margin-top:12px" data-notes="new">' + icon("plus", 15) + " 建立第一則筆記</button></div>";
   } else {
@@ -2215,16 +2236,15 @@ function renderNotesBoard() {
       const confirming = noteConfirmDelId === n.id;
       const copied = noteCopiedId === n.id;
       return '<article class="ncard' + (n.pinned ? " pinned" : "") + (confirming ? " confirming" : "") + '" tabindex="0" data-ncard="' + n.id + '" style="--nc:' + colorBg(n.color) + '">'
-        + '<span class="ntape" aria-hidden="true"></span>'
         + '<div class="ncard-tl">'
-        + '<button type="button" class="nact' + (copied ? " copied" : "") + '" data-ncopy="' + n.id + '" title="複製標題與內容">' + icon(copied ? "check" : "copy", 12) + (copied ? " 已複製" : " 複製") + "</button>"
+        + '<button type="button" class="nact' + (copied ? " copied" : "") + '" data-ncopy="' + n.id + '" title="複製標題與內容">' + icon(copied ? "check" : "copy", 11) + (copied ? " 已複製" : " 複製") + "</button>"
         + "</div>"
         + '<div class="ncard-tr">'
-        + '<button type="button" class="nact star' + (n.pinned ? " on" : "") + '" data-npin="' + n.id + '" title="' + (n.pinned ? "取消置頂" : "星號置頂") + '" aria-label="星號置頂">' + icon(n.pinned ? "starfill" : "star", 13) + "</button>"
+        + '<button type="button" class="nact star' + (n.pinned ? " on" : "") + '" data-npin="' + n.id + '" title="' + (n.pinned ? "取消置頂" : "星號置頂") + '" aria-label="星號置頂">' + icon(n.pinned ? "starfill" : "star", 11) + "</button>"
         + (confirming
           ? '<button type="button" class="nact delconfirm" data-ndel-ok="' + n.id + '">確認刪除</button>'
             + '<button type="button" class="nact" data-ndel-cancel="' + n.id + '">取消</button>'
-          : '<button type="button" class="nact del ndelbtn" data-ndel-ask="' + n.id + '" title="刪除" aria-label="刪除筆記">' + icon("x", 13) + "</button>")
+          : '<button type="button" class="nact del ndelbtn" data-ndel-ask="' + n.id + '" title="刪除" aria-label="刪除筆記">' + icon("x", 11) + "</button>")
         + "</div>"
         + "<h3>" + (n.title ? highlight(n.title, kw) : '<span style="opacity:.45">未命名筆記</span>') + "</h3>"
         + '<p class="ncard-body' + (n.content.trim() ? "" : " empty") + '">' + (n.content.trim() ? highlight(n.content, kw) : "雙擊輸入內容⋯") + "</p>"
@@ -2238,19 +2258,20 @@ function renderNotesBoard() {
   const active = noteModalId != null ? noteById(noteModalId) : null;
   if (active) {
     const copied = noteCopiedId === active.id;
-    h += '<div class="nmodal-overlay" data-nmodal-bg="1"><div class="nmodal" role="dialog" aria-modal="true" aria-label="編輯筆記" style="--nc:' + colorBg(active.color) + '">'
+    h += '<div class="nmodal-overlay' + (noteModalFull ? " full" : "") + '" data-nmodal-bg="1"><div class="nmodal' + (noteModalFull ? " full" : "") + '" role="dialog" aria-modal="true" aria-label="編輯筆記" style="--nc:' + colorBg(active.color) + '">'
       + '<div class="nmodal-head">'
       + '<input id="nmodal-title" class="nmodal-title" data-nfield="title" value="' + esc(active.title) + '" placeholder="輸入筆記標題⋯" maxlength="300" />'
-      + '<button type="button" class="closebtn" data-notes="close-modal" title="關閉（Esc）" aria-label="關閉筆記">' + icon("x", 17) + "</button></div>"
+      + '<button type="button" class="nmodal-hbtn" data-notes="toggle-full" title="' + (noteModalFull ? "還原視窗大小" : "展開滿版") + '" aria-label="' + (noteModalFull ? "還原視窗大小" : "展開滿版") + '">' + icon(noteModalFull ? "minimize" : "maximize", 15) + "</button>"
+      + '<button type="button" class="nmodal-hbtn" data-notes="close-modal" title="關閉（Esc）" aria-label="關閉筆記">' + icon("x", 16) + "</button></div>"
       + '<div class="nmodal-body">'
       + '<textarea id="nmodal-text" class="nmodal-text" data-nfield="content" placeholder="貼上常用文字、範本、備忘內容⋯">' + esc(active.content) + "</textarea></div>"
       + '<div class="nmodal-foot">'
       + '<div class="swatches">' + COLORS.map(c => '<button type="button" class="swatch' + (active.color === c.id ? " sel" : "") + '" style="background:' + c.bg + '" data-ncolor="' + c.id + '" title="' + c.label + '"></button>').join("") + "</div>"
-      + '<button type="button" class="nbtn star' + (active.pinned ? " on" : "") + '" data-npin="' + active.id + '">' + icon(active.pinned ? "starfill" : "star", 13) + (active.pinned ? " 已置頂" : " 星號置頂") + "</button>"
-      + '<button type="button" class="nbtn" data-ncopy="' + active.id + '">' + icon(copied ? "check" : "copy", 13) + (copied ? " 已複製" : " 複製全文") + "</button>"
+      + '<button type="button" class="nbtn star' + (active.pinned ? " on" : "") + '" data-npin="' + active.id + '">' + icon(active.pinned ? "starfill" : "star", 12) + (active.pinned ? " 已置頂" : " 置頂") + "</button>"
+      + '<button type="button" class="nbtn" data-ncopy="' + active.id + '">' + icon(copied ? "check" : "copy", 12) + (copied ? " 已複製" : " 複製") + "</button>"
       + '<span class="spacer"></span>'
-      + '<span class="nmodal-meta">已開啟 ' + active.openCount + " 次 · " + active.content.length + " 字</span>"
-      + '<button type="button" class="nbtn danger" data-ndel-modal="' + active.id + '">' + icon("trash", 13) + " 刪除</button>"
+      + '<span class="nmodal-meta">開啟 ' + active.openCount + " 次 · " + active.content.length + " 字</span>"
+      + '<button type="button" class="nbtn danger" data-ndel-modal="' + active.id + '">' + icon("trash", 12) + " 刪除</button>"
       + '<button type="button" class="nbtn primary" data-notes="close-modal">完成</button>'
       + "</div></div></div>";
   }
@@ -2336,6 +2357,7 @@ document.addEventListener("click", e => {
     else if (act === "close") closeNotesBoard();
     else if (act === "new") createNote();
     else if (act === "close-modal") closeNoteModal();
+    else if (act === "toggle-full") { noteModalFull = !noteModalFull; renderNotesBoard(); }
     return;
   }
   if (e.target.hasAttribute && e.target.hasAttribute("data-nmodal-bg")) { closeNoteModal(); return; }
@@ -2843,13 +2865,15 @@ function runSelfTest() {
     eq(parseDateToken("+3d", fixedNow), "2026-12-17");
     eq(parseEstToken("1.5h"), 90);
   });
-  test("JSON 匯出與 v2 匯入解析", () => {
+  test("JSON 匯出與 v2 匯入解析（含設定、工作與筆記板）", () => {
     const exp = buildExport({ settings: true, data: true });
     eq(exp.app, APP_ID);
     eq(exp.schemaVersion, SCHEMA_VERSION);
+    eq(Array.isArray(exp.data.notes), true);
     const parsed = parseImportText(JSON.stringify(exp));
     eq(parsed.kind, "v2");
     eq(Array.isArray(parsed.tasks), true);
+    eq(Array.isArray(parsed.notes), true);
     eq(!!parsed.settings, true);
   });
   test("JSON 匯入相容 v1 舊版純陣列格式", () => {
