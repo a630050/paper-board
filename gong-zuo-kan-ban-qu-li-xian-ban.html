@@ -241,14 +241,16 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 .dcol .subitem input{padding:2px;font-size:12.5px}
 .dcol .subitem .iconbtn{width:24px;height:24px}
 .dcol #d-newsub{min-height:30px;padding:5px 8px;font-size:12.5px}
-.dfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
-.dfoot .btn,.dfoot .dsel,.dfoot details>summary{height:34px;min-height:34px;padding:0 12px;font-size:12px;box-sizing:border-box}
-.dfoot .dsel{border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-weight:700;padding:0 10px;line-height:32px;vertical-align:middle;outline:none;cursor:pointer}
+.dfoot{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
+.dfoot .btn,.dfoot .dsel,.dfoot details>summary{height:32px;min-height:32px;padding:0 10px;font-size:11.5px;box-sizing:border-box;white-space:nowrap;flex-shrink:0}
+.dfoot .dsel{border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-weight:700;padding:0 4px 0 8px;line-height:30px;vertical-align:middle;outline:none;cursor:pointer;max-width:74px}
+.dfoot .dsel.quad{max-width:104px}
 .dfoot .dsel:focus{border-color:var(--accent);background:var(--surface)}
-.dfoot details{margin-left:auto;position:relative}
+.dfoot details{margin-left:auto;position:relative;flex-shrink:0}
 .dfoot details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
 .dfoot details>summary::-webkit-details-marker{display:none}
-.dfoot details[open]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dfoot details[open] .dmore-menu{position:absolute;right:0;bottom:38px;display:flex;gap:5px;padding:6px;border-radius:14px;border:1px solid var(--border);background:var(--surface);box-shadow:0 12px 28px rgba(0,0,0,.2);z-index:10}
+@media(max-width:640px){.dfoot{flex-wrap:wrap}}
 .dautosave{font-size:11px;color:#57534e;opacity:.85}
 .dtitle{width:100%;resize:none;overflow:hidden;border:1px solid transparent;border-radius:10px;background:transparent;padding:6px 8px;margin:-6px -8px 0;font-family:var(--font-display);font-size:20px;font-weight:900;line-height:1.35;outline:none}
 .dtitle:hover{border-color:var(--border)}
@@ -632,8 +634,7 @@ const REPEAT_OPTIONS = [
   { id: "", label: "不重複" },
   { id: "daily", label: "每天" },
   { id: "weekly", label: "每週" },
-  { id: "monthly", label: "每月" },
-  { id: "monthEnd", label: "每月底" }
+  { id: "monthly", label: "每月" }
 ];
 const REPEAT_IDS = ["daily", "weekly", "monthly", "monthEnd"];
 const VIEWS = [
@@ -2454,9 +2455,6 @@ function renderDrawer() {
     + (t.dueDate ? '<button type="button" data-ddue="">清除</button>' : "")
     + '</div></div><div><label class="flabel" for="d-est">預估時間（分鐘）</label>'
     + '<input id="d-est" type="number" min="1" max="10000" inputmode="numeric" class="finput" data-dfield="estMinutes" value="' + (t.estMinutes != null ? t.estMinutes : "") + '" placeholder="例：30" /></div></div>'
-    + '<div><label class="flabel" for="d-cat">分類</label>'
-    + '<input id="d-cat" class="finput" data-dfield="category" list="cat-datalist" value="' + esc(t.category) + '" placeholder="輸入或選擇分類" maxlength="30" />'
-    + '<datalist id="cat-datalist">' + cats.map(c => '<option value="' + esc(c) + '"></option>').join("") + "</datalist></div>"
     + '<div><span class="flabel">重複週期</span><div class="seg">'
     + REPEAT_OPTIONS.map(r => '<button type="button" class="segbtn' + ((t.repeat ? t.repeat.freq : "") === r.id ? " sel" : "") + '" data-drepeat="' + r.id + '">' + r.label + "</button>").join("")
     + "</div></div>"
@@ -2486,7 +2484,7 @@ function renderDrawer() {
     + '<select class="dsel" aria-label="工作狀態" data-dstatus-sel="1">'
     + STATUSES.map(s => '<option value="' + s.id + '"' + (t.status === s.id ? " selected" : "") + ">" + s.label + "</option>").join("")
     + "</select>"
-    + '<select class="dsel" aria-label="所屬象限" data-dquad-sel="1">'
+    + '<select class="dsel quad" aria-label="所屬象限" data-dquad-sel="1">'
     + state.settings.quadrants.map(qq => '<option value="' + qq.id + '"' + (t.quadrant === qq.id ? " selected" : "") + ">" + esc(qq.title) + "</option>").join("")
     + "</select>"
     + '<button type="button" class="btn" data-drawer="to-tpl" title="將此工作與子任務存為可重複套用的範本">' + icon("bookmark", 12) + " 存範本</button>"
@@ -4147,8 +4145,9 @@ renderDrawer=function() {
   body.innerHTML='';
   body.append(cols);
 
-  const foot=document.querySelector('.dfoot'), more=document.createElement('details');more.innerHTML='<summary class="btn sm">更多操作</summary>';
-  ['to-tpl','to-note','delete'].forEach(action=>{const el=foot.querySelector('[data-drawer="'+action+'"]');if(el)more.append(el);});foot.append(more);
+  const foot=document.querySelector('.dfoot'), more=document.createElement('details');more.innerHTML='<summary class="btn sm">更多</summary><div class="dmore-menu"></div>';
+  const menu=more.querySelector('.dmore-menu');
+  ['to-tpl','to-note','delete'].forEach(action=>{const el=foot.querySelector('[data-drawer="'+action+'"]');if(el)menu.append(el);});foot.append(more);
   autoGrowTextarea(document.getElementById('drawer-title'));
   body.scrollTop=scroll;
 };
