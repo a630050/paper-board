@@ -487,6 +487,40 @@ body[data-density=row] .note .plan-next{display:none}
 
 .inbox-capture-form{display:flex;gap:8px;margin:18px 0}.inbox-capture-form input{flex:1;min-width:0}
 .plan-number[draggable]{cursor:grab}.plan-number[draggable]:active{cursor:grabbing}
+/* 重新設計「今天」精簡雙欄一屏布局 */
+.today-wrap{width:100%;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.today-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.today-stat{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.today-stat b{color:var(--text);font-size:13px}
+.today-meter{width:96px;height:6px;border-radius:999px;background:var(--border);overflow:hidden;flex-shrink:0}
+.today-meter i{display:block;height:100%;background:var(--ok);transition:width .2s}
+.today-cap{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.today-cap input{width:62px;padding:4px 7px;border:1px solid var(--border);border-radius:8px;background:var(--surface-alt);font-size:12px;text-align:center;outline:none}
+.today-cap input:focus{border-color:var(--accent);background:var(--surface)}
+.today-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);gap:12px;align-items:start}
+@media(max-width:900px){.today-grid{grid-template-columns:1fr}}
+.today-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.today-card{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:12px 14px}
+.today-card.warn{border-color:rgba(217,119,6,.4);background:color-mix(in srgb,#fef3c7 30%,var(--surface))}
+.today-chead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.today-chead h3{margin:0;font-size:14px;font-weight:800}
+.today-chead .tbadge{font-size:11px;font-weight:700;color:var(--dim);padding:1px 7px;border-radius:999px;background:var(--surface-alt);box-shadow:inset 0 0 0 1px var(--border)}
+.today-chead .thint{font-size:11px;color:var(--dim)}
+.today-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid var(--border);border-radius:8px}
+.today-row:first-of-type{border-top:none}
+.today-row.is-focus{background:color-mix(in srgb,var(--accent) 6%,transparent);border-left:3px solid var(--accent);padding-left:8px;margin:2px 0}
+.today-row.is-done{opacity:.6}
+.today-row .plan-number{font-size:15px;width:20px;text-align:center}
+.today-row .plan-info{flex:1;min-width:0}
+.today-row .plan-title{font-size:13.5px;line-height:1.35}
+.today-row .plan-next{font-size:11.5px;margin:2px 0 0}
+.today-row .plan-meta{margin-top:3px;gap:5px;font-size:10.5px}
+.today-row .plan-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex-shrink:0;max-width:none}
+.today-row .plan-actions button{min-height:28px;padding:3px 9px;font-size:11px}
+.today-empty{padding:14px 6px;font-size:12px;color:var(--dim);line-height:1.5}
+.today-subdetails{margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.today-subdetails summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--dim)}
+@media(max-width:700px){.today-row{flex-wrap:wrap}.today-row .plan-actions{width:100%;justify-content:flex-start}.today-cap{margin-left:0}}
 @media(max-width:700px){.rows .rowright{flex-wrap:wrap;max-width:125px}.rows .rowright .btn{min-height:36px}.tabbar button{white-space:nowrap;flex-shrink:0;gap:4px;padding:6px 9px}.tabbar button svg{display:none}.hright{gap:5px}.searchwrap input{width:104px}.hright .hbtn{padding:4px 8px}.hright .addbtn{padding:4px 10px}}
 </style>
 </head>
@@ -3869,24 +3903,104 @@ function planRow(t,kind,index) {
   if (kind === "focus" && index > 0) actions += planButton("up",t.id,"↑ 上移");
   return '<article class="plan-row" '+(kind==='focus'?'data-focus-row="'+t.id+'" ':'')+'data-plan-row="'+t.id+'">'+(kind === "focus"?'<span class="plan-number" draggable="true" data-focus-drag="'+t.id+'" title="拖曳調整順序，或使用上移按鈕">'+(index+1)+'</span>':'')+'<div class="plan-info"><button class="plan-title" data-open="'+t.id+'">'+(t.done?'✓ ':'')+highlight(t.title || "未命名工作",search)+'</button>'+(next?'<p class="plan-next">下一步：'+esc(next)+'</p>':'')+'<div class="plan-meta">'+(kind === "suggest"?'<span class="pill">'+esc(suggestionReason(t))+'</span>':'')+(t.dueDate?'<span class="pill'+(isOverdue(t)?' red':'')+'">截止 '+esc(fmtDue(t.dueDate))+'</span>':'')+(t.plannedDate && kind === "carry"?'<span>原安排 '+esc(fmtDue(t.plannedDate))+'</span>':'')+(t.followUpDate && kind === "waiting"?'<span>追蹤 '+esc(fmtDue(t.followUpDate))+'</span>':'')+'<span>'+(t.estMinutes?fmtEst(t.estMinutes):'未估時')+'</span>'+(t.category?'<span>'+esc(t.category)+'</span>':'')+'</div></div><div class="plan-actions">'+actions+'</div></article>';
 }
-focusHTML = function(visible,kw) {
-  const tk=todayKey(), all=state.tasks.filter(t=>!t.inbox), focus=focusTasks(all), planned=todayTasks(all);
-  const matches=t=>!kw || searchedTasks().some(x=>x.id===t.id);
-  const minutes=planned.reduce((sum,t)=>sum+(t.estMinutes||0),0), unknown=planned.filter(t=>!t.estMinutes).length, capacity=state.settings.dailyCapacity == null ? 240 : state.settings.dailyCapacity;
-  const carry=visible.filter(t=>isActionable(t)&&t.plannedDate&&t.plannedDate<tk);
-  const waiting=visible.filter(t=>t.status==="waiting"&&t.followUpDate&&t.followUpDate<=tk);
-  const unscheduledWaiting=visible.filter(t=>t.status==="waiting"&&!t.followUpDate).length;
-  const suggestions=visible.filter(t=>isActionable(t)&&!t.plannedDate&&(t.dueDate&&t.dueDate<=tk||["q1","q2"].includes(t.quadrant))).sort((a,b)=>(isOverdue(b)-isOverdue(a))||((a.dueDate||"9999").localeCompare(b.dueDate||"9999")));
-  const other=planned.filter(t=>!focus.some(f=>f.id===t.id)&&matches(t));
-  let h='<div class="planning"><div class="plan-heading"><div><h2>今天</h2><p>'+todayLabel()+' · 先保留時間給重要的事</p></div><label class="capacity">可用時間 <input type="number" id="daily-capacity" min="0" max="1440" step="15" value="'+capacity+'" /> 分鐘</label></div><p class="plan-sub">剩餘安排 '+fmtEst(minutes)+(unknown?' · 另有 '+unknown+' 件未估時':'')+(minutes>capacity?' · 超過可用時間 '+fmtEst(minutes-capacity)+'，可考慮移出一件工作':'')+'</p><div class="capacity-meter"><i style="width:'+Math.min(100,capacity?minutes/capacity*100:minutes?100:0)+'%;background:'+(minutes>capacity?'var(--accent)':'var(--ok)')+'"></i></div>';
-  if(carry.length) h+='<details class="plan-notice" data-section="carry"'+(planSections.has('carry')?' open':'')+'><summary>先前有 '+carry.length+' 件安排尚未完成 · 整理</summary>'+carry.map(t=>planRow(t,"carry")).join('')+'</details>';
-  h+='<section class="plan-section"><div class="plan-section-head"><h3>今日重點 · '+focus.filter(t=>t.done).length+'/'+focus.length+' 完成</h3><button class="btn sm" data-plan="pick">＋挑選工作</button></div>'+focus.filter(matches).map((t)=>planRow(t,"focus",focus.indexOf(t))).join('')+(focus.length<3?'<div class="plan-empty">還有 '+(3-focus.length)+' 個重點位置。從建議安排或任務詳情選入，最多三件。</div>':'')+'</section>';
-  h+='<section class="plan-section"><h3>其他今日安排 · '+other.length+'</h3>'+(other.length?other.map(t=>planRow(t,"today")).join(''):'<div class="plan-empty">尚無其他安排。可以從象限、清單或下方候選工作加入。</div>')+'</section>';
-  h+='<details class="plan-section" data-section="waiting"'+(planSections.has('waiting')?' open':'')+'><summary>今天需追蹤 · '+waiting.length+' 件</summary>'+waiting.map(t=>planRow(t,"waiting")).join('')+(unscheduledWaiting?'<p class="plan-sub">另有 '+unscheduledWaiting+' 件等待工作尚未安排追蹤。<button class="btn sm" data-plan="waiting-list">查看</button></p>':'')+'</details>';
-  h+='<details class="plan-section" data-section="suggest"'+(planSections.has('suggest')?' open':'')+'><summary>建議安排 · '+suggestions.length+' 件（不會自動加入今天）</summary>'+suggestions.map(t=>planRow(t,"suggest")).join('')+(suggestions.length?'':'<p class="plan-empty">目前沒有候選工作。可從清單挑選，或快速記錄新工作。</p>')+'</details>';
-  const completed=all.filter(t=>t.done&&t.plannedDate===tk&&!focus.some(f=>f.id===t.id)&&matches(t));
-  if(completed.length) h+='<details class="plan-section"><summary>其他今日安排已完成 · '+completed.length+' 件</summary>'+completed.map(t=>planRow(t,"completed")).join('')+'</details>';
-  return h+'</div>';
+function todayRow(t, kind, index) {
+  const next = t.nextAction || (t.subtasks.find(s => !s.done) || {}).text || "";
+  const isFocus = kind === "focus";
+  const isFocusing = pomo.focusTaskId === t.id && pomo.mode === "focus";
+  let actions = "";
+  if (kind === "waiting") actions = planButton("followed", t.id, "已追蹤", true) + planButton("resume", t.id, "恢復") + planButton("done", t.id, "完成");
+  else if (kind === "carry") actions = planButton("today", t.id, "今天做", true) + planButton("schedule", t.id, "改期") + planButton("unschedule", t.id, "移出");
+  else if (kind === "suggest") actions = planButton("today", t.id, "＋今天", true) + planButton("priority", t.id, "★重點");
+  else if (!t.done) {
+    actions = '<button type="button" class="btn sm primary" data-focusgo="' + t.id + '">' + icon(isFocusing && pomo.running ? "pause" : "play", 11) + (isFocusing ? pomoMMSS() : " 專注") + "</button>"
+      + planButton("done", t.id, "完成")
+      + planButton(isFocus ? "demote" : "priority", t.id, isFocus ? "取消重點" : "★重點")
+      + planButton("schedule", t.id, "改期")
+      + planButton("unschedule", t.id, "移出");
+    if (isFocus && index > 0) actions += planButton("up", t.id, "↑");
+  } else {
+    actions = planButton("done", t.id, "還原");
+  }
+  return '<article class="today-row' + (isFocus ? " is-focus" : "") + (t.done ? " is-done" : "") + '" '
+    + (isFocus ? 'data-focus-row="' + t.id + '" ' : "") + 'data-plan-row="' + t.id + '">'
+    + (isFocus ? '<span class="plan-number" draggable="true" data-focus-drag="' + t.id + '" title="拖曳調整重點順序">' + (index + 1) + "</span>" : "")
+    + '<div class="plan-info">'
+    + '<button class="plan-title" data-open="' + t.id + '">' + (t.done ? "✓ " : "") + highlight(t.title || "未命名工作", search) + "</button>"
+    + (next ? '<p class="plan-next">下一步：' + esc(next) + "</p>" : "")
+    + '<div class="plan-meta">'
+    + (isFocus ? '<span class="pill solid" style="background:var(--accent)">重點</span>' : "")
+    + (kind === "suggest" ? '<span class="pill">' + esc(suggestionReason(t)) + "</span>" : "")
+    + (t.dueDate ? '<span class="pill' + (isOverdue(t) ? " red" : "") + '">截止 ' + esc(fmtDue(t.dueDate)) + "</span>" : "")
+    + (t.plannedDate && kind === "carry" ? "<span>原 " + esc(fmtDue(t.plannedDate)) + "</span>" : "")
+    + (t.followUpDate && kind === "waiting" ? "<span>追蹤 " + esc(fmtDue(t.followUpDate)) + "</span>" : "")
+    + (t.estMinutes ? "<span>" + fmtEst(t.estMinutes) + "</span>" : "")
+    + (t.category ? "<span>" + esc(t.category) + "</span>" : "")
+    + '</div></div><div class="plan-actions">' + actions + "</div></article>";
+}
+focusHTML = function(visible, kw) {
+  const tk = todayKey(), all = state.tasks.filter(t => !t.inbox);
+  const focus = focusTasks(all), planned = todayTasks(all);
+  const matches = t => !kw || searchedTasks().some(x => x.id === t.id);
+  const focusOpen = focus.filter(t => !t.done && matches(t));
+  const otherOpen = planned.filter(t => !focus.some(f => f.id === t.id) && matches(t));
+  const completed = all.filter(t => t.done && t.plannedDate === tk && matches(t));
+  const totalToday = focusOpen.length + otherOpen.length + completed.length;
+  const minutes = planned.reduce((sum, t) => sum + (t.estMinutes || 0), 0);
+  const unknown = planned.filter(t => !t.estMinutes).length;
+  const capacity = state.settings.dailyCapacity == null ? 240 : state.settings.dailyCapacity;
+  const overCap = minutes > capacity;
+  const pct = Math.min(100, capacity ? minutes / capacity * 100 : minutes ? 100 : 0);
+
+  const carry = visible.filter(t => isActionable(t) && t.plannedDate && t.plannedDate < tk);
+  const waiting = visible.filter(t => t.status === "waiting" && t.followUpDate && t.followUpDate <= tk);
+  const unscheduledWaiting = visible.filter(t => t.status === "waiting" && !t.followUpDate).length;
+  const suggestions = visible.filter(t => isActionable(t) && !t.plannedDate && (t.dueDate && t.dueDate <= tk || ["q1", "q2"].includes(t.quadrant)))
+    .sort((a, b) => (isOverdue(b) - isOverdue(a)) || ((a.dueDate || "9999").localeCompare(b.dueDate || "9999")));
+
+  let h = '<div class="today-wrap"><div class="today-bar">'
+    + '<span class="today-stat"><b>今日進度 ' + completed.length + "/" + totalToday + "</b>"
+    + '<span class="today-meter"><i style="width:' + pct + "%;background:" + (overCap ? "var(--accent)" : "var(--ok)") + '"></i></span>'
+    + "<span>已排 " + (minutes ? fmtEst(minutes) : "0 分") + (unknown ? " · " + unknown + " 件未估時" : "")
+    + (overCap ? ' · <b style="color:var(--accent)">超時 ' + fmtEst(minutes - capacity) + "</b>" : "") + "</span></span>"
+    + '<label class="today-cap">可用 <input type="number" id="daily-capacity" min="0" max="1440" step="15" value="' + capacity + '" /> 分</label>'
+    + '<button type="button" class="btn sm" data-plan="pick">＋挑選工作</button>'
+    + "</div>";
+
+  h += '<div class="today-grid"><div class="today-col">';
+  /* 左主欄：整併後的「今日清單」（重點自動置頂） */
+  h += '<section class="today-card"><div class="today-chead"><h3>今日清單</h3>'
+    + '<span class="tbadge">' + (focusOpen.length + otherOpen.length) + " 件待辦</span>"
+    + '<span class="thint">重點置頂（' + focus.filter(t => !t.done).length + "/3）</span></div>";
+  if (focusOpen.length || otherOpen.length) {
+    h += focusOpen.map(t => todayRow(t, "focus", focus.indexOf(t))).join("")
+      + otherOpen.map(t => todayRow(t, "today")).join("");
+  } else {
+    h += '<div class="today-empty">今天還沒有安排工作。直接從右側「建議安排」一鍵加入，或點上方「＋挑選工作」。</div>';
+  }
+  if (completed.length) {
+    h += '<details class="today-subdetails"><summary>今日已完成（' + completed.length + "）</summary>"
+      + completed.map(t => todayRow(t, "completed")).join("") + "</details>";
+  }
+  h += "</section></div>";
+
+  /* 右輔助欄：先前未完成 ＋ 建議安排 ＋ 等待追蹤（一眼看完免捲動） */
+  h += '<div class="today-col">';
+  if (carry.length) {
+    h += '<section class="today-card warn"><div class="today-chead"><h3>先前未完成</h3><span class="tbadge">' + carry.length + "</span></div>"
+      + carry.map(t => todayRow(t, "carry")).join("") + "</section>";
+  }
+  h += '<section class="today-card"><div class="today-chead"><h3>建議安排</h3><span class="tbadge">' + suggestions.length + '</span><span class="thint">點一下加入今天</span></div>'
+    + (suggestions.length ? suggestions.slice(0, 8).map(t => todayRow(t, "suggest")).join("") : '<div class="today-empty">目前沒有待安排的逾期或高優先工作。</div>')
+    + "</section>";
+  if (waiting.length || unscheduledWaiting) {
+    h += '<section class="today-card"><div class="today-chead"><h3>等待追蹤</h3><span class="tbadge">' + waiting.length + "</span>"
+      + (unscheduledWaiting ? '<span class="spacer"></span><button type="button" class="btn sm" data-plan="waiting-list">未排追蹤 ' + unscheduledWaiting + "</button>" : "")
+      + "</div>"
+      + (waiting.length ? waiting.map(t => todayRow(t, "waiting")).join("") : '<div class="today-empty">今日無到期需追蹤項目。</div>')
+      + "</section>";
+  }
+  h += "</div></div></div>";
+  return h;
 };
 const planSections = new Set();
 document.addEventListener('toggle', e=>{if(e.target.dataset && e.target.dataset.section) { if(e.target.open) planSections.add(e.target.dataset.section); else planSections.delete(e.target.dataset.section); }},true);
