@@ -92,7 +92,7 @@ main.scroll{overflow-y:auto}
 .qtools{margin-left:auto;display:flex;gap:2px}
 .qbtn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;color:var(--qa)}
 .qbtn:hover{background:color-mix(in srgb,var(--qa) 16%,transparent)}
-.qbody{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 10px 10px}
+.qbody{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 12px 10px}
 .qdeco{position:absolute;right:14px;bottom:10px;color:var(--qa);opacity:.09;pointer-events:none;line-height:0}
 .qgrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--note-min),100%),1fr));gap:8px;align-content:start}
 body[data-density=compact] .qgrid{gap:6px}
@@ -475,7 +475,12 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .pomowrap{bottom:52px}.tomatobtn{display:none}.notesfab{bottom:52px}
 #notesfabroot{display:none}.plan-more{border-top:1px solid var(--border);padding-top:12px}.plan-more summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:12px}
 .plan-more[open]>div{margin-bottom:14px}.drawer .dfoot{flex-wrap:wrap}.drawer details summary{min-height:30px}
-.note-plan{font-size:10px;align-self:flex-start;min-height:25px;border-radius:6px;padding:3px 6px;background:rgba(255,255,255,.5)}
+.note-tl,.note-tr{position:absolute;top:-11px;z-index:6;display:flex;align-items:center;gap:3px;opacity:0;transition:opacity .15s}
+.note-tl{left:-8px}.note-tr{right:-8px}
+.note:hover .note-tl,.note:focus-within .note-tl,.note:hover .note-tr,.note:focus-within .note-tr,.note.confirming .note-tr{opacity:1}
+@media(hover:none){.note-tl,.note-tr{opacity:.92}}
+.nact.planned{background:#ecfdf5;border-color:#10b981;color:#047857}
+body[data-density=row] .note-tl,body[data-density=row] .note-tr{top:-9px}
 .note .plan-next{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 body[data-density=row] .note .plan-next{display:none}
 @media(max-width:700px){.plan-row{flex-wrap:wrap}.plan-actions{max-width:none;width:100%;justify-content:flex-start;padding-left:0}.planning{margin:4px auto 20px}.plan-section{padding:12px}.plan-heading h2{font-size:21px}.tabbar button{padding:6px 9px;font-size:12px}.hrow{gap:8px}.hright{width:100%}.counts,#palettebtn{display:none}.plan-actions .btn{min-height:40px}.work-status{font-size:10px}.pomowrap{right:8px}.drawer .dfoot{gap:6px}}
@@ -3192,6 +3197,26 @@ document.addEventListener("click", e => {
     toggleDone(id, true);
     return;
   }
+  /* 便利貼右上角懸停刪除確認 */
+  if ((el = e.target.closest("[data-tdel-ask]"))) {
+    e.stopPropagation();
+    const id = Number(el.getAttribute("data-tdel-ask"));
+    const t = taskById(id);
+    if (t && (t.repeat || (t.repeatGroupId && repeatSeriesTasks(state.tasks, t).length > 1))) {
+      taskConfirmDelId = null; requestDeleteTask(id);
+    } else {
+      taskConfirmDelId = id; renderMain();
+    }
+    return;
+  }
+  if ((el = e.target.closest("[data-tdel-cancel]"))) { e.stopPropagation(); taskConfirmDelId = null; renderMain(); return; }
+  if ((el = e.target.closest("[data-tdel-ok]"))) {
+    e.stopPropagation();
+    const id = Number(el.getAttribute("data-tdel-ok"));
+    taskConfirmDelId = null;
+    deleteTasks([id]);
+    return;
+  }
   /* 清單／焦點／歸檔完成切換 */
   if ((el = e.target.closest("[data-toggle-done]"))) {
     toggleDone(Number(el.getAttribute("data-toggle-done")), false);
@@ -3210,7 +3235,7 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-open]"))) { openDrawer(Number(el.getAttribute("data-open"))); return; }
   /* 點擊便利貼（Shift/Ctrl 多選；一般點擊開側邊面板） */
   if ((el = e.target.closest("[data-note]"))) {
-    if (justDragged) return;
+    if (justDragged || e.target.closest("[data-plan]")) return;
     const id = Number(el.getAttribute("data-note"));
     if (e.ctrlKey || e.metaKey || e.shiftKey) {
       e.preventDefault();
@@ -3958,8 +3983,20 @@ const originalListHTML=listHTML;
 listHTML=function(visible,kw) {
   return originalListHTML(visible,kw).replace(/<li><button type="button" class="roundcheck"([^]*?)data-toggle-done="(\d+)"([^]*?)<div class="rowright">/g,(match,a,id)=>match+planButton(taskById(Number(id)).status==='waiting'?'follow':'today',Number(id),taskById(Number(id)).status==='waiting'?'追蹤':'加入今天'));
 };
+let taskConfirmDelId = null;
 const originalCard=noteCardHTML;
-noteCardHTML=function(t,kw) {let h=originalCard(t,kw);const next=t.nextAction||(t.subtasks.find(s=>!s.done)||{}).text;return h.replace('</article>',(next?'<p class="plan-next">'+esc(next)+'</p>':'')+'<button class="note-plan" data-plan="'+(t.status==='waiting'?'follow':'today')+'" data-id="'+t.id+'">'+(t.status==='waiting'?'安排追蹤':t.plannedDate===todayKey()?'✓ 已排今天':'＋加入今天')+'</button></article>');};
+noteCardHTML=function(t,kw) {
+  let h=originalCard(t,kw);
+  const next=t.nextAction||(t.subtasks.find(s=>!s.done)||{}).text;
+  const isToday=t.plannedDate===todayKey();
+  const confirming=taskConfirmDelId===t.id;
+  if(confirming) h=h.replace('class="note','class="note confirming');
+  const tl='<div class="note-tl"><button type="button" class="nact'+(isToday?' planned':'')+'" data-plan="'+(t.status==='waiting'?'follow':'today')+'" data-id="'+t.id+'">'+(t.status==='waiting'?'安排追蹤':isToday?'✓ 已排今天':'＋加入今天')+'</button></div>';
+  const tr='<div class="note-tr">'+(confirming
+    ?'<button type="button" class="nact delconfirm" data-tdel-ok="'+t.id+'">確認刪除</button><button type="button" class="nact" data-tdel-cancel="'+t.id+'">取消</button>'
+    :'<button type="button" class="nact del" data-tdel-ask="'+t.id+'" title="刪除" aria-label="刪除工作">'+icon('x',11)+'</button>')+'</div>';
+  return h.replace('<span class="tape" aria-hidden="true"></span>',tl+tr+'<span class="tape" aria-hidden="true"></span>').replace('</article>',(next?'<p class="plan-next">'+esc(next)+'</p>':'')+'</article>');
+};
 document.addEventListener('click',e=>{
   const date=e.target.closest('[data-plan-date]');if(date){applyPlanDate(date.dataset.planDate);return;}
   const replace=e.target.closest('[data-plan-replace]');if(replace&&modal&&modal.kind==='promote') {
