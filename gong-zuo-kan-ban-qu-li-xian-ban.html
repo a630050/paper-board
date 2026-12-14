@@ -210,10 +210,18 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
   .drawer{top:auto;left:0;width:100%;max-height:92dvh;border-left:none;border-radius:22px 22px 0 0;animation:sheet-up .22s ease-out}
 }
 @keyframes sheet-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.dhead{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--nc);color:#292524;border-bottom:1px solid rgba(0,0,0,.08)}
+.dhead{display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:48px;background:var(--nc);color:#292524;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer;transition:background-color .18s}
 @media(max-width:899px){.dhead{border-radius:22px 22px 0 0}}
 .dhead .qb{border-radius:999px;padding:3px 10px;color:#fff;font-size:12px;font-weight:700}
 .dhead .src{font-size:11px;color:#57534e}
+.dhead-hint{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#57534e;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.45);transition:background-color .15s}
+.dhead:hover .dhead-hint{background:rgba(255,255,255,.8);color:#1c1917}
+.dhead-colors{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.dhead-colors span{font-size:12px;font-weight:700;color:#292524;white-space:nowrap}
+.dhead-colors .swatches{gap:6px}
+.dhead-colors .swatch{width:22px;height:22px;min-width:22px;min-height:22px;border-color:rgba(255,255,255,.85)}
+.dhead-done{border-radius:999px;padding:3px 10px;min-height:26px;font-size:11px;font-weight:700;background:rgba(255,255,255,.78);color:#1c1917}
+.dhead-done:hover{background:#fff}
 .closebtn{margin-left:auto;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:rgba(0,0,0,.08)}
 .closebtn:hover{background:rgba(0,0,0,.16)}
 .dbody{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 18px}
@@ -233,9 +241,12 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 .dcol .subitem input{padding:2px;font-size:12.5px}
 .dcol .subitem .iconbtn{width:24px;height:24px}
 .dcol #d-newsub{min-height:30px;padding:5px 8px;font-size:12.5px}
-.dfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
+.dfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
+.dfoot .btn,.dfoot .dsel,.dfoot details>summary{height:34px;min-height:34px;padding:0 12px;font-size:12px;box-sizing:border-box}
+.dfoot .dsel{border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-weight:700;padding:0 10px;line-height:32px;vertical-align:middle;outline:none;cursor:pointer}
+.dfoot .dsel:focus{border-color:var(--accent);background:var(--surface)}
 .dfoot details{margin-left:auto;position:relative}
-.dfoot details>summary{list-style:none;cursor:pointer}
+.dfoot details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
 .dfoot details>summary::-webkit-details-marker{display:none}
 .dfoot details[open]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .dautosave{font-size:11px;color:#57534e;opacity:.85}
@@ -255,8 +266,8 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .quadpick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .quadpick button{border-radius:10px;padding:7px 8px;font-size:12px;font-weight:700;text-align:left;color:var(--qa);background:color-mix(in srgb,var(--qa) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--qa) 30%,transparent)}
 .quadpick button.sel{background:var(--qa);color:#fff;box-shadow:none}
-.quickdates{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.quickdates button{border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;color:var(--dim);box-shadow:inset 0 0 0 1px var(--border)}
+.quickdates{display:flex;flex-wrap:nowrap;gap:4px;margin-top:5px}
+.quickdates button{border-radius:999px;padding:2px 7px;font-size:11px;font-weight:600;color:var(--dim);box-shadow:inset 0 0 0 1px var(--border);white-space:nowrap}
 .quickdates button:hover{color:var(--text)}
 .swatches{display:flex;flex-wrap:nowrap;gap:5px}
 .swatch{width:25px;height:25px;aspect-ratio:1;flex-shrink:0;border-radius:999px;border:2px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -1787,6 +1798,7 @@ function batchDone() {
   toast("已完成 " + ids.length + " 件工作", { actionLabel: "復原", onAction: undo });
 }
 function openDrawer(id) {
+  if (drawerId !== id) drawerColorPick = false;
   drawerId = id;
   renderAll();
   const titleEl = document.getElementById("drawer-title");
@@ -1794,6 +1806,7 @@ function openDrawer(id) {
 }
 function closeDrawer() {
   if (drawerId == null) return;
+  drawerColorPick = false;
   const t = taskById(drawerId);
   /* 如果是按「＋新增」開出來卻完全沒填標題與內容的空白草稿，關閉時直接清掉 */
   if (t && !t.title.trim() && !t.detail.trim() && !t.subtasks.length && !t.dueDate && !t.category) {
@@ -2406,6 +2419,7 @@ function autoGrowTextarea(el) {
   el.style.height = "auto";
   el.style.height = el.scrollHeight + "px";
 }
+let drawerColorPick = false;
 function renderDrawer() {
   const root = document.getElementById("drawerroot");
   const t = drawerId != null ? taskById(drawerId) : null;
@@ -2417,37 +2431,32 @@ function renderDrawer() {
   const cats = allCategories();
   const pomoCount = state.pomodoroLog.filter(x => x.taskId === t.id).length;
   const tk = todayKey(), tm = dateKey(addDays(new Date(), 1));
-  const nextMon = parseDateToken("下週一", new Date());
+  const nextWeek = dateKey(addDays(new Date(), 7));
   root.innerHTML = '<div class="drawer-backdrop" data-drawer="close"></div>'
     + '<aside class="drawer" role="dialog" aria-label="工作詳情" style="--nc:' + colorBg(t.color) + '">'
-    + '<div class="dhead">'
-    + '<span class="qb" style="background:' + q.accent + '">' + esc(q.title) + "</span>"
-    + '<span class="dautosave">已自動儲存</span>'
+    + '<div class="dhead" data-drawer-head="1" title="點擊切換便利貼顏色">'
+    + (drawerColorPick
+      ? '<div class="dhead-colors"><span>選擇底色</span><div class="swatches">'
+        + COLORS.map(c => '<button type="button" class="swatch' + (t.color === c.id ? " sel" : "") + '" style="background:' + c.bg + '" data-dcolor="' + c.id + '" title="' + c.label + '" aria-label="顏色：' + c.label + '"></button>').join("")
+        + '</div><button type="button" class="dhead-done" data-drawer="color-done">完成</button></div>'
+      : '<span class="qb" style="background:' + q.accent + '">' + esc(q.title) + "</span>"
+        + '<span class="dautosave">已自動儲存</span>'
+        + '<span class="dhead-hint">' + icon("palette", 12) + " 換色</span>")
     + '<button type="button" class="closebtn" data-drawer="close" aria-label="關閉面板">' + icon("x", 16) + "</button></div>"
     + '<div class="dbody">'
     + '<textarea id="drawer-title" class="dtitle' + (t.done ? " done" : "") + '" rows="1" data-dfield="title" placeholder="輸入工作標題⋯" maxlength="500">' + esc(t.title) + "</textarea>"
-    + '<div><span class="flabel">象限</span><div class="quadpick">'
-    + state.settings.quadrants.map(qq =>
-      '<button type="button" class="' + (qq.id === t.quadrant ? "sel" : "") + '" style="--qa:' + qq.accent + '" data-dquad="' + qq.id + '">' + esc(qq.title) + "</button>"
-    ).join("") + "</div></div>"
-    + '<div><span class="flabel">狀態</span><div class="seg" role="radiogroup">'
-    + STATUSES.map(s => '<button type="button" role="radio" aria-checked="' + (t.status === s.id) + '" class="segbtn' + (t.status === s.id ? " sel" : "") + '" data-dstatus="' + s.id + '">' + s.label + "</button>").join("")
-    + "</div></div>"
     + '<div class="grid2"><div><label class="flabel" for="d-due">截止日期</label>'
     + '<input id="d-due" type="date" class="finput" data-dfield="dueDate" value="' + esc(t.dueDate || "") + '" />'
     + '<div class="quickdates">'
     + '<button type="button" data-ddue="' + tk + '">今天</button>'
     + '<button type="button" data-ddue="' + tm + '">明天</button>'
-    + '<button type="button" data-ddue="' + nextMon + '">下週一</button>'
+    + '<button type="button" data-ddue="' + nextWeek + '">下週</button>'
     + (t.dueDate ? '<button type="button" data-ddue="">清除</button>' : "")
     + '</div></div><div><label class="flabel" for="d-est">預估時間（分鐘）</label>'
     + '<input id="d-est" type="number" min="1" max="10000" inputmode="numeric" class="finput" data-dfield="estMinutes" value="' + (t.estMinutes != null ? t.estMinutes : "") + '" placeholder="例：30" /></div></div>'
-    + '<div class="grid2"><div><label class="flabel" for="d-cat">分類</label>'
+    + '<div><label class="flabel" for="d-cat">分類</label>'
     + '<input id="d-cat" class="finput" data-dfield="category" list="cat-datalist" value="' + esc(t.category) + '" placeholder="輸入或選擇分類" maxlength="30" />'
     + '<datalist id="cat-datalist">' + cats.map(c => '<option value="' + esc(c) + '"></option>').join("") + "</datalist></div>"
-    + '<div><span class="flabel">便利貼顏色</span><div class="swatches">'
-    + COLORS.map(c => '<button type="button" class="swatch' + (t.color === c.id ? " sel" : "") + '" style="background:' + c.bg + '" data-dcolor="' + c.id + '" title="' + c.label + '" aria-label="顏色：' + c.label + '"></button>').join("")
-    + "</div></div></div>"
     + '<div><span class="flabel">重複週期</span><div class="seg">'
     + REPEAT_OPTIONS.map(r => '<button type="button" class="segbtn' + ((t.repeat ? t.repeat.freq : "") === r.id ? " sel" : "") + '" data-drepeat="' + r.id + '">' + r.label + "</button>").join("")
     + "</div></div>"
@@ -2472,11 +2481,17 @@ function renderDrawer() {
     + "</div></div>"
     + '<div class="dfoot">'
     + '<button type="button" class="btn dark" data-drawer="close">儲存並關閉</button>'
-    + '<button type="button" class="btn sm ' + (t.done ? "" : "ok-outline") + '" data-drawer="toggle-done">' + icon("check", 13) + " " + (t.done ? "標為未完成" : "標為完成") + "</button>"
-    + (!t.done ? '<button type="button" class="btn sm" data-drawer="focus">' + icon("play", 12) + " 專注</button>" : "")
-    + '<button type="button" class="btn sm" data-drawer="to-tpl" title="將此工作與子任務存為可重複套用的範本">' + icon("bookmark", 12) + " 存範本</button>"
-    + '<button type="button" class="btn sm" data-drawer="to-note" title="存入筆記板">存筆記</button>'
-    + '<button type="button" class="btn sm danger" data-drawer="delete">' + icon("trash", 14) + " 刪除</button>"
+    + '<button type="button" class="btn ' + (t.done ? "" : "ok-outline") + '" data-drawer="toggle-done">' + icon("check", 13) + " " + (t.done ? "標為未完成" : "標為完成") + "</button>"
+    + (!t.done ? '<button type="button" class="btn" data-drawer="focus">' + icon("play", 12) + " 專注</button>" : "")
+    + '<select class="dsel" aria-label="工作狀態" data-dstatus-sel="1">'
+    + STATUSES.map(s => '<option value="' + s.id + '"' + (t.status === s.id ? " selected" : "") + ">" + s.label + "</option>").join("")
+    + "</select>"
+    + '<select class="dsel" aria-label="所屬象限" data-dquad-sel="1">'
+    + state.settings.quadrants.map(qq => '<option value="' + qq.id + '"' + (t.quadrant === qq.id ? " selected" : "") + ">" + esc(qq.title) + "</option>").join("")
+    + "</select>"
+    + '<button type="button" class="btn" data-drawer="to-tpl" title="將此工作與子任務存為可重複套用的範本">' + icon("bookmark", 12) + " 存範本</button>"
+    + '<button type="button" class="btn" data-drawer="to-note" title="存入筆記板">存筆記</button>'
+    + '<button type="button" class="btn danger" data-drawer="delete">' + icon("trash", 14) + " 刪除</button>"
     + "</div></aside>";
   autoGrowTextarea(document.getElementById("drawer-title"));
 }
@@ -3316,7 +3331,10 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-dquad]"))) { updateTask(drawerId, { quadrant: el.getAttribute("data-dquad") }, { undoLabel: "移動象限" }); return; }
   if ((el = e.target.closest("[data-dstatus]"))) { updateTask(drawerId, { status: el.getAttribute("data-dstatus") }, { undoLabel: "變更狀態" }); return; }
   if ((el = e.target.closest("[data-ddue]"))) { updateTask(drawerId, { dueDate: el.getAttribute("data-ddue") || null }, { undoLabel: "變更截止日" }); return; }
-  if ((el = e.target.closest("[data-dcolor]"))) { updateTask(drawerId, { color: el.getAttribute("data-dcolor") }, { undoLabel: "變更顏色" }); return; }
+  if ((el = e.target.closest("[data-dcolor]"))) { drawerColorPick = false; updateTask(drawerId, { color: el.getAttribute("data-dcolor") }, { undoLabel: "變更顏色" }); return; }
+  if ((el = e.target.closest("[data-drawer-head]")) && !e.target.closest("button")) {
+    drawerColorPick = !drawerColorPick; renderDrawer(); return;
+  }
   if ((el = e.target.closest("[data-drepeat]"))) {
     const f = el.getAttribute("data-drepeat");
     const cur = taskById(drawerId);
@@ -3339,6 +3357,7 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-drawer]"))) {
     const act = el.getAttribute("data-drawer");
     if (act === "close") closeDrawer();
+    else if (act === "color-done") { drawerColorPick = false; renderDrawer(); }
     else if (act === "addsub") addDrawerSubtask();
     else if (act === "toggle-done") toggleDone(drawerId, false);
     else if (act === "focus") pomoStartFocus(drawerId);
@@ -3498,6 +3517,12 @@ document.addEventListener("input", e => {
 
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.hasAttribute && t.hasAttribute("data-dstatus-sel") && drawerId != null) {
+    updateTask(drawerId, { status: t.value }, { undoLabel: "變更狀態" }); return;
+  }
+  if (t.hasAttribute && t.hasAttribute("data-dquad-sel") && drawerId != null) {
+    updateTask(drawerId, { quadrant: t.value }, { undoLabel: "移動象限" }); return;
+  }
   if (t.hasAttribute && t.hasAttribute("data-listselect")) {
     const k = t.getAttribute("data-listselect");
     if (k === "category") listCategory = t.value;
@@ -4046,7 +4071,7 @@ function planningModalHTML() {
   } else if(modal.kind==='schedule') {
     const t=taskById(modal.id); if(!t)return '';
     title=modal.field==='followUpDate'?'安排下次追蹤':'安排執行日';
-    body='<p>'+esc(t.title)+'</p><p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改打算執行的日期，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週一',parseDateToken('下週一',new Date())],['取消安排','']].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><button class="btn primary" data-plan="date-save">儲存日期</button>';
+    body='<p>'+esc(t.title)+'</p><p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改打算執行的日期，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週',dateKey(addDays(new Date(),7))],['取消安排','']].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><button class="btn primary" data-plan="date-save">儲存日期</button>';
   } else {
     title='今日已有三件重點';body='<p class="plan-sub">選擇要替換的重點；原工作仍保留在今天。</p>'+focusTasks(state.tasks).map(t=>'<p><button class="btn" data-plan-replace="'+t.id+'">取代「'+esc(t.title)+'」</button></p>').join('')+'<button class="btn primary" data-plan="priority-other">放入其他今日安排</button>';
   }
@@ -4091,9 +4116,7 @@ renderDrawer=function() {
   const detail=children.find(el=>el.querySelector('#d-detail'));
   const subs=children.find(el=>el.querySelector('.sublist'));
   const meta=body.querySelector('.dmeta');
-  const statusEl=children.find(el=>el.querySelector('[data-dstatus]'));
   const dueGrid=children.find(el=>el.querySelector('#d-due'));
-  const quadEl=children.find(el=>el.querySelector('.quadpick'));
   const catGrid=children.find(el=>el.querySelector('#d-cat'));
   const repeatEl=children.find(el=>el.querySelector('[data-drepeat]'));
 
@@ -4115,10 +4138,8 @@ renderDrawer=function() {
   dates.innerHTML='<label class="flabel">打算哪天做</label><input aria-label="執行日" class="finput" type="date" data-dfield="plannedDate" value="'+esc(t.plannedDate||'')+'" /><div class="plan-date-actions">'+planButton('today',t.id,'加入今天')+planButton('schedule',t.id,'安排日期')+(!t.inbox&&t.status!=='waiting'?planButton('priority',t.id,'★列為重點'):'')+'</div>'+(t.status==='waiting'?'<label class="flabel" style="margin-top:8px">哪天再確認</label><input aria-label="追蹤日" class="finput" type="date" data-dfield="followUpDate" value="'+esc(t.followUpDate||'')+'" /><div class="plan-date-actions">'+planButton('follow',t.id,'安排追蹤')+planButton('resume',t.id,'恢復處理')+'</div>':'');
   if(t.inbox) dates.querySelectorAll('button').forEach(el=>el.disabled=true);
 
-  if(statusEl) right.append(statusEl);
   right.append(dates);
   if(dueGrid) right.append(dueGrid);
-  if(quadEl) right.append(quadEl);
   if(catGrid) right.append(catGrid);
   if(repeatEl) right.append(repeatEl);
 
