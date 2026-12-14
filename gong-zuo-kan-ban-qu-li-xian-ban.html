@@ -200,12 +200,12 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 .nomatch{padding:40px 0;text-align:center;font-size:13px;color:var(--dim)}
 
 /* ===== 詳情側邊面板 ===== */
-.drawer-backdrop{display:none}
+.drawer-backdrop{position:fixed;inset:0;z-index:54;background:rgba(20,16,12,.18);backdrop-filter:blur(1px)}
 .drawer{position:fixed;z-index:55;right:0;top:0;bottom:0;width:min(var(--drawer-w),100vw);display:flex;flex-direction:column;
   background:var(--surface);border-left:1px solid var(--border);box-shadow:-16px 0 40px rgba(0,0,0,.16);animation:slide-in .2s ease-out}
 @keyframes slide-in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:899px){
-  .drawer-backdrop{display:block;position:fixed;inset:0;z-index:54;background:rgba(0,0,0,.4)}
+  .drawer-backdrop{background:rgba(0,0,0,.4)}
   .drawer{top:auto;left:0;width:100%;max-height:92dvh;border-left:none;border-radius:22px 22px 0 0;animation:sheet-up .22s ease-out}
 }
 @keyframes sheet-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -217,7 +217,12 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 .closebtn:hover{background:rgba(0,0,0,.16)}
 .dbody{flex:1;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:14px}
 .dbody>*{flex-shrink:0}
-.dfoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
+.dfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
+.dfoot details{margin-left:auto;position:relative}
+.dfoot details>summary{list-style:none;cursor:pointer}
+.dfoot details>summary::-webkit-details-marker{display:none}
+.dfoot details[open]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dautosave{font-size:11px;color:#57534e;opacity:.85}
 .dtitle{width:100%;resize:none;overflow:hidden;border:1px solid transparent;border-radius:10px;background:transparent;padding:6px 8px;margin:-6px -8px 0;font-family:var(--font-display);font-size:20px;font-weight:900;line-height:1.35;outline:none}
 .dtitle:hover{border-color:var(--border)}
 .dtitle:focus{border-color:var(--accent);background:var(--surface-alt)}
@@ -252,6 +257,8 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .btn.primary:hover{filter:brightness(1.05)}
 .btn.ok{background:#047857;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.btn.ok-outline{color:#047857;box-shadow:inset 0 0 0 1.5px rgba(4,120,87,.55);background:rgba(4,120,87,.05)}
+.btn.ok-outline:hover{background:rgba(4,120,87,.12)}
 .btn.dark{background:var(--text);color:var(--bg);box-shadow:none}
 .btn.danger{color:var(--danger)}
 .btn.danger:hover{background:rgba(220,38,38,.08)}
@@ -328,7 +335,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .toast button{border-radius:999px;padding:4px 12px;min-height:28px;font-size:12px;font-weight:800;background:rgba(255,255,255,.18)}
 .toast button:hover{background:rgba(255,255,255,.3)}
 .toast .tmsg{flex:1}
-.pomowrap{position:fixed;right:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));transition:right .2s ease}
+.pomowrap{position:fixed;right:16px;z-index:58;display:flex;flex-direction:column;align-items:flex-end;gap:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));transition:right .2s ease}
 @media(min-width:900px){body.drawer-open .pomowrap{right:calc(var(--drawer-w) + 16px)}}
 .pomopanel{width:280px;border-radius:22px;border:1px solid var(--border);background:var(--surface);padding:16px;box-shadow:0 24px 48px rgba(0,0,0,.25);animation:sheet-up .18s ease-out}
 .pomohead{display:flex;align-items:center;justify-content:space-between}
@@ -350,6 +357,9 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .pomodots span{width:8px;height:8px;border-radius:999px;background:var(--border)}
 .pomodots span.on{background:var(--accent)}
 .pomocount{margin:8px 0 0;text-align:center;font-size:11px;color:var(--dim)}
+.pomoactions{margin-top:10px;display:flex;justify-content:center;gap:8px}
+.pomocancel{border-radius:999px;padding:5px 12px;min-height:28px;font-size:11px;font-weight:700;color:var(--danger);box-shadow:inset 0 0 0 1px rgba(220,38,38,.35);background:rgba(220,38,38,.05)}
+.pomocancel:hover{background:rgba(220,38,38,.12)}
 .tomatobtn{position:relative;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:999px;border:1px solid var(--border);background:var(--surface);box-shadow:0 16px 32px rgba(0,0,0,.22);transition:transform .15s}
 .tomatobtn:hover{transform:scale(1.05)}
 .tomatobadge{position:absolute;right:-8px;top:-8px;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:2px 6px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -439,6 +449,40 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .noticecard{border-radius:14px;border:1px solid rgba(217,119,6,.35);background:color-mix(in srgb,#fef3c7 55%,var(--surface));padding:11px 13px;font-size:12px;line-height:1.65;color:var(--text)}
 .noticecard b{color:#b45309}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 第一階段：每日安排、收件匣與保存狀態 */
+.planning{max-width:1020px;margin:10px auto 32px;width:100%}
+.plan-heading,.plan-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.plan-heading h2{font-family:var(--font-display);font-size:24px;margin:0 0 4px}
+.plan-heading p,.plan-sub{font-size:13px;color:var(--dim);margin:6px 0;line-height:1.6}
+.capacity{font-size:13px}.capacity input{width:76px;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.capacity-meter{height:5px;background:var(--border);border-radius:5px;margin:12px 0 24px;overflow:hidden}
+.capacity-meter i{display:block;height:100%;background:var(--ok)}
+.plan-section{margin:18px 0;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:18px}
+.plan-section h3{font-size:16px;margin:0}.plan-section summary{cursor:pointer;font-size:14px;font-weight:700;min-height:28px}
+.plan-row{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid var(--border)}
+.plan-row:last-child{border-bottom:0}.plan-info{flex:1;min-width:0}.plan-title{text-align:left;font-weight:700;font-size:15px;overflow-wrap:anywhere;line-height:1.5}
+.plan-title:hover{text-decoration:underline}.plan-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:290px}
+.plan-actions button,.plan-actions select{min-height:34px}.plan-number{color:var(--accent);font-size:22px;font-weight:800;width:24px;flex-shrink:0}
+.plan-next{margin:4px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:var(--dim)}
+.plan-empty{padding:20px 4px;color:var(--dim);font-size:13px;line-height:1.7}
+.plan-notice{background:var(--surface-alt);border:1px solid var(--border);padding:12px 16px;border-radius:12px;margin:16px 0;font-size:13px}
+.plan-notice summary{cursor:pointer;font-weight:700}.plan-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--dim)}
+.capture-form textarea{width:100%;min-height:90px;resize:vertical}.capture-preview{font-size:12px;line-height:1.8;padding:8px 0;color:var(--dim);white-space:pre-line}
+.plan-date-actions{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.plan-date-actions .btn{min-height:32px}
+.work-status{border-top:1px solid var(--border);background:var(--surface);padding:7px 14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);min-height:35px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
+.work-status button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.work-status .storage-error{color:var(--danger);font-weight:700}
+.pomowrap{bottom:52px}.tomatobtn{display:none}.notesfab{bottom:52px}
+#notesfabroot{display:none}.plan-more{border-top:1px solid var(--border);padding-top:12px}.plan-more summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:12px}
+.plan-more[open]>div{margin-bottom:14px}.drawer .dfoot{flex-wrap:wrap}.drawer details summary{min-height:30px}
+.note-plan{font-size:10px;align-self:flex-start;min-height:25px;border-radius:6px;padding:3px 6px;background:rgba(255,255,255,.5)}
+.note .plan-next{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+body[data-density=row] .note .plan-next{display:none}
+@media(max-width:700px){.plan-row{flex-wrap:wrap}.plan-actions{max-width:none;width:100%;justify-content:flex-start;padding-left:0}.planning{margin:4px auto 20px}.plan-section{padding:12px}.plan-heading h2{font-size:21px}.tabbar button{padding:6px 9px;font-size:12px}.hrow{gap:8px}.hright{width:100%}.counts,#palettebtn{display:none}.plan-actions .btn{min-height:40px}.work-status{font-size:10px}.pomowrap{right:8px}.drawer .dfoot{gap:6px}}
+
+.inbox-capture-form{display:flex;gap:8px;margin:18px 0}.inbox-capture-form input{flex:1;min-width:0}
+.plan-number[draggable]{cursor:grab}.plan-number[draggable]:active{cursor:grabbing}
+@media(max-width:700px){.rows .rowright{flex-wrap:wrap;max-width:125px}.rows .rowright .btn{min-height:36px}.tabbar button{white-space:nowrap;flex-shrink:0;gap:4px;padding:6px 9px}.tabbar button svg{display:none}.hright{gap:5px}.searchwrap input{width:104px}.hright .hbtn{padding:4px 8px}.hright .addbtn{padding:4px 10px}}
 </style>
 </head>
 <body>
@@ -454,6 +498,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
       <div class="hright">
         <span class="counts" id="counts"></span>
         <label class="searchwrap"><span id="searchicon"></span><input id="search" type="search" aria-label="搜尋工作" placeholder="搜尋 ( / )" autocomplete="off" /></label>
+        <button type="button" class="hbtn" data-notes="open">筆記</button>
         <button type="button" class="hbtn" id="reportbtn" title="一鍵產出工作週報">週報</button>
         <button type="button" class="hbtn" id="palettebtn" title="命令面板（Ctrl+K）">Ctrl K</button>
         <button type="button" class="hbtn icon" id="settingsbtn" title="設定、匯入匯出" aria-label="設定"></button>
@@ -462,6 +507,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
     </div>
   </header>
   <main id="main"></main>
+  <footer id="work-status" class="work-status"></footer>
 </div>
 <div id="drawerroot"></div>
 <div id="batchroot"></div>
@@ -525,7 +571,8 @@ const REPEAT_OPTIONS = [
 ];
 const REPEAT_IDS = ["daily", "weekly", "monthly", "monthEnd"];
 const VIEWS = [
-  { id: "board", label: "象限", icon: "grid" }, { id: "focus", label: "今日焦點", icon: "target" },
+  { id: "focus", label: "今天", icon: "target" }, { id: "inbox", label: "收件匣", icon: "list" },
+  { id: "board", label: "象限", icon: "grid" },
   { id: "list", label: "清單", icon: "list" }, { id: "archive", label: "歸檔", icon: "archive" }
 ];
 
@@ -686,6 +733,7 @@ function newTaskId() {
 }
 function defaultSettings() {
   return {
+    dailyCapacity: 240,
     boardTitle: "工作看板",
     quadrants: DEFAULT_QUADRANTS.map(q => Object.assign({}, q)),
     categories: [],
@@ -720,6 +768,7 @@ function normalizeSettings(raw) {
       layout: LAYOUTS.some(x => x.id === disp.layout) ? disp.layout : "grid2x2",
       theme: THEMES.some(x => x.id === disp.theme) ? disp.theme : "auto"
     },
+    dailyCapacity: clampInt(s.dailyCapacity, 0, 1440, 240),
     notifications: !!s.notifications
   };
 }
@@ -777,6 +826,12 @@ function normalizeTask(t) {
     done: done,
     status: status,
     dueDate: isDateKey(t.dueDate) ? t.dueDate : null,
+    inbox: t.inbox === true,
+    plannedDate: isDateKey(t.plannedDate) ? t.plannedDate : null,
+    followUpDate: isDateKey(t.followUpDate) ? t.followUpDate : null,
+    focusDate: isDateKey(t.focusDate) ? t.focusDate : null,
+    focusOrder: clampInt(t.focusOrder, 0, 999, 0),
+    nextAction: cleanStr(t.nextAction, "", 500),
     category: String(t.category == null ? "" : t.category).trim().slice(0, 30),
     estMinutes: normalizeEst(t.estMinutes),
     repeat: repeat,
@@ -941,9 +996,9 @@ function buildWeeklyReport(tasks, opts) {
     return fmtD(new Date(y, m - 1, d));
   };
   const doneList = tasks.filter(t => t.done && (t.completedAt || 0) >= startMs).sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0));
-  const inProg = tasks.filter(t => !t.done && t.status !== "waiting").sort((a, b) => QUADRANT_IDS.indexOf(a.quadrant) - QUADRANT_IDS.indexOf(b.quadrant));
-  const waiting = tasks.filter(t => !t.done && t.status === "waiting");
-  const upcoming = tasks.filter(t => !t.done && t.dueDate && t.dueDate >= tk && t.dueDate <= nextWeekKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const inProg = tasks.filter(t => !t.inbox && !t.done && t.status !== "waiting").sort((a, b) => QUADRANT_IDS.indexOf(a.quadrant) - QUADRANT_IDS.indexOf(b.quadrant));
+  const waiting = tasks.filter(t => !t.inbox && !t.done && t.status === "waiting");
+  const upcoming = tasks.filter(t => !t.inbox && !t.done && t.dueDate && t.dueDate >= tk && t.dueDate <= nextWeekKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const h = title => isMd ? "## " + title : "【" + title + "】";
   const line = (t, extra) => (isMd ? "- " : "• ") + (t.title || "未命名工作") + (t.category ? " [" + t.category + "]" : "") + (extra ? "（" + extra + "）" : "");
   const sections = [];
@@ -1022,11 +1077,13 @@ function saveState() {
     localStorage.setItem(LS_STATE, JSON.stringify(state));
     if (storageError) { storageError = null; renderBanner(); }
     scheduleFileSync();
+    renderWorkStatus();
     return true;
   } catch (e) {
     console.error("儲存失敗", e);
     storageError = "無法儲存資料：" + (isQuotaError(e) ? "瀏覽器儲存空間已滿" : "瀏覽器拒絕寫入") + "。請立即到「設定 → 資料」匯出 JSON 備份。";
     renderBanner();
+    renderWorkStatus();
     return false;
   }
 }
@@ -1073,6 +1130,7 @@ async function initFileSync() {
     fileSync.ready = (await h.queryPermission({ mode: "readwrite" })) === "granted";
   } catch (e) { fileSync.ready = false; }
   if (modal && modal.kind === "settings") renderModal();
+  renderWorkStatus();
 }
 async function writeSyncFileNow(silent) {
   if (!fileSync.handle || !fileSync.ready) return false;
@@ -1081,18 +1139,22 @@ async function writeSyncFileNow(silent) {
     await writable.write(JSON.stringify(buildExport({ settings: true, data: true }), null, 2));
     await writable.close();
     fileSync.lastSaved = Date.now();
+    fileSync.pending = false;
+    renderWorkStatus();
     if (modal && modal.kind === "settings" && modal.tab === "data") renderModal();
     if (!silent) toast("已寫入本機檔案「" + fileSync.name + "」");
     return true;
   } catch (e) {
     console.error("本機自動存檔失敗", e);
     fileSync.ready = false;
+    renderWorkStatus();
     if (!silent) toast("寫入本機檔案失敗，請重新授權或檢查檔案狀態", { type: "error" });
     return false;
   }
 }
 function scheduleFileSync() {
   if (!fileSync.handle || !fileSync.ready) return;
+  fileSync.pending = true;
   clearTimeout(fileSync.timer);
   fileSync.timer = setTimeout(() => { writeSyncFileNow(true); }, 650);
 }
@@ -1151,10 +1213,12 @@ async function reloadFromSyncFile() {
   } catch (e) { toast("讀取失敗：" + (e.message || e), { type: "error" }); }
 }
 async function unbindSyncFile() {
+  fileSync.pending = false;
   clearTimeout(fileSync.timer);
   fileSync.handle = null; fileSync.name = ""; fileSync.ready = false; fileSync.lastSaved = null;
   await idbSetHandle(null);
   if (modal) renderModal();
+  renderWorkStatus();
   toast("已解除本機檔案綁定");
 }
 /* ---------- Windows / 系統桌面提醒通知 ---------- */
@@ -1167,8 +1231,8 @@ function checkDailyDueNotification() {
   if (!state.settings.notifications || !("Notification" in window) || Notification.permission !== "granted") return;
   const tk = todayKey();
   try { if (localStorage.getItem(LS_NOTIFY_DAY) === tk) return; } catch (e) {}
-  const overdue = state.tasks.filter(t => isOverdue(t));
-  const dueToday = state.tasks.filter(t => !t.done && t.dueDate === tk);
+  const overdue = state.tasks.filter(t => !t.inbox && isOverdue(t));
+  const dueToday = state.tasks.filter(t => !t.inbox && !t.done && t.dueDate === tk);
   if (!overdue.length && !dueToday.length) return;
   const parts = [];
   if (overdue.length) parts.push("已逾期 " + overdue.length + " 件");
@@ -1368,7 +1432,7 @@ function reorderIds(ids, id, index) {
 
 
 /* ===================== 介面狀態與輔助 ===================== */
-let view = "board";
+let view = "focus";
 let search = "";
 let maxQuad = null;            // 放大檢視單一象限 id
 let inlineAddQuad = null;      // 正在行內快速新增的象限 id
@@ -1428,7 +1492,7 @@ function toast(msg, opts) {
 
 /* ===================== 工作與設定操作 ===================== */
 function sortedQuadTasks(list, qid) {
-  return list.filter(t => t.quadrant === qid).sort((a, b) => (a.order - b.order) || (a.createdAt - b.createdAt));
+  return list.filter(t => !t.inbox && t.quadrant === qid).sort((a, b) => (a.order - b.order) || (a.createdAt - b.createdAt));
 }
 function nextOrderInQuad(qid) {
   const items = state.tasks.filter(t => !t.done && t.quadrant === qid);
@@ -1471,6 +1535,7 @@ function updateTask(id, patch, opts) {
   if (!opts.skipUndo) pushUndo(opts.undoLabel || "修改「" + t.title + "」");
   const prevQuad = t.quadrant;
   Object.keys(patch).forEach(k => { t[k] = patch[k]; });
+  if (patch.status === "waiting") { t.focusDate = null; }
   if (patch.status !== undefined) {
     if (patch.status === "done" && !t.done) { t.done = true; t.completedAt = Date.now(); }
     if (patch.status !== "done" && t.done) { t.done = false; t.completedAt = null; }
@@ -1517,7 +1582,7 @@ function spawnNextRepeat(t) {
   const nextDue = nextRepeatDate(t.dueDate, t.repeat, new Date());
   const now = Date.now();
   const next = normalizeTask({
-    id: newTaskId(), title: t.title, detail: t.detail, quadrant: t.quadrant, color: t.color,
+    id: newTaskId(), title: t.title, detail: t.detail, nextAction: t.nextAction, quadrant: t.quadrant, color: t.color,
     done: false, status: "todo", dueDate: nextDue, category: t.category, estMinutes: t.estMinutes,
     repeat: clone(t.repeat), repeatGroupId: t.repeatGroupId,
     subtasks: t.subtasks.map((s, i) => ({ id: "s" + now.toString(36) + i, text: s.text, done: false })),
@@ -1733,6 +1798,7 @@ function saveTaskAsNote(id) {
   const t = taskById(id);
   if (!t) return;
   const lines = [];
+  if (t.nextAction) lines.push("下一步：" + t.nextAction);
   if (t.detail.trim()) lines.push(t.detail.trim());
   if (t.subtasks.length) lines.push(t.subtasks.map(s => (s.done ? "☑ " : "☐ ") + s.text).join("\n"));
   const now = Date.now();
@@ -1769,6 +1835,7 @@ function exportJson(opts) {
   const payload = buildExport(opts);
   const suffix = opts.settings && opts.data ? "完整備份" : (opts.settings ? "設定檔" : "工作內容");
   downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "工作看板-" + suffix + "-" + fileStamp() + ".json");
+  if (opts.data) { try { localStorage.setItem("work-kanban-last-export", String(Date.now())); } catch (e) {} renderWorkStatus(); }
   toast("已匯出 JSON（" + suffix + "）");
 }
 function downloadOfflineHtml() {
@@ -1938,6 +2005,7 @@ function beep() {
 function pomoStopTimer() { if (pomo.timer) { clearInterval(pomo.timer); pomo.timer = null; } }
 function pomoTick() {
   const remain = Math.max(0, Math.round((pomo.deadline - Date.now()) / 1000));
+  const changed = remain !== pomo.left;
   pomo.left = remain;
   if (remain <= 0) {
     pomoStopTimer(); pomo.running = false; pomo.deadline = null; beep(); pomo.justDone = true;
@@ -1956,9 +2024,32 @@ function pomoTick() {
       sendDesktopNotification("休息結束", "準備開始下一輪專注！");
     }
     savePomo();
+    renderPomo();
+    if (view === "focus") renderMain();
+    return;
   }
-  renderPomo();
-  if (view === "focus") renderMain();
+  /* 計時進行中僅就地更新文字與進度環，不重建 DOM，避免點按暫停／取消被中斷 */
+  if (changed) updatePomoDisplay();
+}
+function updatePomoDisplay() {
+  const mmss = pomoMMSS();
+  const total = pomoDur(pomo.mode), progress = total > 0 ? 1 - pomo.left / total : 0;
+  const CIRC = 2 * Math.PI * 52;
+  const tEl = document.querySelector("#pomoroot .pomotime .t");
+  if (tEl) tEl.textContent = mmss;
+  const prog = document.querySelector("#pomoroot .pomoring-prog");
+  if (prog) prog.setAttribute("stroke-dashoffset", String(CIRC * (1 - progress)));
+  const badge = document.querySelector("#pomoroot .tomatobadge");
+  if (badge) badge.textContent = mmss;
+  const ws = document.getElementById("work-status-pomo");
+  if (ws) {
+    const task = taskById(pomo.focusTaskId);
+    ws.textContent = pomo.running ? "專注中：" + (task ? task.title : "番茄鐘") + " " + mmss : "番茄鐘 · " + mmss;
+  }
+  if (view === "focus" && pomo.focusTaskId != null && pomo.mode === "focus") {
+    const btn = document.querySelector('[data-focusgo="' + pomo.focusTaskId + '"]');
+    if (btn) btn.innerHTML = icon(pomo.running ? "pause" : "play", 13) + mmss;
+  }
 }
 function pomoToggle() {
   pomo.justDone = false;
@@ -1973,6 +2064,12 @@ function pomoSwitch(m) {
 function pomoReset() {
   pomo.running = false; pomo.deadline = null; pomoStopTimer(); pomo.left = pomoDur(pomo.mode); pomo.justDone = false;
   savePomo(); renderPomo(); if (view === "focus") renderMain();
+}
+function pomoCancel() {
+  pomo.running = false; pomo.deadline = null; pomoStopTimer();
+  pomo.mode = "focus"; pomo.left = pomoDur("focus"); pomo.focusTaskId = null; pomo.justDone = false; pomo.open = false;
+  savePomo(); renderPomo(); if (view === "focus") renderMain();
+  toast("已取消番茄鐘專注");
 }
 function pomoStartFocus(id) {
   pomo.focusTaskId = id; pomo.mode = "focus"; pomo.left = pomoDur("focus");
@@ -2000,13 +2097,14 @@ function searchedTasks() {
   return state.tasks.filter(t => (t.title + " " + t.detail + " " + t.category + " " + t.subtasks.map(s => s.text).join(" ")).toLowerCase().includes(kw));
 }
 function renderHeader() {
+  rememberView();
   document.getElementById("htitle").textContent = state.settings.boardTitle;
   document.getElementById("hdate").textContent = todayLabel() + " · 艾森豪矩陣";
-  const openCount = state.tasks.filter(t => !t.done).length;
-  const doneCount = state.tasks.length - openCount;
-  const q1Open = state.tasks.filter(t => t.quadrant === "q1" && !t.done).length;
+  const openCount = state.tasks.filter(t => !t.done && !t.inbox).length;
+  const doneCount = state.tasks.filter(t => t.done).length;
+  const q1Open = state.tasks.filter(t => !t.inbox && t.quadrant === "q1" && !t.done).length;
   const focusCount = pickFocus(state.tasks).length;
-  const tabCounts = { board: openCount, focus: focusCount, list: openCount, archive: doneCount };
+  const tabCounts = { inbox: state.tasks.filter(t => t.inbox && !t.done).length, board: state.tasks.filter(t => !t.inbox && !t.done).length, focus: focusCount, list: openCount, archive: doneCount };
   document.getElementById("tabbar").innerHTML = VIEWS.map(v =>
     '<button type="button" role="tab" aria-selected="' + (view === v.id) + '" data-view="' + v.id + '" class="' + (view === v.id ? "active" : "") + '">'
     + icon(v.icon, 14) + " " + v.label
@@ -2201,12 +2299,16 @@ function archiveHTML(searched, kw) {
 function renderMain() {
   const kw = search.trim();
   const searched = searchedTasks();
-  const visible = searched.filter(t => !t.done);
+  const visible = searched.filter(t => !t.done && !t.inbox);
   const main = document.getElementById("main");
   main.className = view === "board" ? "" : "scroll";
-  let h = view === "board" ? boardHTML(visible, kw) : view === "focus" ? focusHTML(visible, kw) : view === "list" ? listHTML(visible, kw) : archiveHTML(searched, kw);
+  let h = view === "inbox" ? inboxHTML(searched.filter(t => t.inbox && !t.done), kw) : view === "board" ? boardHTML(visible, kw) : view === "focus" ? focusHTML(visible, kw) : view === "list" ? listHTML(visible, kw) : archiveHTML(searched, kw);
   if (state.tasks.length && view === "board" && !visible.length && kw) h += '<p class="nomatch">沒有符合「' + esc(kw) + '」的工作。</p>';
+  const oldScroll = main.scrollTop;
+  const oldQuadScroll = Array.from(main.querySelectorAll("[data-qbody]")).map(el => [el.dataset.qbody, el.scrollTop]);
   main.innerHTML = h;
+  main.scrollTop = oldScroll;
+  oldQuadScroll.forEach(([id, top]) => { const el = main.querySelector('[data-qbody="' + id + '"]'); if (el) el.scrollTop = top; });
   if (inlineAddQuad) {
     const inp = document.getElementById("inline-input");
     if (inp) inp.focus();
@@ -2265,6 +2367,7 @@ function renderDrawer() {
     + '<aside class="drawer" role="dialog" aria-label="工作詳情" style="--nc:' + colorBg(t.color) + '">'
     + '<div class="dhead">'
     + '<span class="qb" style="background:' + q.accent + '">' + esc(q.title) + "</span>"
+    + '<span class="dautosave">已自動儲存</span>'
     + '<button type="button" class="closebtn" data-drawer="close" aria-label="關閉面板">' + icon("x", 16) + "</button></div>"
     + '<div class="dbody">'
     + '<textarea id="drawer-title" class="dtitle' + (t.done ? " done" : "") + '" rows="1" data-dfield="title" placeholder="輸入工作標題⋯" maxlength="500">' + esc(t.title) + "</textarea>"
@@ -2313,11 +2416,11 @@ function renderDrawer() {
     + (pomoCount ? "<span>· 已專注 " + pomoCount + " 顆番茄</span>" : "")
     + "</div></div>"
     + '<div class="dfoot">'
-    + '<button type="button" class="btn ' + (t.done ? "" : "ok") + '" data-drawer="toggle-done">' + icon("check", 15) + " " + (t.done ? "標為未完成" : "標為完成") + "</button>"
+    + '<button type="button" class="btn dark" data-drawer="close">儲存並關閉</button>'
+    + '<button type="button" class="btn sm ' + (t.done ? "" : "ok-outline") + '" data-drawer="toggle-done">' + icon("check", 13) + " " + (t.done ? "標為未完成" : "標為完成") + "</button>"
     + (!t.done ? '<button type="button" class="btn sm" data-drawer="focus">' + icon("play", 12) + " 專注</button>" : "")
     + '<button type="button" class="btn sm" data-drawer="to-tpl" title="將此工作與子任務存為可重複套用的範本">' + icon("bookmark", 12) + " 存範本</button>"
     + '<button type="button" class="btn sm" data-drawer="to-note" title="存入筆記板">存筆記</button>'
-    + '<span class="spacer"></span>'
     + '<button type="button" class="btn sm danger" data-drawer="delete">' + icon("trash", 14) + " 刪除</button>"
     + "</div></aside>";
   autoGrowTextarea(document.getElementById("drawer-title"));
@@ -2335,6 +2438,7 @@ function renderBatchBar() {
     + '<button type="button" data-batch="clear">取消</button></div>';
 }
 function renderPomo() {
+  renderWorkStatus();
   const focusTask = pomo.focusTaskId != null ? taskById(pomo.focusTaskId) : null;
   const mmss = pomoMMSS(), total = pomoDur(pomo.mode), progress = total > 0 ? 1 - pomo.left / total : 0;
   const R = 52, CIRC = 2 * Math.PI * R;
@@ -2349,12 +2453,15 @@ function renderPomo() {
       ).join("") + "</div>"
       + '<div class="pomoring"><svg width="128" height="128" viewBox="0 0 128 128">'
       + '<circle cx="64" cy="64" r="' + R + '" fill="none" stroke="var(--border)" stroke-width="8"/>'
-      + '<circle cx="64" cy="64" r="' + R + '" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + (CIRC * (1 - progress)) + '" style="transition:stroke-dashoffset .3s linear"/></svg>'
+      + '<circle class="pomoring-prog" cx="64" cy="64" r="' + R + '" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + (CIRC * (1 - progress)) + '" style="transition:stroke-dashoffset .3s linear"/></svg>'
       + '<div class="pomotime"><span class="t">' + mmss + '</span><span class="l">' + (pomo.justDone ? "時間到！" : POMO_LABEL[pomo.mode]) + "</span></div></div>"
       + '<div class="pomocontrols">'
-      + '<button type="button" class="pomoreset" data-pomo="reset" aria-label="重設">' + icon("rotate", 17) + "</button>"
-      + '<button type="button" class="pomoplay" data-pomo="toggle" aria-label="' + (pomo.running ? "暫停" : "開始") + '">' + icon(pomo.running ? "pause" : "play", 20) + "</button>"
+      + '<button type="button" class="pomoreset" data-pomo="reset" title="重設時間" aria-label="重設">' + icon("rotate", 17) + "</button>"
+      + '<button type="button" class="pomoplay" data-pomo="toggle" title="' + (pomo.running ? "暫停" : "繼續／開始") + '" aria-label="' + (pomo.running ? "暫停" : "開始") + '">' + icon(pomo.running ? "pause" : "play", 20) + "</button>"
       + '<div class="pomodots">' + [0, 1, 2, 3].map(i => '<span class="' + (i < pomo.cycles % 4 || (pomo.cycles > 0 && pomo.cycles % 4 === 0) ? "on" : "") + '"></span>').join("") + "</div></div>"
+      + '<div class="pomoactions">'
+      + (pomo.running || pomo.focusTaskId != null || pomo.left !== pomoDur(pomo.mode) ? '<button type="button" class="pomocancel" data-pomo="cancel">取消專注</button>' : "")
+      + "</div>"
       + '<p class="pomocount">本次已完成 ' + pomo.cycles + " 顆 · 累計 " + state.pomodoroLog.length + " 顆</p></div>";
   }
   h += '<button type="button" class="tomatobtn' + (pomo.running ? " tomato-running" : "") + '" data-pomo="toggle-open" aria-label="番茄鐘">'
@@ -2373,7 +2480,11 @@ function openPalette() {
   const inp = document.getElementById("palette-input");
   if (inp) inp.focus();
 }
-function closeModal() { modal = null; renderModal(); }
+function closeModal() {
+  const planning = modal && ['capture','schedule','promote'].includes(modal.kind);
+  modal = null; renderModal();
+  if(planning) { const el=planningReturnFocus && planningReturnFocus.isConnected ? planningReturnFocus : document.getElementById('addbtn');if(el)el.focus(); }
+}
 
 function settingsPaneHTML(tab) {
   const s = state.settings;
@@ -2497,10 +2608,10 @@ function settingsPaneHTML(tab) {
     + "</table></div>"
     + '<div class="card"><h3>鍵盤快捷鍵</h3><table class="keys">'
     + "<tr><td><kbd>B</kbd></td><td>開啟／關閉筆記板</td></tr>"
-    + "<tr><td><kbd>N</kbd></td><td>在目前象限快速新增工作</td></tr>"
+    + "<tr><td><kbd>N</kbd></td><td>象限內新增工作；其他頁面開啟快速記錄</td></tr>"
     + "<tr><td><kbd>/</kbd></td><td>聚焦搜尋框</td></tr>"
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>開啟命令面板（快速搜尋、切換密度／主題、匯入匯出）</td></tr>"
-    + "<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>切換視圖（象限／今日焦點／清單／歸檔）</td></tr>"
+    + "<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>切換視圖（象限／今天／清單／歸檔）</td></tr>"
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>復原上一個動作</td></tr>"
     + "<tr><td><kbd>Shift</kbd> / <kbd>Ctrl</kbd> + 點擊便利貼</td><td>多選工作以批次移動、完成或刪除</td></tr>"
     + "<tr><td><kbd>Esc</kbd></td><td>關閉面板、對話框或取消放大</td></tr>"
@@ -2630,6 +2741,7 @@ function deleteRepeatModalHTML() {
 function renderModal() {
   const root = document.getElementById("modalroot");
   if (!modal) { root.innerHTML = ""; return; }
+  if (["capture", "schedule", "promote"].includes(modal.kind)) { root.innerHTML = planningModalHTML(); return; }
   if (modal.kind === "import") { root.innerHTML = importModalHTML(); return; }
   if (modal.kind === "palette") { root.innerHTML = paletteModalHTML(); return; }
   if (modal.kind === "report") { root.innerHTML = reportModalHTML(); return; }
@@ -2938,13 +3050,13 @@ function renderAll() {
 /* ===================== 互動事件 ===================== */
 document.getElementById("searchicon").innerHTML = icon("search", 14);
 document.getElementById("settingsbtn").innerHTML = icon("gear", 16);
-document.getElementById("addbtn").innerHTML = icon("plus", 15) + " 新增";
+document.getElementById("addbtn").innerHTML = icon("plus", 15) + " 快速記錄";
 
 document.getElementById("search").addEventListener("input", e => { search = e.target.value; renderMain(); });
 document.getElementById("reportbtn").addEventListener("click", openReportModal);
 document.getElementById("palettebtn").addEventListener("click", openPalette);
 document.getElementById("settingsbtn").addEventListener("click", () => openSettings("general"));
-document.getElementById("addbtn").addEventListener("click", () => openNewTask(maxQuad || "q1"));
+document.getElementById("addbtn").addEventListener("click", openCapture);
 document.getElementById("importfile").addEventListener("change", e => {
   if (e.target.files && e.target.files[0]) handleImportFile(e.target.files[0]);
   e.target.value = "";
@@ -2961,7 +3073,7 @@ function editDrawerField(field, value) {
   lastEditUndoKey = key; lastEditUndoAt = now;
   const patch = {};
   if (field === "estMinutes") patch.estMinutes = normalizeEst(value);
-  else if (field === "dueDate") patch.dueDate = isDateKey(value) ? value : null;
+  else if (["dueDate", "plannedDate", "followUpDate"].includes(field)) { patch[field] = isDateKey(value) ? value : null; if (field === "plannedDate") patch.focusDate = null; }
   else if (field === "category") patch.category = String(value || "").trim().slice(0, 30);
   else patch[field] = String(value == null ? "" : value);
   updateTask(drawerId, patch, { skipUndo: skipUndo, skipDrawerRender: true, undoLabel: "編輯「" + (t.title || "未命名") + "」" });
@@ -2995,6 +3107,7 @@ function addSettingsCategory() {
 /* 全域點擊委派 */
 document.addEventListener("click", e => {
   let el;
+  if (e.target.closest('[data-plan], [data-plan-date], [data-plan-replace]')) return;
   /* 常駐筆記板 */
   if ((el = e.target.closest("[data-notes]"))) {
     const act = el.getAttribute("data-notes");
@@ -3047,11 +3160,13 @@ document.addEventListener("click", e => {
     else if (act === "close") { pomo.open = false; renderPomo(); }
     else if (act === "toggle") pomoToggle();
     else if (act === "reset") pomoReset();
+    else if (act === "cancel") pomoCancel();
     return;
   }
   /* 視圖切換 */
   if ((el = e.target.closest("[data-view]"))) {
     view = el.getAttribute("data-view");
+    rememberView();
     inlineAddQuad = null;
     selectedIds.clear();
     renderAll();
@@ -3448,14 +3563,14 @@ document.addEventListener("keydown", e => {
   if (e.key === "n" || e.key === "N") {
     e.preventDefault();
     if (view === "board") { inlineAddQuad = maxQuad || "q1"; renderMain(); }
-    else openNewTask(maxQuad || "q1");
+    else openCapture();
     return;
   }
   if (e.key === "/") { e.preventDefault(); document.getElementById("search").focus(); return; }
   if (e.key === "?") { e.preventDefault(); openSettings("shortcuts"); return; }
   if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
-    view = VIEWS[Number(e.key) - 1].id;
-    inlineAddQuad = null; selectedIds.clear(); renderAll(); return;
+    view = ["board", "focus", "list", "archive"][Number(e.key) - 1];
+    inlineAddQuad = null; selectedIds.clear(); rememberView(); renderAll(); return;
   }
 });
 
@@ -3704,8 +3819,207 @@ function runSelfTest() {
   document.body.appendChild(box);
 }
 
+/* ===================== 第一階段：規劃流程 ===================== */
+function rememberView() { try { localStorage.setItem("work-kanban-view", view); } catch (e) {} }
+function isActionable(t) { return !t.inbox && !t.done && t.status !== "waiting"; }
+function todayTasks(list) { return list.filter(t => isActionable(t) && t.plannedDate === todayKey()); }
+function focusTasks(list) { return list.filter(t => !t.inbox && t.status !== "waiting" && t.plannedDate === todayKey() && t.focusDate === todayKey()).sort((a,b) => a.focusOrder-b.focusOrder || a.id-b.id).slice(0,3); }
+// The old automatic ranking is retained as suggestions, never as a daily commitment.
+pickFocus = function(list) { return focusTasks(list).filter(t => !t.done); };
+function suggestionReason(t) {
+  if (isOverdue(t)) return "已逾期 · 截止 " + fmtDue(t.dueDate);
+  if (t.dueDate === todayKey()) return "今天截止";
+  return t.quadrant === "q2" ? "重要但不緊急 · 尚未安排" : "重要工作 · 尚未安排";
+}
+function planButton(action,id,label,primary) { return '<button type="button" class="btn sm'+(primary?' primary':'')+'" data-plan="'+action+'" data-id="'+id+'">'+label+'</button>'; }
+function planRow(t,kind,index) {
+  const next = t.nextAction || (t.subtasks.find(s => !s.done) || {}).text || "";
+  let actions = "";
+  if (kind === "inbox") actions = planButton("organize",t.id,"整理",true)+planButton("note",t.id,"存為筆記")+planButton("delete",t.id,"刪除");
+  else if (kind === "waiting") actions = planButton("followed",t.id,"已追蹤",true)+planButton("follow",t.id,"再次安排")+planButton("resume",t.id,"恢復處理")+planButton("done",t.id,"完成");
+  else if (kind === "carry") actions = planButton("today",t.id,"今天繼續",true)+planButton("schedule",t.id,"選其他日期")+planButton("unschedule",t.id,"取消安排")+planButton("done",t.id,"完成");
+  else if (kind === "suggest") actions = planButton("today",t.id,"加入今天",true)+planButton("priority",t.id,"列為重點")+planButton("schedule",t.id,"安排日期");
+  else if (!t.done) actions = planButton("start",t.id,"開始專注",true)+planButton("done",t.id,"完成")+planButton(kind === "focus" ? "demote" : "priority",t.id,kind === "focus" ? "移出重點" : "列為重點")+planButton("schedule",t.id,"改期")+planButton("unschedule",t.id,"移出今天");
+  else actions = planButton("done",t.id,"標為未完成");
+  if (kind === "focus" && index > 0) actions += planButton("up",t.id,"↑ 上移");
+  return '<article class="plan-row" '+(kind==='focus'?'data-focus-row="'+t.id+'" ':'')+'data-plan-row="'+t.id+'">'+(kind === "focus"?'<span class="plan-number" draggable="true" data-focus-drag="'+t.id+'" title="拖曳調整順序，或使用上移按鈕">'+(index+1)+'</span>':'')+'<div class="plan-info"><button class="plan-title" data-open="'+t.id+'">'+(t.done?'✓ ':'')+highlight(t.title || "未命名工作",search)+'</button>'+(next?'<p class="plan-next">下一步：'+esc(next)+'</p>':'')+'<div class="plan-meta">'+(kind === "suggest"?'<span class="pill">'+esc(suggestionReason(t))+'</span>':'')+(t.dueDate?'<span class="pill'+(isOverdue(t)?' red':'')+'">截止 '+esc(fmtDue(t.dueDate))+'</span>':'')+(t.plannedDate && kind === "carry"?'<span>原安排 '+esc(fmtDue(t.plannedDate))+'</span>':'')+(t.followUpDate && kind === "waiting"?'<span>追蹤 '+esc(fmtDue(t.followUpDate))+'</span>':'')+'<span>'+(t.estMinutes?fmtEst(t.estMinutes):'未估時')+'</span>'+(t.category?'<span>'+esc(t.category)+'</span>':'')+'</div></div><div class="plan-actions">'+actions+'</div></article>';
+}
+focusHTML = function(visible,kw) {
+  const tk=todayKey(), all=state.tasks.filter(t=>!t.inbox), focus=focusTasks(all), planned=todayTasks(all);
+  const matches=t=>!kw || searchedTasks().some(x=>x.id===t.id);
+  const minutes=planned.reduce((sum,t)=>sum+(t.estMinutes||0),0), unknown=planned.filter(t=>!t.estMinutes).length, capacity=state.settings.dailyCapacity == null ? 240 : state.settings.dailyCapacity;
+  const carry=visible.filter(t=>isActionable(t)&&t.plannedDate&&t.plannedDate<tk);
+  const waiting=visible.filter(t=>t.status==="waiting"&&t.followUpDate&&t.followUpDate<=tk);
+  const unscheduledWaiting=visible.filter(t=>t.status==="waiting"&&!t.followUpDate).length;
+  const suggestions=visible.filter(t=>isActionable(t)&&!t.plannedDate&&(t.dueDate&&t.dueDate<=tk||["q1","q2"].includes(t.quadrant))).sort((a,b)=>(isOverdue(b)-isOverdue(a))||((a.dueDate||"9999").localeCompare(b.dueDate||"9999")));
+  const other=planned.filter(t=>!focus.some(f=>f.id===t.id)&&matches(t));
+  let h='<div class="planning"><div class="plan-heading"><div><h2>今天</h2><p>'+todayLabel()+' · 先保留時間給重要的事</p></div><label class="capacity">可用時間 <input type="number" id="daily-capacity" min="0" max="1440" step="15" value="'+capacity+'" /> 分鐘</label></div><p class="plan-sub">剩餘安排 '+fmtEst(minutes)+(unknown?' · 另有 '+unknown+' 件未估時':'')+(minutes>capacity?' · 超過可用時間 '+fmtEst(minutes-capacity)+'，可考慮移出一件工作':'')+'</p><div class="capacity-meter"><i style="width:'+Math.min(100,capacity?minutes/capacity*100:minutes?100:0)+'%;background:'+(minutes>capacity?'var(--accent)':'var(--ok)')+'"></i></div>';
+  if(carry.length) h+='<details class="plan-notice" data-section="carry"'+(planSections.has('carry')?' open':'')+'><summary>先前有 '+carry.length+' 件安排尚未完成 · 整理</summary>'+carry.map(t=>planRow(t,"carry")).join('')+'</details>';
+  h+='<section class="plan-section"><div class="plan-section-head"><h3>今日重點 · '+focus.filter(t=>t.done).length+'/'+focus.length+' 完成</h3><button class="btn sm" data-plan="pick">＋挑選工作</button></div>'+focus.filter(matches).map((t)=>planRow(t,"focus",focus.indexOf(t))).join('')+(focus.length<3?'<div class="plan-empty">還有 '+(3-focus.length)+' 個重點位置。從建議安排或任務詳情選入，最多三件。</div>':'')+'</section>';
+  h+='<section class="plan-section"><h3>其他今日安排 · '+other.length+'</h3>'+(other.length?other.map(t=>planRow(t,"today")).join(''):'<div class="plan-empty">尚無其他安排。可以從象限、清單或下方候選工作加入。</div>')+'</section>';
+  h+='<details class="plan-section" data-section="waiting"'+(planSections.has('waiting')?' open':'')+'><summary>今天需追蹤 · '+waiting.length+' 件</summary>'+waiting.map(t=>planRow(t,"waiting")).join('')+(unscheduledWaiting?'<p class="plan-sub">另有 '+unscheduledWaiting+' 件等待工作尚未安排追蹤。<button class="btn sm" data-plan="waiting-list">查看</button></p>':'')+'</details>';
+  h+='<details class="plan-section" data-section="suggest"'+(planSections.has('suggest')?' open':'')+'><summary>建議安排 · '+suggestions.length+' 件（不會自動加入今天）</summary>'+suggestions.map(t=>planRow(t,"suggest")).join('')+(suggestions.length?'':'<p class="plan-empty">目前沒有候選工作。可從清單挑選，或快速記錄新工作。</p>')+'</details>';
+  const completed=all.filter(t=>t.done&&t.plannedDate===tk&&!focus.some(f=>f.id===t.id)&&matches(t));
+  if(completed.length) h+='<details class="plan-section"><summary>其他今日安排已完成 · '+completed.length+' 件</summary>'+completed.map(t=>planRow(t,"completed")).join('')+'</details>';
+  return h+'</div>';
+};
+const planSections = new Set();
+document.addEventListener('toggle', e=>{if(e.target.dataset && e.target.dataset.section) { if(e.target.open) planSections.add(e.target.dataset.section); else planSections.delete(e.target.dataset.section); }},true);
+function inboxHTML(tasks,kw) {
+  return '<div class="planning"><div class="plan-heading"><div><h2>收件匣</h2><p>'+tasks.length+' 件待整理 · 先記下，再決定下一步</p></div><button class="btn primary" data-plan="capture">多行記錄／辨識語法</button></div><form id="inbox-capture-form" class="inbox-capture-form"><label class="sr-only" for="inbox-capture">記下新工作或想法</label><input id="inbox-capture" class="finput" placeholder="記下新工作或想法，Enter 儲存（保留原文）" maxlength="500" autocomplete="off" /><button class="btn primary" type="submit">記下</button></form><section class="plan-section">'+(tasks.length?tasks.map(t=>planRow(t,"inbox")).join(''):'<div class="plan-empty">'+(kw?'沒有符合搜尋的記錄。':'收件匣已清空。新工作與想法可以隨時從「快速記錄」加入。')+'</div>')+'</section></div>';
+}
+let planningReturnFocus=null;
+function openCapture() { planningReturnFocus=document.activeElement;modal={kind:"capture"}; renderModal(); document.getElementById('capture-text').focus(); }
+function scheduleTask(id,field,after) { planningReturnFocus=document.activeElement;modal={kind:"schedule",id,field:field||'plannedDate',after:after||''}; renderModal(); document.getElementById('plan-date').focus(); }
+function promoteTask(id) {
+  const t=taskById(id); if(!t||!isActionable(t)) return;
+  const list=focusTasks(state.tasks); if(list.some(x=>x.id===id)) return;
+  if(list.length>=3) {planningReturnFocus=document.activeElement;modal={kind:"promote",id};renderModal();return;}
+  updateTask(id,{plannedDate:todayKey(),focusDate:todayKey(),focusOrder:list.length?Math.max(...list.map(x=>x.focusOrder))+1:0});
+}
+function planningModalHTML() {
+  let title='',body='';
+  if(modal.kind==='capture') {
+    title='快速記錄';body='<div class="capture-form"><label class="flabel" for="capture-text">記下一句話，或貼上多行工作</label><textarea class="finput" id="capture-text" placeholder="例如：準備會議資料 明天 30m #行政"></textarea><label class="checkline"><input type="checkbox" id="capture-parse" checked /> 辨識日期、估時、分類與狀態（取消可保留原文）</label><div id="capture-preview" class="capture-preview" aria-live="polite">Enter 儲存；Shift＋Enter 換行；Esc 關閉。</div><button class="btn primary" data-plan="capture-save">存入收件匣</button><p id="capture-result" class="plan-sub" role="status"></p></div>';
+  } else if(modal.kind==='schedule') {
+    const t=taskById(modal.id); if(!t)return '';
+    title=modal.field==='followUpDate'?'安排下次追蹤':'安排執行日';
+    body='<p>'+esc(t.title)+'</p><p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改打算執行的日期，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週一',parseDateToken('下週一',new Date())],['取消安排','']].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><button class="btn primary" data-plan="date-save">儲存日期</button>';
+  } else {
+    title='今日已有三件重點';body='<p class="plan-sub">選擇要替換的重點；原工作仍保留在今天。</p>'+focusTasks(state.tasks).map(t=>'<p><button class="btn" data-plan-replace="'+t.id+'">取代「'+esc(t.title)+'」</button></p>').join('')+'<button class="btn primary" data-plan="priority-other">放入其他今日安排</button>';
+  }
+  return '<div class="overlay" data-modal-bg="1"><div class="modal" role="dialog" aria-modal="true" aria-label="'+title+'"><div class="mhead"><h2>'+title+'</h2><button class="closebtn" data-modal="close" aria-label="關閉">'+icon('x',16)+'</button></div><div class="mbody">'+body+'</div></div></div>';
+}
+function capturePreview() {
+  const input=document.getElementById('capture-text'), box=document.getElementById('capture-preview');if(!input||!box)return;
+  const parse=document.getElementById('capture-parse').checked;
+  box.textContent=input.value.trim()?input.value.split(/\r?\n/).filter(x=>x.trim()).map(line=>{const p=parse?parseQuickAdd(line):{title:line};return (p.title||'（請補上工作名稱）')+(p.dueDate?' ｜截止 '+p.dueDate:'')+(p.estMinutes?' ｜'+p.estMinutes+' 分':'')+(p.category?' ｜分類 '+p.category:'')+(p.status==='waiting'?' ｜等待他人':'');}).join('\n'):'Enter 儲存；Shift＋Enter 換行；Esc 關閉。';
+}
+function saveCapture() {
+  const input=document.getElementById('capture-text'), parse=document.getElementById('capture-parse').checked;
+  const lines=input.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return;
+  const parsed=lines.map(line=>parse?parseQuickAdd(line):{title:line});
+  if(parsed.some(t=>!t.title)) {document.getElementById('capture-result').textContent='有一行只有日期或標籤，請補上工作名稱，或取消辨識以保留原文。';return;}
+  pushUndo('快速記錄 '+parsed.length+' 件');
+  parsed.forEach(fields=>state.tasks.push(normalizeTask(Object.assign({id:newTaskId(),createdAt:Date.now()},fields,{inbox:true}))));
+  saveState();renderHeader();renderMain();input.value='';capturePreview();document.getElementById('capture-result').textContent='已加入收件匣 '+parsed.length+' 件，可繼續輸入。';input.focus();
+}
+function applyPlanDate(value) {
+  if(!modal||modal.kind!=='schedule')return;
+  if(value&&!isDateKey(value))return;
+  const {id,field}=modal;closeModal();const patch={[field]:value||null};if(field==='plannedDate')patch.focusDate=null;updateTask(id,patch);
+}
+function renderWorkStatus() {
+  const root=document.getElementById('work-status');if(!root)return;
+  const error=readOnly||storageError;
+  let text=error?'無法儲存最新變更 · 立即匯出':'已儲存於此瀏覽器';
+  if(!error&&fileSync.handle) text+=!fileSync.ready?' · 檔案尚未更新，請重新授權':fileSync.pending?' · 檔案等待更新':fileSync.lastSaved?' · 檔案已更新 '+new Date(fileSync.lastSaved).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):' · 檔案已綁定';
+  let last='尚無匯出紀錄';try {const at=Number(localStorage.getItem('work-kanban-last-export'));if(at)last='最近發起匯出：'+fmtDateTime(at);}catch(e){}
+  const task=taskById(pomo.focusTaskId);
+  root.innerHTML='<button class="'+(error?'storage-error':'')+'" data-plan="storage" title="'+esc(last)+'；瀏覽器快照不等於獨立檔案備份">'+esc(text)+'</button><button id="work-status-pomo" data-pomo="toggle-open">'+(pomo.running?'專注中：'+esc(task?task.title:'番茄鐘')+' '+pomoMMSS():'番茄鐘 · '+pomoMMSS())+'</button>';
+}
+// Reuse all original drawer controls and event handlers, only reorganize their placement.
+const originalRenderDrawer=renderDrawer;
+renderDrawer=function() {
+  const old=document.querySelector('.dbody'), scroll=old?old.scrollTop:0;
+  const oldMore=document.querySelector('.plan-more'), wasMore=oldMore&&oldMore.open;
+  originalRenderDrawer();
+  const t=taskById(drawerId), body=document.querySelector('.dbody');if(!t||!body)return;
+  const title=body.querySelector('#drawer-title');
+  const next=document.createElement('div');next.innerHTML='<label class="flabel" for="d-next">下一步（選填）</label><input id="d-next" class="finput" data-dfield="nextAction" maxlength="500" value="'+esc(t.nextAction)+'" placeholder="寫下一個可以立刻採取的動作" />';title.after(next);
+  const children=Array.from(body.children), subs=children.find(el=>el.querySelector('.sublist')), detail=children.find(el=>el.querySelector('#d-detail'));
+  if(subs)next.after(subs);if(detail)(subs||next).after(detail);
+  const advanced=document.createElement('details');advanced.className='plan-more';advanced.open=!!wasMore;advanced.innerHTML='<summary>更多設定 · 象限、分類、顏色、重複</summary>';
+  children.filter(el=>el.querySelector('.quadpick')||el.querySelector('#d-cat')||el.textContent.startsWith('重複週期')).forEach(el=>advanced.append(el));
+  body.append(advanced);
+  const dates=document.createElement('div');dates.innerHTML='<label class="flabel">打算哪天做</label><input aria-label="執行日" class="finput" type="date" data-dfield="plannedDate" value="'+esc(t.plannedDate||'')+'" /><div class="plan-date-actions">'+planButton('today',t.id,'加入今天')+planButton('schedule',t.id,'安排日期')+(!t.inbox&&t.status!=='waiting'?planButton('priority',t.id,'列為今日重點'):'')+'</div>'+(t.status==='waiting'?'<label class="flabel">哪天再確認</label><input aria-label="追蹤日" class="finput" type="date" data-dfield="followUpDate" value="'+esc(t.followUpDate||'')+'" /><div class="plan-date-actions">'+planButton('follow',t.id,'安排追蹤')+planButton('resume',t.id,'恢復處理')+'</div>':'');
+  body.insertBefore(dates,body.querySelector('#d-due').closest('.grid2'));
+  if(t.inbox) {
+    const organize=document.createElement('section');organize.className='plan-notice';organize.innerHTML='<b>待整理記錄</b><p class="plan-sub">選擇象限，完成後移出收件匣。日期與分類可稍後補上。</p><select id="organize-quad" class="finput" aria-label="整理象限"><option value="">請選擇象限</option>'+state.settings.quadrants.map(q=>'<option value="'+q.id+'">'+esc(q.title)+'</option>').join('')+'</select><div class="plan-date-actions">'+planButton('organized',t.id,'完成整理，下一件',true)+planButton('note',t.id,'存為筆記')+'</div>';
+    title.before(organize);dates.querySelectorAll('button').forEach(el=>el.disabled=true);
+  }
+  const foot=document.querySelector('.dfoot'), more=document.createElement('details');more.innerHTML='<summary class="btn sm">更多操作</summary>';
+  ['to-tpl','to-note','delete'].forEach(action=>{const el=foot.querySelector('[data-drawer="'+action+'"]');if(el)more.append(el);});foot.append(more);
+  body.scrollTop=scroll;
+};
+// Native drag handles on desktop; Up buttons provide a touch/keyboard alternative.
+let focusDragId=null;
+function reorderFocus(id,beforeId) {
+  const list=focusTasks(state.tasks), from=list.findIndex(t=>t.id===id), to=list.findIndex(t=>t.id===beforeId);
+  if(from<0||to<0||from===to)return;
+  pushUndo('調整今日重點順序');const [task]=list.splice(from,1);list.splice(to,0,task);
+  list.forEach((t,i)=>{t.focusOrder=i;t.updatedAt=Date.now();});saveState();renderMain();
+}
+document.addEventListener('dragstart',e=>{const handle=e.target.closest('[data-focus-drag]');if(!handle)return;focusDragId=Number(handle.dataset.focusDrag);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(focusDragId));});
+document.addEventListener('dragover',e=>{if(focusDragId&&e.target.closest('[data-focus-row]')){e.preventDefault();e.dataTransfer.dropEffect='move';}});
+document.addEventListener('drop',e=>{const row=e.target.closest('[data-focus-row]');if(focusDragId&&row){e.preventDefault();reorderFocus(focusDragId,Number(row.dataset.focusRow));}focusDragId=null;});
+document.addEventListener('dragend',()=>{focusDragId=null;});
+const originalListHTML=listHTML;
+listHTML=function(visible,kw) {
+  return originalListHTML(visible,kw).replace(/<li><button type="button" class="roundcheck"([^]*?)data-toggle-done="(\d+)"([^]*?)<div class="rowright">/g,(match,a,id)=>match+planButton(taskById(Number(id)).status==='waiting'?'follow':'today',Number(id),taskById(Number(id)).status==='waiting'?'追蹤':'加入今天'));
+};
+const originalCard=noteCardHTML;
+noteCardHTML=function(t,kw) {let h=originalCard(t,kw);const next=t.nextAction||(t.subtasks.find(s=>!s.done)||{}).text;return h.replace('</article>',(next?'<p class="plan-next">'+esc(next)+'</p>':'')+'<button class="note-plan" data-plan="'+(t.status==='waiting'?'follow':'today')+'" data-id="'+t.id+'">'+(t.status==='waiting'?'安排追蹤':t.plannedDate===todayKey()?'✓ 已排今天':'＋加入今天')+'</button></article>');};
+document.addEventListener('click',e=>{
+  const date=e.target.closest('[data-plan-date]');if(date){applyPlanDate(date.dataset.planDate);return;}
+  const replace=e.target.closest('[data-plan-replace]');if(replace&&modal&&modal.kind==='promote') {
+    const old=taskById(Number(replace.dataset.planReplace)),t=taskById(modal.id);if(!old||!t)return;
+    pushUndo('替換今日重點');t.plannedDate=t.focusDate=todayKey();t.focusOrder=old.focusOrder;old.focusDate=null;old.updatedAt=t.updatedAt=Date.now();closeModal();saveState();renderAll();return;
+  }
+  const el=e.target.closest('[data-plan]');if(!el)return;
+  const action=el.dataset.plan,id=Number(el.dataset.id),t=taskById(id);
+  if(action==='capture')return openCapture();
+  if(action==='capture-save')return saveCapture();
+  if(action==='storage')return openSettings('data');
+  if(action==='date-save')return applyPlanDate(document.getElementById('plan-date').value);
+  if(action==='pick') {view='list';listFilter='all';listCategory='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();toast('點開任務，即可加入今天或列為重點');return;}
+  if(action==='waiting-list'){view='list';listFilter='waiting';listCategory='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();return;}
+  if(action==='priority-other'&&modal){const target=modal.id;closeModal();updateTask(target,{plannedDate:todayKey(),focusDate:null});return;}
+  if(!t)return;
+  if(action==='today'){if(t.inbox)return;if(t.status==='waiting')return scheduleTask(id,'followUpDate');updateTask(id,{plannedDate:todayKey(),focusDate:t.focusDate===todayKey()?t.focusDate:null});}
+  else if(action==='priority')promoteTask(id);
+  else if(action==='demote')updateTask(id,{focusDate:null});
+  else if(action==='unschedule')updateTask(id,{plannedDate:null,focusDate:null});
+  else if(action==='schedule')scheduleTask(id);
+  else if(action==='follow'||action==='followed')scheduleTask(id,'followUpDate');
+  else if(action==='resume'){updateTask(id,{status:'todo',followUpDate:null});toast('已恢復處理',{actionLabel:'加入今天',onAction:()=>updateTask(id,{plannedDate:todayKey()})});}
+  else if(action==='done')toggleDone(id,false);
+  else if(action==='start')pomoStartFocus(id);
+  else if(action==='organize')openDrawer(id);
+  else if(action==='organized') {
+    const q=document.getElementById('organize-quad').value;if(!q){toast('請先選擇象限');return;}
+    updateTask(id,{inbox:false,quadrant:q});const next=state.tasks.find(x=>x.inbox&&!x.done);if(next)openDrawer(next.id);else closeDrawer();toast('已完成整理',{actionLabel:'復原',onAction:undo});
+  } else if(action==='note') {
+    // One undo point covers both creating the note and removing the inbox record.
+    saveTaskAsNote(id);state.tasks=state.tasks.filter(x=>x.id!==id);if(drawerId===id)drawerId=null;saveState();renderAll();toast('已存為筆記並移出收件匣',{actionLabel:'復原',onAction:undo});
+  } else if(action==='delete')requestDeleteTask(id);
+  else if(action==='up') {
+    const list=focusTasks(state.tasks),index=list.findIndex(x=>x.id===id);if(index<1)return;pushUndo('調整今日重點順序');[list[index-1],list[index]]=[list[index],list[index-1]];list.forEach((x,i)=>{x.focusOrder=i;x.updatedAt=Date.now();});saveState();renderAll();
+  }
+});
+
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='inbox-capture-form')return;e.preventDefault();const input=document.getElementById('inbox-capture'),title=input.value.trim();if(!title)return;
+  createTask({title,inbox:true});document.getElementById('inbox-capture').focus();toast('已加入收件匣',{actionLabel:'復原',onAction:undo});
+});
+document.addEventListener('input',e=>{if(e.target.id==='capture-text')capturePreview();});
+document.addEventListener('change',e=>{
+  if(e.target.id==='capture-parse')capturePreview();
+  if(e.target.id==='daily-capacity'){pushUndo('變更可用時間');state.settings.dailyCapacity=clampInt(e.target.value,0,1440,240);saveState();renderMain();}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='capture-text'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();saveCapture();}
+  if(modal&&['capture','schedule','promote'].includes(modal.kind)&&e.key==='Tab') {
+    const items=Array.from(document.querySelectorAll('#modalroot button,#modalroot input,#modalroot textarea,#modalroot select')).filter(x=>!x.disabled);
+    const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
+let planningDay=todayKey();
+setInterval(()=>{if(planningDay!==todayKey()){planningDay=todayKey();renderHeader();renderMain();}},30000);
+
 /* ===================== 啟動 ===================== */
 state = loadState();
+try { const previous = localStorage.getItem("work-kanban-view"); if (VIEWS.some(v => v.id === previous)) view = previous; } catch (e) {}
 applyDisplaySettings();
 if (migratedFromLegacy) {
   saveState();
