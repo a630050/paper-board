@@ -763,8 +763,13 @@ function normalizeTask(t) {
   let status = STATUS_IDS.includes(t.status) ? t.status : "todo";
   if (done) status = "done"; else if (status === "done") status = "todo";
   const idNum = Number(t.id);
+  const id = Number.isSafeInteger(idNum) && idNum > 0 ? idNum : newTaskId();
+  const repeat = normalizeRepeat(t.repeat);
+  const repeatGroupId = typeof t.repeatGroupId === "string" && t.repeatGroupId.trim()
+    ? t.repeatGroupId.trim().slice(0, 40)
+    : (repeat ? "rg_" + id : null);
   return {
-    id: Number.isSafeInteger(idNum) && idNum > 0 ? idNum : newTaskId(),
+    id: id,
     title: String(t.title == null ? "" : t.title).slice(0, 500),
     detail: String(t.detail == null ? "" : t.detail).slice(0, 20000),
     quadrant: QUADRANT_IDS.includes(t.quadrant) ? t.quadrant : "q1",
@@ -774,7 +779,8 @@ function normalizeTask(t) {
     dueDate: isDateKey(t.dueDate) ? t.dueDate : null,
     category: String(t.category == null ? "" : t.category).trim().slice(0, 30),
     estMinutes: normalizeEst(t.estMinutes),
-    repeat: normalizeRepeat(t.repeat),
+    repeat: repeat,
+    repeatGroupId: repeatGroupId,
     subtasks: Array.isArray(t.subtasks) ? t.subtasks.filter(s => s && typeof s === "object").map((s, i) => ({
       id: String(s.id || ("s" + createdAt.toString(36) + i)), text: String(s.text == null ? "" : s.text).slice(0, 300), done: !!s.done
     })) : [],
@@ -1484,15 +1490,36 @@ function updateTask(id, patch, opts) {
   if (opts.skipDrawerRender) { renderHeader(); renderMain(); renderBatchBar(); }
   else renderAll();
 }
+/* 找出同一重複系列的所有工作，以及依刪除範圍（one / following / all）計算要刪除的 id 清單 */
+function repeatSeriesTasks(list, target) {
+  if (!target) return [];
+  if (target.repeatGroupId) return list.filter(x => x.repeatGroupId === target.repeatGroupId);
+  if (!target.repeat) return [target];
+  return list.filter(x => x.id === target.id || (x.repeat && x.title === target.title && x.quadrant === target.quadrant));
+}
+function selectRepeatDeleteIds(list, target, scope) {
+  if (!target) return [];
+  if (scope === "one") return [target.id];
+  const series = repeatSeriesTasks(list, target);
+  if (scope === "all") return series.map(x => x.id);
+  /* following：刪除此筆及同系列之後所有未完成（或截止日 >= 此筆）的期數，保留過去已完成紀錄 */
+  return series.filter(x => {
+    if (x.id === target.id) return true;
+    if (x.done) return false;
+    if (x.dueDate && target.dueDate) return x.dueDate >= target.dueDate;
+    return x.createdAt >= target.createdAt;
+  }).map(x => x.id);
+}
 /* 重複任務完成時自動建立下一期（同一筆 undo 可一次還原） */
 function spawnNextRepeat(t) {
   if (!t || !t.repeat) return null;
+  if (!t.repeatGroupId) t.repeatGroupId = "rg_" + t.id;
   const nextDue = nextRepeatDate(t.dueDate, t.repeat, new Date());
   const now = Date.now();
   const next = normalizeTask({
     id: newTaskId(), title: t.title, detail: t.detail, quadrant: t.quadrant, color: t.color,
     done: false, status: "todo", dueDate: nextDue, category: t.category, estMinutes: t.estMinutes,
-    repeat: clone(t.repeat),
+    repeat: clone(t.repeat), repeatGroupId: t.repeatGroupId,
     subtasks: t.subtasks.map((s, i) => ({ id: "s" + now.toString(36) + i, text: s.text, done: false })),
     source: "manual", createdAt: now, completedAt: null, updatedAt: now, order: nextOrderInQuad(t.quadrant)
   });
@@ -1528,6 +1555,45 @@ function toggleDone(id, withLeaveAnim) {
     }
     setTimeout(run, 240);
   } else run();
+}
+function requestDeleteTask(id) {
+  const t = taskById(id);
+  if (!t) return;
+  if (t.repeat || (t.repeatGroupId && repeatSeriesTasks(state.tasks, t).length > 1)) {
+    modal = { kind: "deleteRepeat", id: id, scope: "one" };
+    renderModal();
+    return;
+  }
+  deleteTasks([id]);
+}
+function executeDeleteRepeat(id, scope) {
+  const t = taskById(id);
+  if (!t) { modal = null; renderModal(); return; }
+  const delIds = selectRepeatDeleteIds(state.tasks, t, scope);
+  const idSet = new Set(delIds);
+  const label = scope === "all"
+    ? "清除所有重複「" + t.title + "」（" + delIds.length + " 筆）"
+    : scope === "following"
+      ? "刪除「" + t.title + "」及後續重複（" + delIds.length + " 筆）"
+      : "僅刪除此筆「" + t.title + "」";
+  pushUndo(label);
+  let spawned = null;
+  /* 若只刪除未完成的當前這一期，且同系列尚無更晚的未完成期數，則自動跳到下一期 */
+  if (scope === "one" && !t.done && t.repeat) {
+    const hasLaterOpen = repeatSeriesTasks(state.tasks, t).some(x => x.id !== t.id && !x.done);
+    if (!hasLaterOpen) spawned = spawnNextRepeat(t);
+  }
+  state.tasks = state.tasks.filter(x => !idSet.has(x.id));
+  /* 刪除「此筆及之後」時，停止同系列剩餘舊紀錄的重複設定 */
+  if (scope === "following" && t.repeatGroupId) {
+    state.tasks.forEach(x => { if (x.repeatGroupId === t.repeatGroupId) x.repeat = null; });
+  }
+  if (drawerId != null && idSet.has(drawerId)) drawerId = null;
+  delIds.forEach(x => selectedIds.delete(x));
+  modal = null;
+  saveState();
+  renderAll();
+  toast("已" + label + (spawned ? " · 已跳至下期（" + fmtDue(spawned.dueDate) + "）" : ""), { actionLabel: "復原", onAction: undo });
 }
 function deleteTasks(ids) {
   const idSet = new Set(ids);
@@ -2538,12 +2604,36 @@ function reportModalHTML() {
     + "</div></div></div>";
 }
 
+function deleteRepeatModalHTML() {
+  const t = taskById(modal.id);
+  if (!t) return "";
+  const series = repeatSeriesTasks(state.tasks, t);
+  const folCount = selectRepeatDeleteIds(state.tasks, t, "following").length;
+  const allCount = series.length;
+  const isOpen = !t.done;
+  return '<div class="overlay" data-modal-bg="1"><div class="modal" style="max-width:480px" role="dialog" aria-modal="true" aria-label="刪除重複任務">'
+    + '<div class="mhead"><h2>刪除重複週期任務</h2><button type="button" class="closebtn" data-modal="close" aria-label="關閉">' + icon("x", 16) + "</button></div>"
+    + '<div class="mbody" style="display:flex;flex-direction:column;gap:10px">'
+    + '<p class="desc" style="margin:0">「<b>' + esc(t.title || "未命名工作") + "</b>」屬於重複任務" + (t.repeat ? "（" + repeatLabel(t.repeat) + "）" : "") + "，請選擇要刪除的範圍：</p>"
+    + '<label class="radiocard"><input type="radio" name="delrep" value="one"' + (modal.scope === "one" ? " checked" : "") + ' /><div><b>僅刪除此筆（當則）</b><span>'
+    + (isOpen && t.repeat ? "跳過本期並自動排入下一期（保留重複週期）。" : "只刪除這一筆紀錄，不影響其他期數。")
+    + "</span></div></label>"
+    + '<label class="radiocard"><input type="radio" name="delrep" value="following"' + (modal.scope === "following" ? " checked" : "") + ' /><div><b>刪除此筆及之後（包含後面，共 ' + folCount + ' 筆）</b><span>刪除本期與所有後續未完成項目並停止重複；過去已完成歸檔的紀錄會保留。</span></div></label>'
+    + '<label class="radiocard"><input type="radio" name="delrep" value="all"' + (modal.scope === "all" ? " checked" : "") + ' /><div><b>清除所有重複項目（全部，共 ' + allCount + ' 筆）</b><span>連同過去已歸檔與所有未來期數一併清除。</span></div></label>'
+    + "</div>"
+    + '<div class="mfoot"><span class="nmodal-meta">刪除後仍可按 Ctrl+Z 復原</span><span class="spacer"></span>'
+    + '<button type="button" class="btn" data-modal="close">取消</button>'
+    + '<button type="button" class="btn dangerfill" data-delrep="confirm">確認刪除</button>'
+    + "</div></div></div>";
+}
+
 function renderModal() {
   const root = document.getElementById("modalroot");
   if (!modal) { root.innerHTML = ""; return; }
   if (modal.kind === "import") { root.innerHTML = importModalHTML(); return; }
   if (modal.kind === "palette") { root.innerHTML = paletteModalHTML(); return; }
   if (modal.kind === "report") { root.innerHTML = reportModalHTML(); return; }
+  if (modal.kind === "deleteRepeat") { root.innerHTML = deleteRepeatModalHTML(); return; }
   const tabs = [
     { id: "general", label: "一般與外觀", icon: "palette" },
     { id: "quadrants", label: "四象限", icon: "grid" },
@@ -3025,7 +3115,10 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-batch]"))) {
     const act = el.getAttribute("data-batch");
     if (act === "done") batchDone();
-    else if (act === "delete") deleteTasks(Array.from(selectedIds));
+    else if (act === "delete") {
+      const ids = Array.from(selectedIds);
+      if (ids.length === 1) requestDeleteTask(ids[0]); else deleteTasks(ids);
+    }
     else if (act === "clear") { selectedIds.clear(); renderMain(); renderBatchBar(); }
     return;
   }
@@ -3036,7 +3129,11 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-dcolor]"))) { updateTask(drawerId, { color: el.getAttribute("data-dcolor") }, { undoLabel: "變更顏色" }); return; }
   if ((el = e.target.closest("[data-drepeat]"))) {
     const f = el.getAttribute("data-drepeat");
-    updateTask(drawerId, { repeat: f ? { freq: f, interval: 1 } : null }, { undoLabel: "變更重複週期" });
+    const cur = taskById(drawerId);
+    updateTask(drawerId, {
+      repeat: f ? { freq: f, interval: 1 } : null,
+      repeatGroupId: f ? ((cur && cur.repeatGroupId) || ("rg_" + drawerId)) : null
+    }, { undoLabel: "變更重複週期" });
     return;
   }
   if ((el = e.target.closest("[data-dsub-toggle]"))) {
@@ -3057,7 +3154,7 @@ document.addEventListener("click", e => {
     else if (act === "focus") pomoStartFocus(drawerId);
     else if (act === "to-tpl") saveTaskAsTemplate(drawerId);
     else if (act === "to-note") saveTaskAsNote(drawerId);
-    else if (act === "delete") deleteTasks([drawerId]);
+    else if (act === "delete") requestDeleteTask(drawerId);
     return;
   }
   /* 對話框（設定／匯入／命令面板） */
@@ -3081,6 +3178,10 @@ document.addEventListener("click", e => {
     pushUndo("移除分類「" + name + "」");
     state.settings.categories = state.settings.categories.filter(c => c !== name);
     saveState(); renderAll(); return;
+  }
+  if ((el = e.target.closest("[data-delrep]")) && modal && modal.kind === "deleteRepeat") {
+    executeDeleteRepeat(modal.id, modal.scope);
+    return;
   }
   if ((el = e.target.closest("[data-tpl-use]"))) { createTaskFromTemplate(Number(el.getAttribute("data-tpl-use"))); return; }
   if ((el = e.target.closest("[data-tpl-del]"))) { deleteTemplate(Number(el.getAttribute("data-tpl-del"))); return; }
@@ -3248,6 +3349,9 @@ document.addEventListener("change", e => {
   }
   if (t.name === "impmode" && modal && modal.kind === "import") {
     modal.mode = t.value; return;
+  }
+  if (t.name === "delrep" && modal && modal.kind === "deleteRepeat") {
+    modal.scope = t.value; return;
   }
 });
 
@@ -3579,6 +3683,15 @@ function runSelfTest() {
     const r2 = buildWeeklyReport(sample, { range: "week", dateFmt: "ad", format: "md", now: new Date(2026, 11, 14) });
     eq(r2.includes("## 已完成"), true);
     eq(r2.includes("2026/12/14"), true);
+  });
+  test("重複任務刪除範圍：僅當則／包含後面／清除所有", () => {
+    const t1 = normalizeTask({ id: 101, title: "月報", done: true, dueDate: "2026-11-14", repeat: "monthly", repeatGroupId: "rg_x", createdAt: 1000 });
+    const t2 = normalizeTask({ id: 102, title: "月報", done: false, dueDate: "2026-12-14", repeat: "monthly", repeatGroupId: "rg_x", createdAt: 2000 });
+    const t3 = normalizeTask({ id: 103, title: "月報", done: false, dueDate: "2027-01-14", repeat: "monthly", repeatGroupId: "rg_x", createdAt: 3000 });
+    const list = [t1, t2, t3];
+    eq(selectRepeatDeleteIds(list, t2, "one"), [102]);
+    eq(selectRepeatDeleteIds(list, t2, "following"), [102, 103]);
+    eq(selectRepeatDeleteIds(list, t2, "all"), [101, 102, 103]);
   });
 
   const pass = results.filter(r => r.ok).length;
