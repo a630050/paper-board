@@ -70,10 +70,14 @@ main.scroll{overflow-y:auto}
 
 /* ===== 象限看板 ===== */
 .board{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.board.cols1x4{grid-template-columns:repeat(4,minmax(220px,1fr));grid-template-rows:1fr;overflow-x:auto}
+.board.cols1x4 .qgrid{grid-template-columns:1fr}
+.board.cols1x4 .qhead .qaction{display:none}
 .board.maxed{grid-template-columns:1fr;grid-template-rows:1fr}
 .board.maxed .quad:not(.max){display:none}
+.board.maxed .qgrid{grid-template-columns:repeat(auto-fill,minmax(min(var(--note-min),100%),1fr))}
 @media(max-width:700px){
-  .board{display:flex;flex-direction:column;overflow-y:auto}
+  .board,.board.cols1x4{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
   .board .quad{flex:0 0 auto;min-height:180px;max-height:none}
   .board.maxed .quad.max{flex:1}
 }
@@ -234,7 +238,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .quickdates button{border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;color:var(--dim);box-shadow:inset 0 0 0 1px var(--border)}
 .quickdates button:hover{color:var(--text)}
 .swatches{display:flex;flex-wrap:nowrap;gap:5px}
-.swatch{width:25px;height:25px;flex-shrink:0;border-radius:999px;border:2px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.swatch{width:25px;height:25px;aspect-ratio:1;flex-shrink:0;border-radius:999px;border:2px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .swatch.sel{transform:scale(1.12);border-color:#44403c}
 .sublist{display:flex;flex-direction:column;gap:4px}
 .subitem{display:flex;align-items:center;gap:6px;border-radius:10px;background:var(--surface-alt);padding:4px 6px 4px 8px;box-shadow:inset 0 0 0 1px var(--border)}
@@ -351,6 +355,64 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .tomatobadge{position:absolute;right:-8px;top:-8px;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:2px 6px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
 @keyframes tomato-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .tomato-running{animation:tomato-pulse 2s ease-in-out infinite}
+/* ===== 常駐筆記板（左下角浮動按鈕 + 全螢幕板塊 + 彈出編輯） ===== */
+.notesfab{position:fixed;left:16px;z-index:40;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.notesbtn{position:relative;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:999px;border:1px solid var(--border);background:var(--surface);box-shadow:0 16px 32px rgba(0,0,0,.22);transition:transform .15s}
+.notesbtn:hover{transform:scale(1.06)}
+.notesbadge{position:absolute;left:-6px;top:-6px;min-width:20px;border-radius:999px;background:var(--text);color:var(--bg);padding:2px 6px;font-size:10px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.notesboard{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background-color:var(--bg);
+  background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:22px 22px;animation:fade-in .18s ease-out}
+@keyframes fade-in{from{opacity:0;transform:scale(.99)}to{opacity:1;transform:none}}
+.nbhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg)}
+.nbhead h2{margin:0;font-family:var(--font-display);font-size:19px;font-weight:900;display:inline-flex;align-items:center;gap:8px}
+.nbsub{font-size:11px;color:var(--dim)}
+.nbtools{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nbbody{flex:1;min-height:0;overflow-y:auto;padding:18px 22px 36px}
+.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),1fr));gap:16px;align-items:start;max-width:1680px;margin:0 auto}
+.ncard{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;user-select:none;
+  border-radius:6px 6px 18px 6px;padding:14px 14px 12px;color:#292524;background:var(--nc);
+  box-shadow:0 1px 3px rgba(60,45,20,.14),0 10px 22px -10px rgba(60,45,20,.36);transition:transform .16s,box-shadow .16s}
+.ncard:hover{transform:translateY(-3px);box-shadow:0 3px 6px rgba(60,45,20,.18),0 16px 30px -10px rgba(60,45,20,.45)}
+.ncard.pinned{box-shadow:inset 0 4px 0 #d97706,0 1px 3px rgba(60,45,20,.14),0 10px 22px -10px rgba(60,45,20,.36)}
+.ncard .ntape{position:absolute;left:50%;top:-5px;height:10px;width:40px;transform:translateX(-50%) rotate(-1.5deg);border-radius:2px;background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ncard-tl,.ncard-tr{position:absolute;top:7px;z-index:4;display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .15s}
+.ncard-tl{left:7px}.ncard-tr{right:7px}
+.ncard:hover .ncard-tl,.ncard:focus-within .ncard-tl,.ncard:hover .ncard-tr,.ncard:focus-within .ncard-tr,.ncard.confirming .ncard-tr{opacity:1}
+.ncard.pinned .ncard-tr{opacity:1}
+.ncard.pinned .ncard-tr .ndelbtn{opacity:0;transition:opacity .15s}
+.ncard.pinned:hover .ncard-tr .ndelbtn,.ncard.pinned:focus-within .ncard-tr .ndelbtn,.ncard.confirming .ncard-tr .ndelbtn{opacity:1}
+@media(hover:none){.ncard-tl,.ncard-tr,.ncard.pinned .ncard-tr .ndelbtn{opacity:.9}}
+.nact{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;
+  background:rgba(255,255,255,.88);color:#292524;font-size:11px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.16)}
+.nact:hover{background:#fff;transform:scale(1.06)}
+.nact.copied{background:#047857;color:#fff}
+.nact.star{color:#78716c}.nact.star.on{color:#d97706;background:rgba(255,255,255,.95)}
+.nact.del:hover{background:#fee2e2;color:#b91c1c}
+.nact.delconfirm{background:#dc2626;color:#fff;padding:0 9px}
+.ncard h3{margin:0;padding:24px 0 0;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ncard-body{margin:0;font-size:12.5px;line-height:1.55;min-height:1.55em;color:#44403c;white-space:pre-wrap;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.ncard-body.empty{color:#78716c;font-style:italic}
+.ncard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;font-size:10px;color:#57534e;opacity:.8}
+.nmodal-overlay{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
+.nmodal{width:100%;max-width:640px;max-height:88dvh;display:flex;flex-direction:column;border-radius:20px;background:var(--nc);color:#292524;
+  box-shadow:0 32px 64px rgba(0,0,0,.38);animation:pop-zoom .18s cubic-bezier(.2,.9,.3,1.08)}
+@keyframes pop-zoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.nmodal-head{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+.nmodal-title{flex:1;min-width:0;border:none;border-radius:10px;background:rgba(255,255,255,.35);padding:8px 12px;font-family:var(--font-display);font-size:19px;font-weight:900;color:#1c1917;outline:none}
+.nmodal-title:focus{background:rgba(255,255,255,.72);box-shadow:0 0 0 2px rgba(0,0,0,.18)}
+.nmodal-body{flex:1;min-height:0;padding:4px 16px 12px;display:flex;flex-direction:column}
+.nmodal-text{flex:1;width:100%;min-height:260px;resize:vertical;border:none;border-radius:12px;background:rgba(255,255,255,.42);padding:12px 14px;font-size:14px;line-height:1.7;color:#1c1917;outline:none}
+.nmodal-text:focus{background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.nmodal-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid rgba(0,0,0,.08)}
+.nmodal-foot .nbtn{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px;min-height:34px;font-size:12px;font-weight:700;background:rgba(255,255,255,.72);color:#1c1917}
+.nmodal-foot .nbtn:hover{background:#fff}
+.nmodal-foot .nbtn.primary{background:#1c1917;color:#fff}
+.nmodal-foot .nbtn.star.on{background:#d97706;color:#fff}
+.nmodal-foot .nbtn.danger{color:#b91c1c}
+.nmodal-foot .nbtn.danger:hover{background:#fee2e2}
+.nmodal-meta{font-size:11px;color:#57534e}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -377,6 +439,8 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 </div>
 <div id="drawerroot"></div>
 <div id="batchroot"></div>
+<div id="notesfabroot"></div>
+<div id="notesroot"></div>
 <div id="pomoroot"></div>
 <div id="modalroot"></div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
@@ -424,6 +488,7 @@ const STATUSES = [
 ];
 const STATUS_IDS = STATUSES.map(s => s.id);
 const DENSITIES = [{ id: "comfortable", label: "舒適" }, { id: "compact", label: "緊湊" }, { id: "row", label: "清單列" }];
+const LAYOUTS = [{ id: "grid2x2", label: "2×2 四象限" }, { id: "cols1x4", label: "1×4 垂直四欄" }];
 const THEMES = [{ id: "auto", label: "跟隨系統" }, { id: "light", label: "淺色" }, { id: "dark", label: "深色" }];
 const VIEWS = [
   { id: "board", label: "象限", icon: "grid" }, { id: "focus", label: "今日焦點", icon: "target" },
@@ -539,7 +604,10 @@ const ICONS = {
   flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   calclock: '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/>',
   hand: '<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/>',
-  coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/>'
+  coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  starfill: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>'
 };
 function icon(name, size, sw) {
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -550,6 +618,15 @@ function tomatoSvg(size) {
     + '<path d="M24 10c2-4 6-6 10-6-1 3-3 5-6 6 3 0 6 1 8 3-4 1-8 0-12-3z" fill="#2e7d5b"/>'
     + '<circle cx="24" cy="28" r="16" fill="#e4572e"/>'
     + '<ellipse cx="18" cy="22" rx="5" ry="3.4" fill="#ff8a5c" opacity="0.8" transform="rotate(-24 18 22)"/></svg>';
+}
+function notebookSvg(size) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">'
+    + '<rect x="11" y="7" width="28" height="34" rx="4" fill="#d97706"/>'
+    + '<rect x="14" y="9" width="23" height="30" rx="2.5" fill="#fef3c7"/>'
+    + '<rect x="9" y="13" width="6" height="3" rx="1.5" fill="#78350f"/>'
+    + '<rect x="9" y="22.5" width="6" height="3" rx="1.5" fill="#78350f"/>'
+    + '<rect x="9" y="32" width="6" height="3" rx="1.5" fill="#78350f"/>'
+    + '<path d="M19 16h13M19 22h13M19 28h9" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/></svg>';
 }
 
 /* ===================== 資料正規化（所有外部輸入都先經過這裡） ===================== */
@@ -567,7 +644,7 @@ function defaultSettings() {
     quadrants: DEFAULT_QUADRANTS.map(q => Object.assign({}, q)),
     categories: [],
     pomodoro: { focus: 25, short: 5, long: 15 },
-    display: { density: "comfortable", theme: "auto" }
+    display: { density: "comfortable", layout: "grid2x2", theme: "auto" }
   };
 }
 function normalizeSettings(raw) {
@@ -593,6 +670,7 @@ function normalizeSettings(raw) {
     pomodoro: { focus: clampInt(p.focus, 1, 180, 25), short: clampInt(p.short, 1, 60, 5), long: clampInt(p.long, 1, 90, 15) },
     display: {
       density: DENSITIES.some(x => x.id === disp.density) ? disp.density : "comfortable",
+      layout: LAYOUTS.some(x => x.id === disp.layout) ? disp.layout : "grid2x2",
       theme: THEMES.some(x => x.id === disp.theme) ? disp.theme : "auto"
     }
   };
@@ -650,18 +728,57 @@ function normalizePomoLog(arr) {
     .map(x => ({ taskId: Number.isSafeInteger(Number(x.taskId)) ? Number(x.taskId) : null, endedAt: toMs(x.endedAt), minutes: clampInt(x.minutes, 1, 600, 25) }))
     .slice(-MAX_POMO_LOG);
 }
-function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], pomodoroLog: [] }; }
-/* 接受：v2 內部狀態 {settings,tasks}、v2 匯出檔 {settings,data:{tasks}}、v1 純陣列 */
+function normalizeNote(n, fallbackIdx) {
+  if (!n || typeof n !== "object" || Array.isArray(n)) return null;
+  const createdAt = toMs(n.createdAt) || Date.now();
+  const idNum = Number(n.id);
+  return {
+    id: Number.isSafeInteger(idNum) && idNum > 0 ? idNum : newTaskId(),
+    title: String(n.title == null ? "" : n.title).slice(0, 300),
+    content: String(n.content == null ? "" : n.content).slice(0, 50000),
+    color: COLOR_IDS.includes(n.color) ? n.color : COLOR_IDS[(fallbackIdx || 0) % COLOR_IDS.length],
+    pinned: !!n.pinned,
+    openCount: clampInt(n.openCount, 0, 1e9, 0),
+    lastOpenedAt: toMs(n.lastOpenedAt) || 0,
+    createdAt: createdAt,
+    updatedAt: toMs(n.updatedAt) || createdAt
+  };
+}
+function normalizeNoteList(arr) {
+  const out = [], seen = new Set();
+  (Array.isArray(arr) ? arr : []).forEach((raw, i) => {
+    const n = normalizeNote(raw, i);
+    if (!n) return;
+    if (seen.has(n.id)) n.id = newTaskId();
+    seen.add(n.id);
+    out.push(n);
+  });
+  return out;
+}
+/* 筆記排序：星號置頂優先 → 點開頻率降冪 → 最近開啟降冪 → 建立時間降冪 */
+function sortNotes(list) {
+  return list.slice().sort((a, b) =>
+    (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)
+    || (b.openCount - a.openCount)
+    || (b.lastOpenedAt - a.lastOpenedAt)
+    || (b.createdAt - a.createdAt)
+  );
+}
+function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], notes: [], noteColorIdx: 0, pomodoroLog: [] }; }
+/* 接受：v2 內部狀態 {settings,tasks,notes}、v2 匯出檔 {settings,data:{tasks,notes}}、v1 純陣列 */
 function normalizeState(raw) {
   if (Array.isArray(raw)) {
-    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, pomodoroLog: [] };
+    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, notes: [], noteColorIdx: 0, pomodoroLog: [] };
   }
   if (!raw || typeof raw !== "object") throw new Error("資料格式不正確");
   const data = raw.data && typeof raw.data === "object" ? raw.data : raw;
+  const notes = normalizeNoteList(data.notes);
   return {
     schemaVersion: SCHEMA_VERSION,
     settings: normalizeSettings(raw.settings),
     tasks: normalizeTaskList(data.tasks, false).tasks,
+    notes: notes,
+    noteColorIdx: clampInt(data.noteColorIdx != null ? data.noteColorIdx : notes.length, 0, 1e9, notes.length),
     pomodoroLog: normalizePomoLog(data.pomodoroLog)
   };
 }
@@ -832,7 +949,7 @@ function parseQuickAdd(text, defaultQuadrant, now) {
 function buildExport(opts) {
   const out = { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString() };
   if (opts.settings) out.settings = clone(state.settings);
-  if (opts.data) out.data = { tasks: clone(state.tasks), pomodoroLog: clone(state.pomodoroLog) };
+  if (opts.data) out.data = { tasks: clone(state.tasks), notes: clone(state.notes), noteColorIdx: state.noteColorIdx, pomodoroLog: clone(state.pomodoroLog) };
   return out;
 }
 function parseImportText(text) {
@@ -841,20 +958,23 @@ function parseImportText(text) {
   catch (e) { throw new Error("檔案不是有效的 JSON（" + e.message + "）"); }
   if (Array.isArray(raw)) {
     const r = normalizeTaskList(raw, true);
-    return { kind: "legacy", settings: null, tasks: r.tasks, pomodoroLog: [], skipped: r.skipped };
+    return { kind: "legacy", settings: null, tasks: r.tasks, notes: null, pomodoroLog: [], skipped: r.skipped };
   }
   if (!raw || typeof raw !== "object") throw new Error("JSON 內容必須是物件或陣列");
   if (raw.app != null && raw.app !== APP_ID) throw new Error("這不是工作看板的檔案（app = " + String(raw.app).slice(0, 40) + "）");
   if (typeof raw.schemaVersion === "number" && raw.schemaVersion > SCHEMA_VERSION) throw new Error("這個檔案來自較新版本的工作看板，請先更新程式");
-  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) ? raw : null);
+  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) || Array.isArray(raw.notes) ? raw : null);
   if (data && data.tasks != null && !Array.isArray(data.tasks)) throw new Error("data.tasks 必須是陣列");
+  if (data && data.notes != null && !Array.isArray(data.notes)) throw new Error("data.notes 必須是陣列");
   const hasSettings = !!(raw.settings && typeof raw.settings === "object" && !Array.isArray(raw.settings));
   if (!hasSettings && !data) throw new Error("檔案裡找不到設定或工作內容");
-  const r = data ? normalizeTaskList(data.tasks, false) : null;
+  const r = data && data.tasks ? normalizeTaskList(data.tasks, false) : null;
+  const notes = data && Array.isArray(data.notes) ? normalizeNoteList(data.notes) : null;
   return {
     kind: "v2",
     settings: hasSettings ? normalizeSettings(raw.settings) : null,
     tasks: r ? r.tasks : null,
+    notes: notes,
     pomodoroLog: data ? normalizePomoLog(data.pomodoroLog) : [],
     skipped: r ? r.skipped : 0
   };
@@ -873,6 +993,21 @@ function mergeTaskLists(current, incoming) {
     else stats.unchanged++;
   });
   return { tasks: result, stats: stats };
+}
+function mergeNoteLists(current, incoming) {
+  const result = current.slice(), index = new Map();
+  result.forEach((n, i) => index.set(n.id, i));
+  const stats = { added: 0, updated: 0, unchanged: 0 };
+  incoming.forEach(n => {
+    const i = index.get(n.id);
+    if (i === undefined) { index.set(n.id, result.length); result.push(n); stats.added++; }
+    else if (result[i].createdAt !== n.createdAt) { result.push(Object.assign({}, n, { id: newTaskId() })); stats.added++; }
+    else if (n.updatedAt > result[i].updatedAt) {
+      result[i] = Object.assign({}, n, { openCount: Math.max(result[i].openCount, n.openCount), lastOpenedAt: Math.max(result[i].lastOpenedAt, n.lastOpenedAt) });
+      stats.updated++;
+    } else stats.unchanged++;
+  });
+  return { notes: result, stats: stats };
 }
 function mergePomoLogs(a, b) {
   const seen = new Set(), out = [];
@@ -1146,7 +1281,7 @@ function exportJson(opts) {
 function downloadOfflineHtml() {
   /* 序列化目前整個 HTML，把目前設定與工作內嵌為 SEED，方便帶到另一台電腦直接雙擊開啟 */
   const docClone = document.documentElement.cloneNode(true);
-  ["drawerroot", "batchroot", "pomoroot", "modalroot", "toasts"].forEach(id => {
+  ["drawerroot", "batchroot", "notesfabroot", "notesroot", "pomoroot", "modalroot", "toasts"].forEach(id => {
     const el = docClone.querySelector("#" + id);
     if (el) el.innerHTML = "";
   });
@@ -1170,7 +1305,7 @@ function handleImportFile(file) {
   reader.onload = () => {
     try {
       const parsed = parseImportText(String(reader.result));
-      const defaultMode = parsed.tasks ? "merge" : "settingsOnly";
+      const defaultMode = (parsed.tasks || parsed.notes) ? "merge" : "settingsOnly";
       modal = { kind: "import", parsed: parsed, mode: defaultMode, filename: file.name, error: "" };
       renderModal();
     } catch (e) {
@@ -1197,15 +1332,26 @@ function executeImport() {
       state.tasks = clone(p.tasks);
       state.pomodoroLog = clone(p.pomodoroLog);
     }
-    summary = "已取代為 " + state.tasks.length + " 件工作" + (p.settings ? "與設定" : "");
+    if (p.notes) {
+      state.notes = clone(p.notes);
+      state.noteColorIdx = state.notes.length;
+    }
+    summary = "已取代為 " + state.tasks.length + " 件工作" + (p.notes ? "、" + state.notes.length + " 則筆記" : "") + (p.settings ? "與設定" : "");
   } else {
     if (p.settings) state.settings = clone(p.settings);
+    const parts = [];
     if (p.tasks) {
       const merged = mergeTaskLists(state.tasks, p.tasks);
       state.tasks = merged.tasks;
       state.pomodoroLog = mergePomoLogs(state.pomodoroLog, p.pomodoroLog);
-      summary = "新增 " + merged.stats.added + "、更新 " + merged.stats.updated + "、保留 " + merged.stats.unchanged + " 件";
+      parts.push("工作新增 " + merged.stats.added + "、更新 " + merged.stats.updated);
     }
+    if (p.notes) {
+      const mn = mergeNoteLists(state.notes, p.notes);
+      state.notes = mn.notes;
+      parts.push("筆記新增 " + mn.stats.added + "、更新 " + mn.stats.updated);
+    }
+    summary = parts.join("；") || "已套用設定";
   }
   drawerId = null; selectedIds.clear();
   modal = null;
@@ -1402,7 +1548,8 @@ function noteCardHTML(t, kw) {
     + noteTagsHTML(t, kw) + "</article>";
 }
 function boardHTML(visible, kw) {
-  let h = '<div class="board' + (maxQuad ? " maxed" : "") + '">';
+  const isCols = state.settings.display.layout === "cols1x4" && !maxQuad;
+  let h = '<div class="board' + (maxQuad ? " maxed" : "") + (isCols ? " cols1x4" : "") + '">';
   state.settings.quadrants.forEach(q => {
     const items = sortedQuadTasks(visible, q.id);
     const isMax = maxQuad === q.id;
@@ -1719,6 +1866,9 @@ function settingsPaneHTML(tab) {
   if (tab === "general") {
     return '<div class="card"><h3>看板名稱</h3>'
       + '<input class="finput" data-sfield="boardTitle" value="' + esc(s.boardTitle) + '" maxlength="40" /></div>'
+      + '<div class="card"><h3>看板布局</h3><p class="desc">可切換經典 2×2 四象限矩陣，或 1×4 垂直四欄並列。</p><div class="seg">'
+      + LAYOUTS.map(l => '<button type="button" class="segbtn' + (s.display.layout === l.id ? " sel" : "") + '" data-slayout="' + l.id + '">' + l.label + "</button>").join("")
+      + "</div></div>"
       + '<div class="card"><h3>顯示密度</h3><p class="desc">工作變多時可以切換成緊湊或清單列，一眼看完所有項目。</p><div class="seg">'
       + DENSITIES.map(d => '<button type="button" class="segbtn' + (s.display.density === d.id ? " sel" : "") + '" data-sdensity="' + d.id + '">' + d.label + "</button>").join("")
       + "</div></div>"
@@ -1760,7 +1910,7 @@ function settingsPaneHTML(tab) {
       + '<p class="desc">可只匯出設定當範本分享，或連同所有工作內容一起完整備份。</p>'
       + '<div class="row">'
       + '<label class="checkline"><input type="checkbox" data-exp="settings"' + (modal.exportSettings ? " checked" : "") + " /> 包含設定（象限、分類、主題、番茄鐘）</label>"
-      + '<label class="checkline"><input type="checkbox" data-exp="data"' + (modal.exportData ? " checked" : "") + " /> 包含工作內容（" + state.tasks.length + " 件）</label>"
+      + '<label class="checkline"><input type="checkbox" data-exp="data"' + (modal.exportData ? " checked" : "") + " /> 包含工作與筆記內容（" + state.tasks.length + " 件工作、" + state.notes.length + " 則筆記）</label>"
       + '</div><div class="row">'
       + '<button type="button" class="btn primary" data-settings="export-json">' + icon("download", 15) + " 匯出 JSON</button>"
       + '<button type="button" class="btn" data-settings="import-json">' + icon("upload", 15) + " 匯入 JSON⋯</button>"
@@ -1793,6 +1943,7 @@ function settingsPaneHTML(tab) {
     + "<tr><td><kbd>@等待</kbd> <kbd>@進行中</kbd></td><td>設定初始狀態</td></tr>"
     + "</table></div>"
     + '<div class="card"><h3>鍵盤快捷鍵</h3><table class="keys">'
+    + "<tr><td><kbd>B</kbd></td><td>開啟／關閉常駐筆記板</td></tr>"
     + "<tr><td><kbd>N</kbd></td><td>在目前象限快速新增工作</td></tr>"
     + "<tr><td><kbd>/</kbd></td><td>聚焦搜尋框</td></tr>"
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>開啟命令面板（快速搜尋、切換密度／主題、匯入匯出）</td></tr>"
@@ -1812,18 +1963,19 @@ function importModalHTML() {
       + '<p class="desc" style="margin-top:12px">支援工作看板 v2 的 JSON 檔（含設定與內容）以及 v1 舊版備份檔。</p>';
   } else {
     const p = m.parsed;
+    const hasData = !!(p.tasks || p.notes);
     const previewMerge = p.tasks ? mergeTaskLists(state.tasks, p.tasks).stats : null;
     body = '<p class="desc" style="margin:0 0 12px">檔案：<b>' + esc(m.filename) + "</b>（" + (p.kind === "legacy" ? "舊版 v1 備份格式" : "v2 格式") + "）</p>"
       + '<div class="statgrid">'
       + '<div class="stat"><b>' + (p.settings ? "有" : "無") + "</b><span>設定組態</span></div>"
       + '<div class="stat"><b>' + (p.tasks ? p.tasks.length : 0) + "</b><span>工作筆數</span></div>"
-      + (previewMerge ? '<div class="stat"><b>+' + previewMerge.added + "</b><span>合併時新增</span></div>"
-        + '<div class="stat"><b>' + previewMerge.updated + "</b><span>合併時更新</span></div>" : "")
+      + '<div class="stat"><b>' + (p.notes ? p.notes.length : 0) + "</b><span>常駐筆記</span></div>"
+      + (previewMerge ? '<div class="stat"><b>+' + previewMerge.added + "</b><span>工作新增</span></div>" : "")
       + "</div>"
       + (p.skipped ? '<p class="desc" style="margin-top:8px;color:var(--danger)">已自動略過 ' + p.skipped + " 筆格式不完整的資料。</p>" : "")
       + '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">'
-      + '<label class="radiocard' + (p.tasks ? "" : " disabled") + '"><input type="radio" name="impmode" value="merge"' + (m.mode === "merge" ? " checked" : "") + (p.tasks ? "" : " disabled") + ' /><div><b>合併（推薦）</b><span>保留現有工作並加入新項目；同一件工作保留較新修改的版本' + (p.settings ? "，並套用設定" : "") + "。</span></div></label>"
-      + '<label class="radiocard' + (p.tasks ? "" : " disabled") + '"><input type="radio" name="impmode" value="replace"' + (m.mode === "replace" ? " checked" : "") + (p.tasks ? "" : " disabled") + ' /><div><b>取代全部</b><span>以檔案內容完全覆蓋目前的工作清單' + (p.settings ? "與設定" : "") + "。</span></div></label>"
+      + '<label class="radiocard' + (hasData ? "" : " disabled") + '"><input type="radio" name="impmode" value="merge"' + (m.mode === "merge" ? " checked" : "") + (hasData ? "" : " disabled") + ' /><div><b>合併（推薦）</b><span>保留現有工作與筆記並加入新項目；同一件保留較新修改的版本' + (p.settings ? "，並套用設定" : "") + "。</span></div></label>"
+      + '<label class="radiocard' + (hasData ? "" : " disabled") + '"><input type="radio" name="impmode" value="replace"' + (m.mode === "replace" ? " checked" : "") + (hasData ? "" : " disabled") + ' /><div><b>取代全部</b><span>以檔案內容完全覆蓋目前的工作與筆記' + (p.settings ? "及設定" : "") + "。</span></div></label>"
       + '<label class="radiocard' + (p.settings ? "" : " disabled") + '"><input type="radio" name="impmode" value="settingsOnly"' + (m.mode === "settingsOnly" ? " checked" : "") + (p.settings ? "" : " disabled") + ' /><div><b>僅套用設定</b><span>保留所有現有工作，只匯入象限名稱、分類、主題與番茄鐘設定。</span></div></label>'
       + "</div>"
       + '<p class="desc" style="margin-top:12px">執行匯入前會自動建立一份備份快照，事後也可一鍵復原。</p>';
@@ -1840,6 +1992,7 @@ function importModalHTML() {
 function paletteItems(q) {
   const kw = q.trim().toLowerCase();
   const cmds = [
+    { group: "常用動作", id: "cmd:notes", label: "開啟常駐筆記板", hint: "B", run: () => openNotesBoard() },
     { group: "常用動作", id: "cmd:new", label: "新增工作（開啟詳情）", hint: "N", run: () => openNewTask(maxQuad || "q1") },
     { group: "常用動作", id: "cmd:export", label: "匯出 JSON（設定與內容）", hint: "", run: () => openSettings("data") },
     { group: "常用動作", id: "cmd:import", label: "匯入 JSON⋯", hint: "", run: () => openImportPicker() },
@@ -1847,6 +2000,7 @@ function paletteItems(q) {
     { group: "常用動作", id: "cmd:undo", label: "復原上一個動作", hint: "Ctrl+Z", run: () => undo() },
     { group: "常用動作", id: "cmd:keys", label: "查看快捷鍵與語法說明", hint: "?", run: () => openSettings("shortcuts") },
     ...VIEWS.map((v, i) => ({ group: "切換視圖", id: "view:" + v.id, label: "切換到「" + v.label + "」", hint: String(i + 1), run: () => { view = v.id; renderAll(); } })),
+    ...LAYOUTS.map(l => ({ group: "顯示設定", id: "lay:" + l.id, label: "布局：" + l.label, hint: state.settings.display.layout === l.id ? "目前" : "", run: () => { state.settings.display.layout = l.id; saveState(); renderAll(); } })),
     ...DENSITIES.map(d => ({ group: "顯示設定", id: "den:" + d.id, label: "密度：" + d.label, hint: state.settings.display.density === d.id ? "目前" : "", run: () => { state.settings.display.density = d.id; applyDisplaySettings(); saveState(); renderAll(); } })),
     ...THEMES.map(t => ({ group: "顯示設定", id: "thm:" + t.id, label: "主題：" + t.label, hint: state.settings.display.theme === t.id ? "目前" : "", run: () => { state.settings.display.theme = t.id; applyDisplaySettings(); saveState(); renderAll(); } }))
   ];
@@ -1889,12 +2043,229 @@ function renderModal() {
     + tabs.map(t => '<button type="button" class="' + (modal.tab === t.id ? "sel" : "") + '" data-stab="' + t.id + '">' + icon(t.icon, 15) + " " + t.label + "</button>").join("")
     + '</nav><div class="spane">' + settingsPaneHTML(modal.tab) + "</div></div></div></div>";
 }
+/* ===================== 常駐筆記板（左下角浮動按鈕 + 全螢幕板塊 + 彈出編輯） ===================== */
+let notesOpen = false;
+let noteSearch = "";
+let noteFilter = "all";       // "all" | "pinned"
+let noteModalId = null;       // 雙擊彈出中的筆記 id
+let noteConfirmDelId = null;  // 卡片右上角待確認刪除的筆記 id
+let noteCopiedId = null;      // 剛複製完成的筆記 id（短暫顯示打勾）
+let lastNoteEditKey = "", lastNoteEditAt = 0;
+
+function noteById(id) { return state.notes.find(n => n.id === id) || null; }
+function nextNoteColor() {
+  const c = COLOR_IDS[state.noteColorIdx % COLOR_IDS.length];
+  state.noteColorIdx += 1;
+  return c;
+}
+function openNotesBoard() {
+  notesOpen = true;
+  noteConfirmDelId = null;
+  renderNotesBoard();
+}
+function closeNotesBoard() {
+  if (noteModalId != null) closeNoteModal();
+  notesOpen = false;
+  noteConfirmDelId = null;
+  renderNotesBoard();
+  renderNotesFab();
+}
+function createNote() {
+  const now = Date.now();
+  const n = normalizeNote({
+    id: newTaskId(), title: "", content: "", color: nextNoteColor(),
+    pinned: false, openCount: 0, lastOpenedAt: 0, createdAt: now, updatedAt: now
+  });
+  pushUndo("新增常駐筆記");
+  state.notes.push(n);
+  saveState();
+  noteModalId = n.id;
+  renderNotesFab();
+  renderNotesBoard();
+  const el = document.getElementById("nmodal-title");
+  if (el) el.focus();
+  return n;
+}
+/* 雙擊點開筆記：計入開啟頻率（openCount + 1），之後編輯內容不再更動計數 */
+function openNoteModal(id) {
+  const n = noteById(id);
+  if (!n) return;
+  n.openCount += 1;
+  n.lastOpenedAt = Date.now();
+  saveState();
+  noteModalId = id;
+  noteConfirmDelId = null;
+  renderNotesBoard();
+  const el = document.getElementById("nmodal-text");
+  if (el) el.focus();
+}
+function closeNoteModal() {
+  if (noteModalId == null) return;
+  const n = noteById(noteModalId);
+  if (n && !n.title.trim() && !n.content.trim()) {
+    state.notes = state.notes.filter(x => x.id !== noteModalId);
+    saveState();
+  }
+  noteModalId = null;
+  renderNotesFab();
+  renderNotesBoard();
+}
+/* 編輯筆記：只更新欄位與 updatedAt，絕不影響 openCount / lastOpenedAt */
+function updateNote(id, patch, opts) {
+  opts = opts || {};
+  const n = noteById(id);
+  if (!n) return;
+  if (!opts.skipUndo) pushUndo(opts.undoLabel || "編輯筆記");
+  Object.keys(patch).forEach(k => { n[k] = patch[k]; });
+  n.updatedAt = Date.now();
+  saveState();
+  if (!opts.skipBoardRender) { renderNotesBoard(); renderNotesFab(); }
+}
+function toggleNotePin(id) {
+  const n = noteById(id);
+  if (!n) return;
+  updateNote(id, { pinned: !n.pinned }, { undoLabel: n.pinned ? "取消星號置頂" : "星號置頂筆記" });
+  toast(n.pinned ? "已加上星號置頂" : "已取消置頂");
+}
+function deleteNote(id) {
+  const n = noteById(id);
+  if (!n) return;
+  const label = "刪除筆記「" + (n.title || "未命名") + "」";
+  pushUndo(label);
+  state.notes = state.notes.filter(x => x.id !== id);
+  if (noteModalId === id) noteModalId = null;
+  if (noteConfirmDelId === id) noteConfirmDelId = null;
+  saveState();
+  renderNotesFab();
+  renderNotesBoard();
+  toast("已" + label, { actionLabel: "復原", onAction: undo });
+}
+function formatNoteCopyText(n) {
+  const t = n.title.trim(), c = n.content.trim();
+  if (t && c) return t + "\n" + c;
+  return t || c;
+}
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;left:-9999px;top:0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+  ta.remove();
+}
+function copyNoteText(id) {
+  const n = noteById(id);
+  if (!n) return;
+  const text = formatNoteCopyText(n);
+  if (!text) { toast("這則筆記目前沒有文字可複製"); return; }
+  copyToClipboard(text).then(() => {
+    noteCopiedId = id;
+    renderNotesBoard();
+    toast("已複製到剪貼簿");
+    setTimeout(() => { if (noteCopiedId === id) { noteCopiedId = null; if (notesOpen) renderNotesBoard(); } }, 1400);
+  });
+}
+function renderNotesFab() {
+  const root = document.getElementById("notesfabroot");
+  if (!root) return;
+  root.innerHTML = '<div class="notesfab"><button type="button" class="notesbtn" data-notes="open" title="常駐筆記板（快捷鍵 B）" aria-label="開啟常駐筆記板">'
+    + notebookSvg(30)
+    + (state.notes.length ? '<span class="notesbadge">' + state.notes.length + "</span>" : "")
+    + "</button></div>";
+}
+function renderNotesBoard() {
+  const root = document.getElementById("notesroot");
+  if (!root) return;
+  if (!notesOpen) { root.innerHTML = ""; return; }
+  const kw = noteSearch.trim();
+  const kwLow = kw.toLowerCase();
+  let list = sortNotes(state.notes);
+  if (noteFilter === "pinned") list = list.filter(n => n.pinned);
+  if (kwLow) list = list.filter(n => (n.title + " " + n.content).toLowerCase().includes(kwLow));
+  const pinnedCount = state.notes.filter(n => n.pinned).length;
+
+  let h = '<div class="notesboard" role="dialog" aria-modal="true" aria-label="常駐筆記板">'
+    + '<div class="nbhead"><div><h2>' + notebookSvg(24) + " 常駐筆記板</h2>"
+    + '<div class="nbsub">常用文字庫 · 星號強制置頂，其餘依點開頻率自動靠前（編輯不影響計數）· 雙擊展開編輯</div></div>'
+    + '<div class="nbtools">'
+    + '<div class="chips">'
+    + '<button type="button" class="chip' + (noteFilter === "all" ? " active" : "") + '" data-nfilter="all">全部 ' + state.notes.length + "</button>"
+    + '<button type="button" class="chip' + (noteFilter === "pinned" ? " active" : "") + '" data-nfilter="pinned">' + icon("starfill", 12) + " 星號置頂 " + pinnedCount + "</button>"
+    + "</div>"
+    + '<label class="searchwrap">' + icon("search", 14) + '<input id="note-search" type="search" value="' + esc(noteSearch) + '" placeholder="搜尋筆記⋯" autocomplete="off" /></label>'
+    + '<button type="button" class="addbtn" data-notes="new">' + icon("plus", 15) + " 新增筆記</button>"
+    + '<button type="button" class="closebtn" data-notes="close" title="關閉（Esc）" aria-label="關閉筆記板">' + icon("x", 18) + "</button>"
+    + "</div></div>"
+    + '<div class="nbbody">';
+
+  if (!list.length) {
+    h += '<div class="emptybox" style="max-width:520px;margin:48px auto">' + notebookSvg(40)
+      + '<p class="big">' + (state.notes.length ? "找不到符合條件的筆記" : "還沒有常駐筆記") + "</p>"
+      + '<p>把常用的回覆範本、帳號資訊、公文語句或常用連結貼在這裡，隨時一鍵複製。</p>'
+      + '<button type="button" class="btn primary" style="margin-top:12px" data-notes="new">' + icon("plus", 15) + " 建立第一則筆記</button></div>";
+  } else {
+    h += '<div class="nbgrid">' + list.map(n => {
+      const confirming = noteConfirmDelId === n.id;
+      const copied = noteCopiedId === n.id;
+      return '<article class="ncard' + (n.pinned ? " pinned" : "") + (confirming ? " confirming" : "") + '" tabindex="0" data-ncard="' + n.id + '" style="--nc:' + colorBg(n.color) + '">'
+        + '<span class="ntape" aria-hidden="true"></span>'
+        + '<div class="ncard-tl">'
+        + '<button type="button" class="nact' + (copied ? " copied" : "") + '" data-ncopy="' + n.id + '" title="複製標題與內容">' + icon(copied ? "check" : "copy", 12) + (copied ? " 已複製" : " 複製") + "</button>"
+        + "</div>"
+        + '<div class="ncard-tr">'
+        + '<button type="button" class="nact star' + (n.pinned ? " on" : "") + '" data-npin="' + n.id + '" title="' + (n.pinned ? "取消置頂" : "星號置頂") + '" aria-label="星號置頂">' + icon(n.pinned ? "starfill" : "star", 13) + "</button>"
+        + (confirming
+          ? '<button type="button" class="nact delconfirm" data-ndel-ok="' + n.id + '">確認刪除</button>'
+            + '<button type="button" class="nact" data-ndel-cancel="' + n.id + '">取消</button>'
+          : '<button type="button" class="nact del ndelbtn" data-ndel-ask="' + n.id + '" title="刪除" aria-label="刪除筆記">' + icon("x", 13) + "</button>")
+        + "</div>"
+        + "<h3>" + (n.title ? highlight(n.title, kw) : '<span style="opacity:.45">未命名筆記</span>') + "</h3>"
+        + '<p class="ncard-body' + (n.content.trim() ? "" : " empty") + '">' + (n.content.trim() ? highlight(n.content, kw) : "雙擊輸入內容⋯") + "</p>"
+        + '<div class="ncard-foot"><span>' + (n.openCount ? "已開啟 " + n.openCount + " 次" : "雙擊展開編輯") + "</span><span>" + fmtDateTime(n.updatedAt) + "</span></div>"
+        + "</article>";
+    }).join("") + "</div>";
+  }
+  h += "</div>";
+
+  /* 雙擊展開的彈出編輯視窗 */
+  const active = noteModalId != null ? noteById(noteModalId) : null;
+  if (active) {
+    const copied = noteCopiedId === active.id;
+    h += '<div class="nmodal-overlay" data-nmodal-bg="1"><div class="nmodal" role="dialog" aria-modal="true" aria-label="編輯筆記" style="--nc:' + colorBg(active.color) + '">'
+      + '<div class="nmodal-head">'
+      + '<input id="nmodal-title" class="nmodal-title" data-nfield="title" value="' + esc(active.title) + '" placeholder="輸入筆記標題⋯" maxlength="300" />'
+      + '<button type="button" class="closebtn" data-notes="close-modal" title="關閉（Esc）" aria-label="關閉筆記">' + icon("x", 17) + "</button></div>"
+      + '<div class="nmodal-body">'
+      + '<textarea id="nmodal-text" class="nmodal-text" data-nfield="content" placeholder="貼上常用文字、範本、備忘內容⋯">' + esc(active.content) + "</textarea></div>"
+      + '<div class="nmodal-foot">'
+      + '<div class="swatches">' + COLORS.map(c => '<button type="button" class="swatch' + (active.color === c.id ? " sel" : "") + '" style="background:' + c.bg + '" data-ncolor="' + c.id + '" title="' + c.label + '"></button>').join("") + "</div>"
+      + '<button type="button" class="nbtn star' + (active.pinned ? " on" : "") + '" data-npin="' + active.id + '">' + icon(active.pinned ? "starfill" : "star", 13) + (active.pinned ? " 已置頂" : " 星號置頂") + "</button>"
+      + '<button type="button" class="nbtn" data-ncopy="' + active.id + '">' + icon(copied ? "check" : "copy", 13) + (copied ? " 已複製" : " 複製全文") + "</button>"
+      + '<span class="spacer"></span>'
+      + '<span class="nmodal-meta">已開啟 ' + active.openCount + " 次 · " + active.content.length + " 字</span>"
+      + '<button type="button" class="nbtn danger" data-ndel-modal="' + active.id + '">' + icon("trash", 13) + " 刪除</button>"
+      + '<button type="button" class="nbtn primary" data-notes="close-modal">完成</button>'
+      + "</div></div></div>";
+  }
+  h += "</div>";
+  root.innerHTML = h;
+}
+
 function renderAll() {
   renderBanner();
   renderHeader();
   renderMain();
   renderDrawer();
   renderBatchBar();
+  renderNotesFab();
+  renderNotesBoard();
   renderPomo();
   if (modal) renderModal();
 }
@@ -1958,6 +2329,27 @@ function addSettingsCategory() {
 /* 全域點擊委派 */
 document.addEventListener("click", e => {
   let el;
+  /* 常駐筆記板 */
+  if ((el = e.target.closest("[data-notes]"))) {
+    const act = el.getAttribute("data-notes");
+    if (act === "open") openNotesBoard();
+    else if (act === "close") closeNotesBoard();
+    else if (act === "new") createNote();
+    else if (act === "close-modal") closeNoteModal();
+    return;
+  }
+  if (e.target.hasAttribute && e.target.hasAttribute("data-nmodal-bg")) { closeNoteModal(); return; }
+  if ((el = e.target.closest("[data-nfilter]"))) { noteFilter = el.getAttribute("data-nfilter"); renderNotesBoard(); return; }
+  if ((el = e.target.closest("[data-ncopy]"))) { e.stopPropagation(); copyNoteText(Number(el.getAttribute("data-ncopy"))); return; }
+  if ((el = e.target.closest("[data-npin]"))) { e.stopPropagation(); toggleNotePin(Number(el.getAttribute("data-npin"))); return; }
+  if ((el = e.target.closest("[data-ndel-ask]"))) { e.stopPropagation(); noteConfirmDelId = Number(el.getAttribute("data-ndel-ask")); renderNotesBoard(); return; }
+  if ((el = e.target.closest("[data-ndel-cancel]"))) { e.stopPropagation(); noteConfirmDelId = null; renderNotesBoard(); return; }
+  if ((el = e.target.closest("[data-ndel-ok]"))) { e.stopPropagation(); deleteNote(Number(el.getAttribute("data-ndel-ok"))); return; }
+  if ((el = e.target.closest("[data-ndel-modal]"))) { deleteNote(Number(el.getAttribute("data-ndel-modal"))); return; }
+  if ((el = e.target.closest("[data-ncolor]"))) {
+    if (noteModalId != null) updateNote(noteModalId, { color: el.getAttribute("data-ncolor") }, { undoLabel: "更換筆記顏色" });
+    return;
+  }
   /* 頂部橫幅 */
   if ((el = e.target.closest("[data-banner]"))) {
     const act = el.getAttribute("data-banner");
@@ -2074,6 +2466,10 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-modal]"))) { if (el.getAttribute("data-modal") === "close") closeModal(); return; }
   if (e.target.hasAttribute && e.target.hasAttribute("data-modal-bg")) { closeModal(); return; }
   if ((el = e.target.closest("[data-stab]"))) { modal.tab = el.getAttribute("data-stab"); modal.confirmClear = false; renderModal(); return; }
+  if ((el = e.target.closest("[data-slayout]"))) {
+    state.settings.display.layout = el.getAttribute("data-slayout");
+    saveState(); renderAll(); return;
+  }
   if ((el = e.target.closest("[data-sdensity]"))) {
     state.settings.display.density = el.getAttribute("data-sdensity");
     applyDisplaySettings(); saveState(); renderAll(); return;
@@ -2117,6 +2513,27 @@ document.addEventListener("click", e => {
 /* 輸入與變更事件委派 */
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.id === "note-search") {
+    noteSearch = t.value;
+    const pos = t.selectionStart;
+    renderNotesBoard();
+    const ns = document.getElementById("note-search");
+    if (ns) { ns.focus(); try { ns.setSelectionRange(pos, pos); } catch (err) {} }
+    return;
+  }
+  if (t.hasAttribute && t.hasAttribute("data-nfield") && noteModalId != null) {
+    const field = t.getAttribute("data-nfield");
+    const now = Date.now(), key = noteModalId + ":" + field;
+    const skipUndo = key === lastNoteEditKey && now - lastNoteEditAt < 2000;
+    lastNoteEditKey = key; lastNoteEditAt = now;
+    const patch = {};
+    patch[field] = t.value.slice(0, field === "title" ? 300 : 50000);
+    updateNote(noteModalId, patch, { skipUndo: skipUndo, skipBoardRender: true });
+    const meta = document.querySelector(".nmodal-meta");
+    const n = noteById(noteModalId);
+    if (meta && n) meta.textContent = "已開啟 " + n.openCount + " 次 · " + n.content.length + " 字";
+    return;
+  }
   if (t.id === "drawer-title") autoGrowTextarea(t);
   if (t.hasAttribute && t.hasAttribute("data-dfield")) {
     editDrawerField(t.getAttribute("data-dfield"), t.value);
@@ -2195,8 +2612,13 @@ document.addEventListener("change", e => {
   }
 });
 
-/* 行內快速新增與雙擊象限 */
+/* 行內快速新增與雙擊象限／雙擊常駐筆記 */
 document.addEventListener("dblclick", e => {
+  const ncard = e.target.closest ? e.target.closest("[data-ncard]") : null;
+  if (ncard && !e.target.closest("button")) {
+    openNoteModal(Number(ncard.getAttribute("data-ncard")));
+    return;
+  }
   const qbody = e.target.closest ? e.target.closest("[data-qbody]") : null;
   if (qbody && !e.target.closest("[data-note]") && !e.target.closest("button") && !e.target.closest("input")) {
     inlineAddQuad = qbody.getAttribute("data-qbody");
@@ -2251,6 +2673,8 @@ document.addEventListener("keydown", e => {
   }
   if (e.key === "Escape") {
     if (modal) { closeModal(); return; }
+    if (noteModalId != null) { closeNoteModal(); return; }
+    if (notesOpen) { closeNotesBoard(); return; }
     if (inlineAddQuad) { inlineAddQuad = null; renderMain(); return; }
     if (drawerId != null) { closeDrawer(); return; }
     if (selectedIds.size) { selectedIds.clear(); renderMain(); renderBatchBar(); return; }
@@ -2258,6 +2682,13 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (inInput || modal) return;
+  if (notesOpen) {
+    const nc = e.target && e.target.closest ? e.target.closest("[data-ncard]") : null;
+    if (nc && e.target === nc && e.key === "Enter") { e.preventDefault(); openNoteModal(Number(nc.getAttribute("data-ncard"))); return; }
+    if (e.key === "n" || e.key === "N") { e.preventDefault(); createNote(); return; }
+    if (e.key === "/") { e.preventDefault(); const ns = document.getElementById("note-search"); if (ns) ns.focus(); return; }
+    return;
+  }
 
   /* 便利貼鍵盤操作 */
   const noteEl = e.target && e.target.closest ? e.target.closest("[data-note]") : null;
@@ -2266,6 +2697,7 @@ document.addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); openDrawer(id); return; }
     if (e.key === " ") { e.preventDefault(); toggleDone(id, true); return; }
   }
+  if (e.key === "b" || e.key === "B") { e.preventDefault(); openNotesBoard(); return; }
   if (e.key === "n" || e.key === "N") {
     e.preventDefault();
     if (view === "board") { inlineAddQuad = maxQuad || "q1"; renderMain(); }
@@ -2461,6 +2893,21 @@ function runSelfTest() {
     const h = highlight("<img onerror=alert(1)>", "img");
     eq(h.includes("<img"), false);
     eq(h.includes("<mark>img</mark>"), true);
+  });
+  test("常駐筆記：星號強制置頂＋點開頻率排序，編輯不影響計數", () => {
+    const a = normalizeNote({ id: 1, title: "A", openCount: 1, pinned: false, createdAt: 100 });
+    const b = normalizeNote({ id: 2, title: "B", openCount: 5, pinned: false, createdAt: 200 });
+    const c = normalizeNote({ id: 3, title: "C", openCount: 0, pinned: true, createdAt: 300 });
+    eq(sortNotes([a, b, c]).map(x => x.title), ["C", "B", "A"]);
+  });
+  test("常駐筆記：合併匯入與布局設定正規化", () => {
+    const n1 = normalizeNote({ id: 11, title: "舊", openCount: 3, createdAt: 1000, updatedAt: 2000 });
+    const n2 = normalizeNote({ id: 11, title: "新", openCount: 1, createdAt: 1000, updatedAt: 4000 });
+    const mn = mergeNoteLists([n1], [n2]);
+    eq(mn.notes[0].title, "新");
+    eq(mn.notes[0].openCount, 3);
+    eq(normalizeSettings({ display: { layout: "cols1x4" } }).display.layout, "cols1x4");
+    eq(normalizeSettings({ display: { layout: "invalid" } }).display.layout, "grid2x2");
   });
 
   const pass = results.filter(r => r.ok).length;
