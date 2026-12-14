@@ -425,6 +425,10 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .nmodal-foot .nbtn.danger{color:var(--danger)}
 .nmodal-foot .nbtn.danger:hover{background:rgba(220,38,38,.08)}
 .nmodal-meta{font-size:10.5px;color:var(--dim)}
+.appfoot{padding:2px 84px 6px;text-align:center;font-size:11px;line-height:1.4;color:var(--dim)}
+.appfoot button{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.noticecard{border-radius:14px;border:1px solid rgba(217,119,6,.35);background:color-mix(in srgb,#fef3c7 55%,var(--surface));padding:11px 13px;font-size:12px;line-height:1.65;color:var(--text)}
+.noticecard b{color:#b45309}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -448,6 +452,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
     </div>
   </header>
   <main id="main"></main>
+  <footer class="appfoot">所有資料僅於本機瀏覽器處理並儲存於瀏覽器本機空間（不上傳雲端）；清除瀏覽器「Cookie 與網站資料」或使用無痕模式可能導致資料清空，請定期 <button type="button" data-banner="open-data">匯出 JSON 備份</button>。</footer>
 </div>
 <div id="drawerroot"></div>
 <div id="batchroot"></div>
@@ -1924,7 +1929,8 @@ function settingsPaneHTML(tab) {
   }
   if (tab === "data") {
     const snaps = readSnapshots();
-    return '<div class="card"><h3>匯出 JSON（設定與內容）</h3>'
+    return '<div class="noticecard"><b>本機儲存提醒：</b>本看板所有工作、筆記與設定皆僅於本機瀏覽器處理，儲存在瀏覽器本機空間（不會上傳至任何伺服器）。若清除瀏覽器的「Cookie 與其他網站資料」、重置瀏覽器、使用無痕模式或更換瀏覽器／電腦，資料將會清空或無法同步，請養成定期匯出 JSON 備份的習慣。</div>'
+      + '<div class="card"><h3>匯出 JSON（設定與內容）</h3>'
       + '<p class="desc">可只匯出設定當範本分享，或連同所有工作內容一起完整備份。</p>'
       + '<div class="row">'
       + '<label class="checkline"><input type="checkbox" data-exp="settings"' + (modal.exportSettings ? " checked" : "") + " /> 包含設定（象限、分類、主題、番茄鐘）</label>"
