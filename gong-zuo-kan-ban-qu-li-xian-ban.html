@@ -397,7 +397,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .ncard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;font-size:9.5px;color:var(--dim)}
 .nmodal-overlay{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,16,12,.42);backdrop-filter:blur(3px)}
 .nmodal-overlay.full{padding:0}
-.nmodal{width:100%;max-width:560px;max-height:84dvh;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+.nmodal{width:100%;max-width:620px;max-height:84dvh;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
   background:var(--surface);color:var(--text);border:1px solid var(--border);border-top:4px solid var(--nc);
   box-shadow:0 24px 56px rgba(0,0,0,.26);animation:pop-zoom .16s cubic-bezier(.2,.9,.3,1.06)}
 .nmodal.full{max-width:100%;height:100%;max-height:100%;border-radius:0;border-left:none;border-right:none;border-bottom:none}
@@ -425,6 +425,17 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .nmodal-foot .nbtn.danger{color:var(--danger)}
 .nmodal-foot .nbtn.danger:hover{background:rgba(220,38,38,.08)}
 .nmodal-meta{font-size:10.5px;color:var(--dim)}
+.linkchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.linkchip{display:inline-flex;align-items:center;gap:4px;max-width:100%;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;
+  color:#0369a1;background:rgba(3,105,161,.08);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkchip:hover{background:rgba(3,105,161,.16);text-decoration:underline}
+.tpllist{display:flex;flex-direction:column;gap:8px}
+.tplitem{display:flex;align-items:center;gap:10px;border-radius:14px;border:1px solid var(--border);background:var(--surface-alt);padding:10px 12px}
+.tplitem .tplinfo{flex:1;min-width:0}
+.tplitem b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tplitem span{font-size:11px;color:var(--dim)}
+.reportbox{width:100%;min-height:300px;resize:vertical;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);padding:12px 14px;font-size:13px;line-height:1.65;font-family:inherit;outline:none}
+.reportbox:focus{border-color:var(--accent);background:var(--surface)}
 .noticecard{border-radius:14px;border:1px solid rgba(217,119,6,.35);background:color-mix(in srgb,#fef3c7 55%,var(--surface));padding:11px 13px;font-size:12px;line-height:1.65;color:var(--text)}
 .noticecard b{color:#b45309}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -443,6 +454,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
       <div class="hright">
         <span class="counts" id="counts"></span>
         <label class="searchwrap"><span id="searchicon"></span><input id="search" type="search" aria-label="搜尋工作" placeholder="搜尋 ( / )" autocomplete="off" /></label>
+        <button type="button" class="hbtn" id="reportbtn" title="一鍵產出工作週報">週報</button>
         <button type="button" class="hbtn" id="palettebtn" title="命令面板（Ctrl+K）">Ctrl K</button>
         <button type="button" class="hbtn icon" id="settingsbtn" title="設定、匯入匯出" aria-label="設定"></button>
         <button type="button" class="addbtn" id="addbtn" title="新增工作（N）"></button>
@@ -504,6 +516,14 @@ const STATUS_IDS = STATUSES.map(s => s.id);
 const DENSITIES = [{ id: "comfortable", label: "舒適" }, { id: "compact", label: "緊湊" }, { id: "row", label: "清單列" }];
 const LAYOUTS = [{ id: "grid2x2", label: "2×2 四象限" }, { id: "cols1x4", label: "1×4 垂直四欄" }];
 const THEMES = [{ id: "auto", label: "跟隨系統" }, { id: "light", label: "淺色" }, { id: "dark", label: "深色" }];
+const REPEAT_OPTIONS = [
+  { id: "", label: "不重複" },
+  { id: "daily", label: "每天" },
+  { id: "weekly", label: "每週" },
+  { id: "monthly", label: "每月" },
+  { id: "monthEnd", label: "每月底" }
+];
+const REPEAT_IDS = ["daily", "weekly", "monthly", "monthEnd"];
 const VIEWS = [
   { id: "board", label: "象限", icon: "grid" }, { id: "focus", label: "今日焦點", icon: "target" },
   { id: "list", label: "清單", icon: "list" }, { id: "archive", label: "歸檔", icon: "archive" }
@@ -621,7 +641,13 @@ const ICONS = {
   coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
-  starfill: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>'
+  starfill: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  filetext: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>'
 };
 function icon(name, size, sw) {
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -664,7 +690,8 @@ function defaultSettings() {
     quadrants: DEFAULT_QUADRANTS.map(q => Object.assign({}, q)),
     categories: [],
     pomodoro: { focus: 25, short: 5, long: 15 },
-    display: { density: "comfortable", layout: "grid2x2", theme: "auto" }
+    display: { density: "comfortable", layout: "grid2x2", theme: "auto" },
+    notifications: false
   };
 }
 function normalizeSettings(raw) {
@@ -692,8 +719,37 @@ function normalizeSettings(raw) {
       density: DENSITIES.some(x => x.id === disp.density) ? disp.density : "comfortable",
       layout: LAYOUTS.some(x => x.id === disp.layout) ? disp.layout : "grid2x2",
       theme: THEMES.some(x => x.id === disp.theme) ? disp.theme : "auto"
-    }
+    },
+    notifications: !!s.notifications
   };
+}
+function normalizeRepeat(raw) {
+  if (!raw) return null;
+  if (typeof raw === "string" && REPEAT_IDS.includes(raw)) return { freq: raw, interval: 1 };
+  if (typeof raw === "object" && REPEAT_IDS.includes(raw.freq)) return { freq: raw.freq, interval: clampInt(raw.interval, 1, 30, 1) };
+  return null;
+}
+function repeatLabel(rep) {
+  if (!rep || !rep.freq) return "";
+  const o = REPEAT_OPTIONS.find(x => x.id === rep.freq);
+  return o ? o.label : "";
+}
+/* 計算下一次重複的截止日（自動處理月底天數差異，如 1/31 → 2/28） */
+function nextRepeatDate(dueDate, rep, now) {
+  if (!rep || !rep.freq) return null;
+  const base = isDateKey(dueDate)
+    ? (() => { const [y, m, d] = dueDate.split("-").map(Number); return new Date(y, m - 1, d); })()
+    : (() => { const n = now || new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+  const step = rep.interval || 1;
+  if (rep.freq === "daily") return dateKey(addDays(base, step));
+  if (rep.freq === "weekly") return dateKey(addDays(base, 7 * step));
+  if (rep.freq === "monthEnd") {
+    const targetMonth = new Date(base.getFullYear(), base.getMonth() + step + 1, 0);
+    return dateKey(targetMonth);
+  }
+  const y = base.getFullYear(), m = base.getMonth() + step, day = base.getDate();
+  const maxDay = new Date(y, m + 1, 0).getDate();
+  return dateKey(new Date(y, m, Math.min(day, maxDay)));
 }
 function normalizeEst(v) {
   if (v == null || v === "") return null;
@@ -718,6 +774,7 @@ function normalizeTask(t) {
     dueDate: isDateKey(t.dueDate) ? t.dueDate : null,
     category: String(t.category == null ? "" : t.category).trim().slice(0, 30),
     estMinutes: normalizeEst(t.estMinutes),
+    repeat: normalizeRepeat(t.repeat),
     subtasks: Array.isArray(t.subtasks) ? t.subtasks.filter(s => s && typeof s === "object").map((s, i) => ({
       id: String(s.id || ("s" + createdAt.toString(36) + i)), text: String(s.text == null ? "" : s.text).slice(0, 300), done: !!s.done
     })) : [],
@@ -784,11 +841,118 @@ function sortNotes(list) {
     || (b.createdAt - a.createdAt)
   );
 }
-function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], notes: [], noteColorIdx: 0, pomodoroLog: [] }; }
-/* 接受：v2 內部狀態 {settings,tasks,notes}、v2 匯出檔 {settings,data:{tasks,notes}}、v1 純陣列 */
+function normalizeTemplate(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const name = String(raw.name == null ? "" : raw.name).trim().slice(0, 80);
+  if (!name) return null;
+  const createdAt = toMs(raw.createdAt) || Date.now();
+  const idNum = Number(raw.id);
+  return {
+    id: Number.isSafeInteger(idNum) && idNum > 0 ? idNum : newTaskId(),
+    name: name,
+    quadrant: QUADRANT_IDS.includes(raw.quadrant) ? raw.quadrant : "q1",
+    color: COLOR_IDS.includes(raw.color) ? raw.color : "butter",
+    category: String(raw.category == null ? "" : raw.category).trim().slice(0, 30),
+    estMinutes: normalizeEst(raw.estMinutes),
+    repeat: normalizeRepeat(raw.repeat),
+    detail: String(raw.detail == null ? "" : raw.detail).slice(0, 20000),
+    subtasks: Array.isArray(raw.subtasks)
+      ? raw.subtasks.map(s => typeof s === "string" ? s.trim().slice(0, 300) : (s && typeof s.text === "string" ? s.text.trim().slice(0, 300) : "")).filter(Boolean)
+      : [],
+    createdAt: createdAt,
+    updatedAt: toMs(raw.updatedAt) || createdAt
+  };
+}
+function normalizeTemplateList(arr) {
+  const out = [], seen = new Set();
+  (Array.isArray(arr) ? arr : []).forEach(raw => {
+    const t = normalizeTemplate(raw);
+    if (!t) return;
+    if (seen.has(t.id)) t.id = newTaskId();
+    seen.add(t.id);
+    out.push(t);
+  });
+  return out;
+}
+/* 筆記板變數、#標籤與 URL 解析（純函式） */
+function extractTemplateVars(text) {
+  const out = [], seen = new Set();
+  const re = /\{\{\s*([^{}\n]{1,40}?)\s*\}\}/g;
+  let m;
+  while ((m = re.exec(String(text || "")))) {
+    const k = m[1].trim();
+    if (k && !seen.has(k)) { seen.add(k); out.push(k); }
+  }
+  return out;
+}
+function applyTemplateVars(text, values) {
+  return String(text || "").replace(/\{\{\s*([^{}\n]{1,40}?)\s*\}\}/g, (full, k) => {
+    const key = k.trim();
+    return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : full;
+  });
+}
+function extractHashTags(text) {
+  const out = [], seen = new Set();
+  const re = /(?:^|[\s\u3000])#([^\s#\u3000,，。、;；:：!！?？()（）\[\]【】]{1,20})/g;
+  let m;
+  while ((m = re.exec(String(text || "")))) {
+    if (!seen.has(m[1])) { seen.add(m[1]); out.push(m[1]); }
+  }
+  return out;
+}
+function extractUrls(text) {
+  const out = [], seen = new Set();
+  const re = /https?:\/\/[^\s<>"'`）)】」』、，。；]+/gi;
+  let m;
+  while ((m = re.exec(String(text || "")))) {
+    const u = m[0].replace(/[.,;:!?)]+$/, "");
+    if (!seen.has(u)) { seen.add(u); out.push(u); }
+  }
+  return out;
+}
+/* 工作週報產生器（純函式） */
+function buildWeeklyReport(tasks, opts) {
+  opts = opts || {};
+  const now = opts.now || new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tk = dateKey(today);
+  const range = opts.range || "week"; // week | 7d | 14d | month
+  let startDate;
+  if (range === "week") {
+    const monOff = (today.getDay() + 6) % 7;
+    startDate = addDays(today, -monOff);
+  } else if (range === "7d") startDate = addDays(today, -6);
+  else if (range === "14d") startDate = addDays(today, -13);
+  else startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+  const startMs = startDate.getTime();
+  const nextWeekKey = dateKey(addDays(today, 7));
+  const useRoc = opts.dateFmt !== "ad";
+  const isMd = opts.format === "md";
+  const fmtD = d => useRoc ? rocDate(d) : dateKey(d).replace(/-/g, "/");
+  const fmtKey = k => {
+    if (!k) return "";
+    const [y, m, d] = k.split("-").map(Number);
+    return fmtD(new Date(y, m - 1, d));
+  };
+  const doneList = tasks.filter(t => t.done && (t.completedAt || 0) >= startMs).sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0));
+  const inProg = tasks.filter(t => !t.done && t.status !== "waiting").sort((a, b) => QUADRANT_IDS.indexOf(a.quadrant) - QUADRANT_IDS.indexOf(b.quadrant));
+  const waiting = tasks.filter(t => !t.done && t.status === "waiting");
+  const upcoming = tasks.filter(t => !t.done && t.dueDate && t.dueDate >= tk && t.dueDate <= nextWeekKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const h = title => isMd ? "## " + title : "【" + title + "】";
+  const line = (t, extra) => (isMd ? "- " : "• ") + (t.title || "未命名工作") + (t.category ? " [" + t.category + "]" : "") + (extra ? "（" + extra + "）" : "");
+  const sections = [];
+  sections.push((isMd ? "# " : "") + "工作進度週報（" + fmtD(startDate) + " ~ " + fmtD(today) + "）");
+  sections.push("\n" + h("已完成（" + doneList.length + "）") + "\n" + (doneList.length ? doneList.map(t => line(t, t.completedAt ? fmtD(new Date(t.completedAt)) + " 完成" : "")).join("\n") : "（無）"));
+  sections.push("\n" + h("進行中／待辦（" + inProg.length + "）") + "\n" + (inProg.length ? inProg.map(t => line(t, [quadrantOf(t.quadrant).title, t.dueDate ? "截止 " + fmtKey(t.dueDate) : ""].filter(Boolean).join(" · "))).join("\n") : "（無）"));
+  if (waiting.length) sections.push("\n" + h("等待他人（" + waiting.length + "）") + "\n" + waiting.map(t => line(t, t.dueDate ? "截止 " + fmtKey(t.dueDate) : "")).join("\n"));
+  if (upcoming.length) sections.push("\n" + h("未來 7 天到期（" + upcoming.length + "）") + "\n" + upcoming.map(t => line(t, "截止 " + fmtKey(t.dueDate))).join("\n"));
+  return sections.join("\n");
+}
+function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], notes: [], templates: [], noteColorIdx: 0, pomodoroLog: [] }; }
+/* 接受：v2 內部狀態 {settings,tasks,notes,templates}、v2 匯出檔 {settings,data:{tasks,notes,templates}}、v1 純陣列 */
 function normalizeState(raw) {
   if (Array.isArray(raw)) {
-    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, notes: [], noteColorIdx: 0, pomodoroLog: [] };
+    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, notes: [], templates: [], noteColorIdx: 0, pomodoroLog: [] };
   }
   if (!raw || typeof raw !== "object") throw new Error("資料格式不正確");
   const data = raw.data && typeof raw.data === "object" ? raw.data : raw;
@@ -798,6 +962,7 @@ function normalizeState(raw) {
     settings: normalizeSettings(raw.settings),
     tasks: normalizeTaskList(data.tasks, false).tasks,
     notes: notes,
+    templates: normalizeTemplateList(data.templates),
     noteColorIdx: clampInt(data.noteColorIdx != null ? data.noteColorIdx : notes.length, 0, 1e9, notes.length),
     pomodoroLog: normalizePomoLog(data.pomodoroLog)
   };
@@ -850,6 +1015,7 @@ function saveState() {
   try {
     localStorage.setItem(LS_STATE, JSON.stringify(state));
     if (storageError) { storageError = null; renderBanner(); }
+    scheduleFileSync();
     return true;
   } catch (e) {
     console.error("儲存失敗", e);
@@ -857,6 +1023,152 @@ function saveState() {
     renderBanner();
     return false;
   }
+}
+/* ---------- 本機檔案自動存檔（File System Access API + IndexedDB） ---------- */
+const fileSync = { handle: null, name: "", ready: false, lastSaved: null, timer: null };
+function openFsDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error("no idb")); return; }
+    const req = indexedDB.open("work-kanban-fs", 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("handles")) req.result.createObjectStore("handles"); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGetHandle() {
+  try {
+    const db = await openFsDb();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction("handles", "readonly");
+      const r = tx.objectStore("handles").get("syncFile");
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => rej(r.error);
+    });
+  } catch (e) { return null; }
+}
+async function idbSetHandle(handle) {
+  try {
+    const db = await openFsDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction("handles", "readwrite");
+      const store = tx.objectStore("handles");
+      if (handle) store.put(handle, "syncFile"); else store.delete("syncFile");
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) { console.error("IndexedDB 儲存失敗", e); }
+}
+async function initFileSync() {
+  if (typeof window.showSaveFilePicker !== "function") return;
+  const h = await idbGetHandle();
+  if (!h) return;
+  fileSync.handle = h;
+  fileSync.name = h.name || "已綁定檔案";
+  try {
+    fileSync.ready = (await h.queryPermission({ mode: "readwrite" })) === "granted";
+  } catch (e) { fileSync.ready = false; }
+  if (modal && modal.kind === "settings") renderModal();
+}
+async function writeSyncFileNow(silent) {
+  if (!fileSync.handle || !fileSync.ready) return false;
+  try {
+    const writable = await fileSync.handle.createWritable();
+    await writable.write(JSON.stringify(buildExport({ settings: true, data: true }), null, 2));
+    await writable.close();
+    fileSync.lastSaved = Date.now();
+    if (modal && modal.kind === "settings" && modal.tab === "data") renderModal();
+    if (!silent) toast("已寫入本機檔案「" + fileSync.name + "」");
+    return true;
+  } catch (e) {
+    console.error("本機自動存檔失敗", e);
+    fileSync.ready = false;
+    if (!silent) toast("寫入本機檔案失敗，請重新授權或檢查檔案狀態", { type: "error" });
+    return false;
+  }
+}
+function scheduleFileSync() {
+  if (!fileSync.handle || !fileSync.ready) return;
+  clearTimeout(fileSync.timer);
+  fileSync.timer = setTimeout(() => { writeSyncFileNow(true); }, 650);
+}
+async function bindSyncFile(existing) {
+  if (typeof window.showSaveFilePicker !== "function") { toast("目前瀏覽器不支援本機檔案綁定", { type: "error" }); return; }
+  try {
+    let handle;
+    if (existing) {
+      const picks = await window.showOpenFilePicker({ types: [{ description: "工作看板 JSON", accept: { "application/json": [".json"] } }], multiple: false });
+      handle = picks[0];
+    } else {
+      handle = await window.showSaveFilePicker({ suggestedName: "工作看板同步檔.json", types: [{ description: "工作看板 JSON", accept: { "application/json": [".json"] } }] });
+    }
+    const perm = await handle.requestPermission({ mode: "readwrite" });
+    if (perm !== "granted") { toast("未取得寫入權限", { type: "error" }); return; }
+    fileSync.handle = handle; fileSync.name = handle.name; fileSync.ready = true;
+    await idbSetHandle(handle);
+    if (existing) {
+      const file = await handle.getFile();
+      const txt = await file.text();
+      if (txt.trim()) {
+        const parsed = parseImportText(txt);
+        modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes) ? "merge" : "settingsOnly", filename: handle.name, error: "" };
+        renderModal();
+        toast("已綁定「" + handle.name + "」，請確認是否合併現有內容");
+        return;
+      }
+    }
+    await writeSyncFileNow(false);
+    if (modal) renderModal();
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    console.error(e);
+    toast("綁定失敗：" + (e.message || e), { type: "error" });
+  }
+}
+async function reauthSyncFile() {
+  if (!fileSync.handle) return;
+  try {
+    const perm = await fileSync.handle.requestPermission({ mode: "readwrite" });
+    fileSync.ready = perm === "granted";
+    if (fileSync.ready) { await writeSyncFileNow(false); }
+    else toast("未取得寫入權限", { type: "error" });
+    if (modal) renderModal();
+  } catch (e) { toast("重新授權失敗：" + e.message, { type: "error" }); }
+}
+async function reloadFromSyncFile() {
+  if (!fileSync.handle) return;
+  try {
+    const perm = await fileSync.handle.requestPermission({ mode: "read" });
+    if (perm !== "granted") { toast("未取得讀取權限", { type: "error" }); return; }
+    const file = await fileSync.handle.getFile();
+    const parsed = parseImportText(await file.text());
+    modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes) ? "merge" : "settingsOnly", filename: fileSync.name, error: "" };
+    renderModal();
+  } catch (e) { toast("讀取失敗：" + (e.message || e), { type: "error" }); }
+}
+async function unbindSyncFile() {
+  clearTimeout(fileSync.timer);
+  fileSync.handle = null; fileSync.name = ""; fileSync.ready = false; fileSync.lastSaved = null;
+  await idbSetHandle(null);
+  if (modal) renderModal();
+  toast("已解除本機檔案綁定");
+}
+/* ---------- Windows / 系統桌面提醒通知 ---------- */
+const LS_NOTIFY_DAY = "work-kanban-v2-notify-day";
+function sendDesktopNotification(title, body) {
+  if (!state.settings.notifications || !("Notification" in window) || Notification.permission !== "granted") return;
+  try { new Notification(title, { body: body }); } catch (e) { /* ignore */ }
+}
+function checkDailyDueNotification() {
+  if (!state.settings.notifications || !("Notification" in window) || Notification.permission !== "granted") return;
+  const tk = todayKey();
+  try { if (localStorage.getItem(LS_NOTIFY_DAY) === tk) return; } catch (e) {}
+  const overdue = state.tasks.filter(t => isOverdue(t));
+  const dueToday = state.tasks.filter(t => !t.done && t.dueDate === tk);
+  if (!overdue.length && !dueToday.length) return;
+  const parts = [];
+  if (overdue.length) parts.push("已逾期 " + overdue.length + " 件");
+  if (dueToday.length) parts.push("今天到期 " + dueToday.length + " 件");
+  sendDesktopNotification(state.settings.boardTitle + " · 今日提醒", parts.join("、") + "，記得優先處理！");
+  try { localStorage.setItem(LS_NOTIFY_DAY, tk); } catch (e) {}
 }
 /* ---------- 備份快照 ---------- */
 function readSnapshots() {
@@ -969,7 +1281,7 @@ function parseQuickAdd(text, defaultQuadrant, now) {
 function buildExport(opts) {
   const out = { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString() };
   if (opts.settings) out.settings = clone(state.settings);
-  if (opts.data) out.data = { tasks: clone(state.tasks), notes: clone(state.notes), noteColorIdx: state.noteColorIdx, pomodoroLog: clone(state.pomodoroLog) };
+  if (opts.data) out.data = { tasks: clone(state.tasks), notes: clone(state.notes), templates: clone(state.templates), noteColorIdx: state.noteColorIdx, pomodoroLog: clone(state.pomodoroLog) };
   return out;
 }
 function parseImportText(text) {
@@ -978,23 +1290,25 @@ function parseImportText(text) {
   catch (e) { throw new Error("檔案不是有效的 JSON（" + e.message + "）"); }
   if (Array.isArray(raw)) {
     const r = normalizeTaskList(raw, true);
-    return { kind: "legacy", settings: null, tasks: r.tasks, notes: null, pomodoroLog: [], skipped: r.skipped };
+    return { kind: "legacy", settings: null, tasks: r.tasks, notes: null, templates: null, pomodoroLog: [], skipped: r.skipped };
   }
   if (!raw || typeof raw !== "object") throw new Error("JSON 內容必須是物件或陣列");
   if (raw.app != null && raw.app !== APP_ID) throw new Error("這不是工作看板的檔案（app = " + String(raw.app).slice(0, 40) + "）");
   if (typeof raw.schemaVersion === "number" && raw.schemaVersion > SCHEMA_VERSION) throw new Error("這個檔案來自較新版本的工作看板，請先更新程式");
-  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) || Array.isArray(raw.notes) ? raw : null);
+  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) || Array.isArray(raw.notes) || Array.isArray(raw.templates) ? raw : null);
   if (data && data.tasks != null && !Array.isArray(data.tasks)) throw new Error("data.tasks 必須是陣列");
   if (data && data.notes != null && !Array.isArray(data.notes)) throw new Error("data.notes 必須是陣列");
   const hasSettings = !!(raw.settings && typeof raw.settings === "object" && !Array.isArray(raw.settings));
   if (!hasSettings && !data) throw new Error("檔案裡找不到設定或工作內容");
   const r = data && data.tasks ? normalizeTaskList(data.tasks, false) : null;
   const notes = data && Array.isArray(data.notes) ? normalizeNoteList(data.notes) : null;
+  const templates = data && Array.isArray(data.templates) ? normalizeTemplateList(data.templates) : null;
   return {
     kind: "v2",
     settings: hasSettings ? normalizeSettings(raw.settings) : null,
     tasks: r ? r.tasks : null,
     notes: notes,
+    templates: templates,
     pomodoroLog: data ? normalizePomoLog(data.pomodoroLog) : [],
     skipped: r ? r.skipped : 0
   };
@@ -1170,15 +1484,39 @@ function updateTask(id, patch, opts) {
   if (opts.skipDrawerRender) { renderHeader(); renderMain(); renderBatchBar(); }
   else renderAll();
 }
+/* 重複任務完成時自動建立下一期（同一筆 undo 可一次還原） */
+function spawnNextRepeat(t) {
+  if (!t || !t.repeat) return null;
+  const nextDue = nextRepeatDate(t.dueDate, t.repeat, new Date());
+  const now = Date.now();
+  const next = normalizeTask({
+    id: newTaskId(), title: t.title, detail: t.detail, quadrant: t.quadrant, color: t.color,
+    done: false, status: "todo", dueDate: nextDue, category: t.category, estMinutes: t.estMinutes,
+    repeat: clone(t.repeat),
+    subtasks: t.subtasks.map((s, i) => ({ id: "s" + now.toString(36) + i, text: s.text, done: false })),
+    source: "manual", createdAt: now, completedAt: null, updatedAt: now, order: nextOrderInQuad(t.quadrant)
+  });
+  state.tasks.push(next);
+  return next;
+}
 function toggleDone(id, withLeaveAnim) {
   const t = taskById(id);
   if (!t) return;
   const nextDone = !t.done;
   const run = () => {
     leavingId = null;
-    updateTask(id, { done: nextDone }, { undoLabel: (nextDone ? "完成" : "還原") + "「" + t.title + "」" });
+    pushUndo((nextDone ? "完成" : "還原") + "「" + t.title + "」");
+    updateTask(id, { done: nextDone }, { skipUndo: true });
+    let spawned = null;
+    if (nextDone && t.repeat) {
+      spawned = spawnNextRepeat(t);
+      saveState();
+      renderAll();
+    }
     selectedIds.delete(id);
-    toast((nextDone ? "已完成「" : "已還原「") + t.title + "」", { actionLabel: "復原", onAction: undo });
+    const msg = (nextDone ? "已完成「" : "已還原「") + t.title + "」"
+      + (spawned ? " · 已建立下期（" + fmtDue(spawned.dueDate) + "）" : "");
+    toast(msg, { actionLabel: "復原", onAction: undo });
   };
   if (nextDone && withLeaveAnim && view === "board") {
     leavingId = id;
@@ -1252,7 +1590,10 @@ function batchDone() {
   const now = Date.now();
   ids.forEach(id => {
     const t = taskById(id);
-    if (t && !t.done) { t.done = true; t.status = "done"; t.completedAt = now; t.updatedAt = now; }
+    if (t && !t.done) {
+      t.done = true; t.status = "done"; t.completedAt = now; t.updatedAt = now;
+      if (t.repeat) spawnNextRepeat(t);
+    }
   });
   selectedIds.clear();
   saveState();
@@ -1282,6 +1623,72 @@ function openNewTask(qid) {
   renderAll();
   const titleEl = document.getElementById("drawer-title");
   if (titleEl) { titleEl.focus(); }
+}
+/* 工作範本操作與看板↔筆記板互通 */
+function saveTaskAsTemplate(id) {
+  const t = taskById(id);
+  if (!t) return;
+  const name = (t.title || "").trim() || "未命名範本";
+  pushUndo("存為範本「" + name + "」");
+  const tpl = normalizeTemplate({
+    id: newTaskId(), name: name, quadrant: t.quadrant, color: t.color,
+    category: t.category, estMinutes: t.estMinutes, repeat: clone(t.repeat),
+    detail: t.detail, subtasks: t.subtasks.map(s => s.text)
+  });
+  state.templates.unshift(tpl);
+  saveState();
+  renderAll();
+  toast("已存為工作範本「" + name + "」");
+}
+function createTaskFromTemplate(tplId) {
+  const tpl = state.templates.find(x => x.id === tplId);
+  if (!tpl) return;
+  const now = Date.now();
+  const t = createTask({
+    title: tpl.name, detail: tpl.detail, quadrant: tpl.quadrant, color: tpl.color,
+    category: tpl.category, estMinutes: tpl.estMinutes, repeat: clone(tpl.repeat),
+    subtasks: tpl.subtasks.map((txt, i) => ({ id: "s" + now.toString(36) + i, text: txt, done: false }))
+  }, "套用範本「" + tpl.name + "」");
+  modal = null;
+  drawerId = t.id;
+  renderAll();
+  toast("已套用範本「" + tpl.name + "」");
+}
+function deleteTemplate(tplId) {
+  const tpl = state.templates.find(x => x.id === tplId);
+  if (!tpl) return;
+  pushUndo("刪除範本「" + tpl.name + "」");
+  state.templates = state.templates.filter(x => x.id !== tplId);
+  saveState();
+  renderAll();
+  toast("已刪除範本「" + tpl.name + "」", { actionLabel: "復原", onAction: undo });
+}
+function saveTaskAsNote(id) {
+  const t = taskById(id);
+  if (!t) return;
+  const lines = [];
+  if (t.detail.trim()) lines.push(t.detail.trim());
+  if (t.subtasks.length) lines.push(t.subtasks.map(s => (s.done ? "☑ " : "☐ ") + s.text).join("\n"));
+  const now = Date.now();
+  const n = normalizeNote({
+    id: newTaskId(), title: t.title || "未命名筆記", content: lines.join("\n\n"),
+    color: nextNoteColor(), pinned: false, openCount: 0, lastOpenedAt: 0, createdAt: now, updatedAt: now
+  });
+  pushUndo("存入筆記板");
+  state.notes.push(n);
+  saveState();
+  renderNotesFab();
+  toast("已存入筆記板「" + n.title + "」");
+}
+function convertNoteToTask(noteId) {
+  const n = noteById(noteId);
+  if (!n) return;
+  const t = createTask({ title: n.title || n.content.split("\n")[0].slice(0, 60) || "來自筆記板", detail: n.content, quadrant: "q1" }, "從筆記建立工作");
+  toast("已轉為「" + quadrantOf(t.quadrant).title + "」工作", { actionLabel: "復原", onAction: undo });
+}
+function openReportModal() {
+  modal = { kind: "report", range: "week", dateFmt: "roc", format: "text" };
+  renderModal();
 }
 
 /* ---------- 匯出、匯入、快照還原 ---------- */
@@ -1356,6 +1763,7 @@ function executeImport() {
       state.notes = clone(p.notes);
       state.noteColorIdx = state.notes.length;
     }
+    if (p.templates) state.templates = clone(p.templates);
     summary = "已取代為 " + state.tasks.length + " 件工作" + (p.notes ? "、" + state.notes.length + " 則筆記" : "") + (p.settings ? "與設定" : "");
   } else {
     if (p.settings) state.settings = clone(p.settings);
@@ -1370,6 +1778,12 @@ function executeImport() {
       const mn = mergeNoteLists(state.notes, p.notes);
       state.notes = mn.notes;
       parts.push("筆記新增 " + mn.stats.added + "、更新 " + mn.stats.updated);
+    }
+    if (p.templates) {
+      const seenTpl = new Set(state.templates.map(x => x.id));
+      let addedTpl = 0;
+      p.templates.forEach(tp => { if (!seenTpl.has(tp.id)) { state.templates.push(tp); addedTpl++; } });
+      if (addedTpl) parts.push("範本新增 " + addedTpl);
     }
     summary = parts.join("；") || "已套用設定";
   }
@@ -1469,9 +1883,11 @@ function pomoTick() {
       pomo.mode = pomo.cycles % 4 === 0 ? "long" : "short";
       pomo.left = pomoDur(pomo.mode);
       toast("完成一個專注番茄！休息一下吧");
+      sendDesktopNotification("番茄鐘專注完成", "已完成一個專注番茄，起身休息一下吧！");
     } else {
       pomo.mode = "focus"; pomo.left = pomoDur("focus");
       toast("休息結束，準備下一輪專注");
+      sendDesktopNotification("休息結束", "準備開始下一輪專注！");
     }
     savePomo();
   }
@@ -1540,6 +1956,7 @@ function noteTagsHTML(t, kw) {
   const subTotal = t.subtasks.length, subDone = t.subtasks.filter(s => s.done).length;
   const parts = [];
   if (t.dueDate) parts.push('<span class="tag' + (over ? " red" : today ? " orange" : "") + '">' + icon("alarm", 9) + " " + (today ? "今天" : fmtDue(t.dueDate)) + (over ? " 逾期" : "") + "</span>");
+  if (t.repeat) parts.push('<span class="tag">' + icon("repeat", 9) + " " + repeatLabel(t.repeat) + "</span>");
   if (t.category) parts.push('<span class="tag">' + highlight(t.category, kw) + "</span>");
   if (t.estMinutes != null) parts.push('<span class="tag">' + icon("timer", 9) + " " + fmtEst(t.estMinutes) + "</span>");
   if (subTotal) parts.push('<span class="tag">' + subDone + "/" + subTotal + "</span>");
@@ -1686,6 +2103,7 @@ function listHTML(visible, kw) {
         + '<span class="rowmeta"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
         + "<span>" + statusLabel(t.status) + "</span>"
         + (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
+        + (t.repeat ? "<span>· " + repeatLabel(t.repeat) + "</span>" : "")
         + (t.subtasks.length ? "<span>· 子任務 " + t.subtasks.filter(s => s.done).length + "/" + t.subtasks.length + "</span>" : "")
         + '</span></button><div class="rowright">'
         + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '">' + icon("alarm", 11) + " " + (today ? "今天" : fmtDue(t.dueDate)) + (over ? " 逾期" : "") + "</span>" : '<span class="dim">無期限</span>')
@@ -1806,8 +2224,16 @@ function renderDrawer() {
     + '<div><span class="flabel">便利貼顏色</span><div class="swatches">'
     + COLORS.map(c => '<button type="button" class="swatch' + (t.color === c.id ? " sel" : "") + '" style="background:' + c.bg + '" data-dcolor="' + c.id + '" title="' + c.label + '" aria-label="顏色：' + c.label + '"></button>').join("")
     + "</div></div></div>"
+    + '<div><span class="flabel">重複週期</span><div class="seg">'
+    + REPEAT_OPTIONS.map(r => '<button type="button" class="segbtn' + ((t.repeat ? t.repeat.freq : "") === r.id ? " sel" : "") + '" data-drepeat="' + r.id + '">' + r.label + "</button>").join("")
+    + "</div></div>"
     + '<div><label class="flabel" for="d-detail">詳細內容</label>'
-    + '<textarea id="d-detail" class="finput" data-dfield="detail" rows="4" placeholder="寫下背景、步驟、聯絡人、連結⋯">' + esc(t.detail) + "</textarea></div>"
+    + '<textarea id="d-detail" class="finput" data-dfield="detail" rows="4" placeholder="寫下背景、步驟、聯絡人、連結⋯">' + esc(t.detail) + "</textarea>"
+    + (() => {
+      const urls = extractUrls(t.detail);
+      return urls.length ? '<div class="linkchips">' + urls.map(u => '<a class="linkchip" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + icon("link", 11) + " " + esc(u.replace(/^https?:\/\//, "").slice(0, 42)) + "</a>").join("") + "</div>" : "";
+    })()
+    + "</div>"
     + '<div><span class="flabel">子任務（' + t.subtasks.filter(s => s.done).length + "/" + t.subtasks.length + '）</span><div class="sublist">'
     + t.subtasks.map(s =>
       '<div class="subitem"><button type="button" class="roundcheck' + (s.done ? " done" : "") + '" style="width:20px;height:20px" data-dsub-toggle="' + esc(s.id) + '" aria-label="切換子任務完成">' + icon("check", 11, 3.5) + "</button>"
@@ -1822,9 +2248,11 @@ function renderDrawer() {
     + "</div></div>"
     + '<div class="dfoot">'
     + '<button type="button" class="btn ' + (t.done ? "" : "ok") + '" data-drawer="toggle-done">' + icon("check", 15) + " " + (t.done ? "標為未完成" : "標為完成") + "</button>"
-    + (!t.done ? '<button type="button" class="btn" data-drawer="focus">' + icon("play", 13) + " 開始專注</button>" : "")
+    + (!t.done ? '<button type="button" class="btn sm" data-drawer="focus">' + icon("play", 12) + " 專注</button>" : "")
+    + '<button type="button" class="btn sm" data-drawer="to-tpl" title="將此工作與子任務存為可重複套用的範本">' + icon("bookmark", 12) + " 存範本</button>"
+    + '<button type="button" class="btn sm" data-drawer="to-note" title="存入筆記板">存筆記</button>'
     + '<span class="spacer"></span>'
-    + '<button type="button" class="btn danger" data-drawer="delete">' + icon("trash", 15) + " 刪除</button>"
+    + '<button type="button" class="btn sm danger" data-drawer="delete">' + icon("trash", 14) + " 刪除</button>"
     + "</div></aside>";
   autoGrowTextarea(document.getElementById("drawer-title"));
 }
@@ -1900,6 +2328,11 @@ function settingsPaneHTML(tab) {
       + '<div><label class="flabel" for="sp-short">短休息</label><input id="sp-short" type="number" min="1" max="60" class="finput" data-spomo="short" value="' + s.pomodoro.short + '" /></div>'
       + '<div><label class="flabel" for="sp-long">長休息</label><input id="sp-long" type="number" min="1" max="90" class="finput" data-spomo="long" value="' + s.pomodoro.long + '" /></div>'
       + "</div></div>"
+      + '<div class="card"><h3>桌面提醒通知</h3>'
+      + '<p class="desc">開啟後，番茄鐘時間到或當天有到期／逾期工作時，會發送系統桌面通知。</p>'
+      + '<label class="checkline"><input type="checkbox" data-snotify="1"' + (s.notifications ? " checked" : "") + " /> 啟用桌面提醒通知"
+      + (("Notification" in window) ? "（目前權限：" + (Notification.permission === "granted" ? "已允許" : Notification.permission === "denied" ? "已被封鎖" : "尚未授權") + "）" : "（此瀏覽器不支援）")
+      + "</label></div>"
       + '<div class="noticecard"><b>本機儲存提醒：</b>本看板所有工作、筆記與設定皆僅於本機瀏覽器處理，儲存在瀏覽器本機空間（不上傳雲端）。若清除瀏覽器的「Cookie 與其他網站資料」、重置瀏覽器或使用無痕模式，資料將會清空，請定期至「資料與備份」匯出 JSON。</div>';
   }
   if (tab === "quadrants") {
@@ -1925,9 +2358,41 @@ function settingsPaneHTML(tab) {
       + '<div class="row"><input id="s-newcat" class="finput" style="flex:1" placeholder="輸入分類名稱，按 Enter 新增" maxlength="30" />'
       + '<button type="button" class="btn sm primary" data-settings="add-cat">新增</button></div></div>';
   }
+  if (tab === "templates") {
+    return '<div class="card"><h3>工作範本（SOP 一鍵展開）</h3>'
+      + '<p class="desc">把常做的流程（含子任務、分類、重複週期）存成範本。點任一張工作便利貼右側詳情底部的「存範本」即可加入。</p>'
+      + (state.templates.length
+        ? '<div class="tpllist">' + state.templates.map(tp =>
+          '<div class="tplitem"><span class="dot" style="background:' + colorBg(tp.color) + '"></span>'
+          + '<div class="tplinfo"><b>' + esc(tp.name) + "</b><span>" + esc(quadrantOf(tp.quadrant).title)
+          + (tp.category ? " · " + esc(tp.category) : "")
+          + (tp.repeat ? " · " + repeatLabel(tp.repeat) : "")
+          + (tp.subtasks.length ? " · " + tp.subtasks.length + " 個子任務" : "")
+          + '</span></div>'
+          + '<button type="button" class="btn sm primary" data-tpl-use="' + tp.id + '">套用建立</button>'
+          + '<button type="button" class="iconbtn" data-tpl-del="' + tp.id + '" aria-label="刪除範本">' + icon("trash", 14) + "</button></div>"
+        ).join("") + "</div>"
+        : '<p class="desc" style="font-style:italic">目前尚無工作範本。打開任一工作詳情，點底部「存範本」即可建立。</p>')
+      + "</div>";
+  }
   if (tab === "data") {
     const snaps = readSnapshots();
+    const fsSupported = typeof window.showSaveFilePicker === "function";
     return '<div class="noticecard"><b>本機儲存提醒：</b>本看板所有工作、筆記與設定皆僅於本機瀏覽器處理，儲存在瀏覽器本機空間（不會上傳至任何伺服器）。若清除瀏覽器的「Cookie 與其他網站資料」、重置瀏覽器、使用無痕模式或更換瀏覽器／電腦，資料將會清空或無法同步，請養成定期匯出 JSON 備份的習慣。</div>'
+      + '<div class="card"><h3>本機檔案自動存檔（跨電腦同步）</h3>'
+      + '<p class="desc">綁定電腦中的 JSON 檔（建議放在 OneDrive／Google Drive 同步資料夾），之後每次修改都會自動存檔，不怕清除瀏覽器資料，也能跨電腦同步。</p>'
+      + (fsSupported
+        ? (fileSync.name
+          ? '<p class="desc" style="color:var(--text)">目前綁定：<b>' + esc(fileSync.name) + "</b>（" + (fileSync.ready ? "自動存檔中" : "需重新授權寫入") + (fileSync.lastSaved ? " · 上次 " + fmtDateTime(fileSync.lastSaved) : "") + '）</p>'
+            + '<div class="row">'
+            + (!fileSync.ready ? '<button type="button" class="btn sm primary" data-fs="reauth">重新授權繼續存檔</button>' : '<button type="button" class="btn sm" data-fs="save-now">立即寫入</button>')
+            + '<button type="button" class="btn sm" data-fs="reload">從檔案重新載入</button>'
+            + '<button type="button" class="btn sm danger" data-fs="unbind">解除綁定</button></div>'
+          : '<div class="row">'
+            + '<button type="button" class="btn primary" data-fs="bind-new">' + icon("folder", 15) + " 建立並綁定新 JSON 檔</button>"
+            + '<button type="button" class="btn" data-fs="bind-existing">' + icon("folder", 15) + " 綁定現有 JSON 檔</button></div>")
+        : '<p class="desc" style="font-style:italic">目前瀏覽器不支援本機檔案自動寫入（請使用 Chrome 或 Edge）；仍可透過下方手動匯出／匯入 JSON。</p>')
+      + "</div>"
       + '<div class="card"><h3>匯出 JSON（設定與內容）</h3>'
       + '<p class="desc">可只匯出設定當範本分享，或連同所有工作內容一起完整備份。</p>'
       + '<div class="row">'
@@ -2015,7 +2480,9 @@ function paletteItems(q) {
   const kw = q.trim().toLowerCase();
   const cmds = [
     { group: "常用動作", id: "cmd:notes", label: "開啟筆記板", hint: "B", run: () => openNotesBoard() },
+    { group: "常用動作", id: "cmd:report", label: "一鍵產出工作週報", hint: "", run: () => openReportModal() },
     { group: "常用動作", id: "cmd:new", label: "新增工作（開啟詳情）", hint: "N", run: () => openNewTask(maxQuad || "q1") },
+    ...state.templates.map(tp => ({ group: "套用工作範本", id: "tpl:" + tp.id, label: "範本：" + tp.name, hint: tp.subtasks.length ? tp.subtasks.length + " 子任務" : "", color: colorBg(tp.color), run: () => createTaskFromTemplate(tp.id) })),
     { group: "常用動作", id: "cmd:export", label: "匯出 JSON（設定與內容）", hint: "", run: () => openSettings("data") },
     { group: "常用動作", id: "cmd:import", label: "匯入 JSON⋯", hint: "", run: () => openImportPicker() },
     { group: "常用動作", id: "cmd:settings", label: "開啟設定中心", hint: "", run: () => openSettings("general") },
@@ -2047,15 +2514,41 @@ function paletteModalHTML() {
     + '<ul class="plist">' + (listHtml || '<li class="pgroup">找不到符合的項目</li>') + "</ul></div></div>";
 }
 
+function reportModalHTML() {
+  const m = modal;
+  const text = buildWeeklyReport(state.tasks, { range: m.range, dateFmt: m.dateFmt, format: m.format });
+  const ranges = [{ id: "week", label: "本週" }, { id: "7d", label: "近 7 天" }, { id: "14d", label: "近 14 天" }, { id: "month", label: "本月" }];
+  return '<div class="overlay" data-modal-bg="1"><div class="modal" role="dialog" aria-modal="true" aria-label="工作週報">'
+    + '<div class="mhead"><h2>' + icon("filetext", 18) + " 工作週報產生器</h2><button type=\"button\" class=\"closebtn\" data-modal=\"close\" aria-label=\"關閉\">" + icon("x", 16) + "</button></div>"
+    + '<div class="mbody" style="display:flex;flex-direction:column;gap:12px">'
+    + '<div class="row">'
+    + '<div class="chips">' + ranges.map(r => '<button type="button" class="chip' + (m.range === r.id ? " active" : "") + '" data-rep-range="' + r.id + '">' + r.label + "</button>").join("") + "</div>"
+    + '<span class="spacer"></span>'
+    + '<div class="chips">'
+    + '<button type="button" class="chip' + (m.dateFmt === "roc" ? " active" : "") + '" data-rep-date="roc">民國</button>'
+    + '<button type="button" class="chip' + (m.dateFmt === "ad" ? " active" : "") + '" data-rep-date="ad">西元</button>'
+    + '<button type="button" class="chip' + (m.format === "text" ? " active" : "") + '" data-rep-fmt="text">純文字</button>'
+    + '<button type="button" class="chip' + (m.format === "md" ? " active" : "") + '" data-rep-fmt="md">Markdown</button>'
+    + "</div></div>"
+    + '<textarea id="report-text" class="reportbox">' + esc(text) + "</textarea>"
+    + "</div>"
+    + '<div class="mfoot"><span class="nmodal-meta">可直接微調內容後複製</span><span class="spacer"></span>'
+    + '<button type="button" class="btn" data-modal="close">關閉</button>'
+    + '<button type="button" class="btn primary" data-report="copy">' + icon("copy", 14) + " 一鍵複製週報</button>"
+    + "</div></div></div>";
+}
+
 function renderModal() {
   const root = document.getElementById("modalroot");
   if (!modal) { root.innerHTML = ""; return; }
   if (modal.kind === "import") { root.innerHTML = importModalHTML(); return; }
   if (modal.kind === "palette") { root.innerHTML = paletteModalHTML(); return; }
+  if (modal.kind === "report") { root.innerHTML = reportModalHTML(); return; }
   const tabs = [
     { id: "general", label: "一般與外觀", icon: "palette" },
     { id: "quadrants", label: "四象限", icon: "grid" },
     { id: "categories", label: "常用分類", icon: "tag" },
+    { id: "templates", label: "工作範本", icon: "bookmark" },
     { id: "data", label: "資料與備份", icon: "database" },
     { id: "shortcuts", label: "語法與快捷鍵", icon: "keyboard" }
   ];
@@ -2069,8 +2562,10 @@ function renderModal() {
 let notesOpen = false;
 let noteSearch = "";
 let noteFilter = "all";       // "all" | "pinned"
+let noteTagFilter = "";       // "" | "#標籤名"
 let noteModalId = null;       // 雙擊彈出中的筆記 id
 let noteModalFull = false;    // 彈出視窗是否滿版展開
+let noteVarModal = null;      // null | { id, vars: [string], values: {} }
 let noteConfirmDelId = null;  // 卡片右上角待確認刪除的筆記 id
 let noteCopiedId = null;      // 剛複製完成的筆記 id（短暫顯示打勾）
 let lastNoteEditKey = "", lastNoteEditAt = 0;
@@ -2186,15 +2681,39 @@ function fallbackCopy(text) {
   try { document.execCommand("copy"); } catch (e) { /* ignore */ }
   ta.remove();
 }
-function copyNoteText(id) {
+function copyNoteText(id, forceRaw) {
   const n = noteById(id);
   if (!n) return;
   const text = formatNoteCopyText(n);
   if (!text) { toast("這則筆記目前沒有文字可複製"); return; }
+  const vars = forceRaw ? [] : extractTemplateVars(text);
+  if (vars.length) {
+    const vals = {};
+    vars.forEach(v => { vals[v] = v === "日期" ? rocDate(new Date()) : ""; });
+    noteVarModal = { id: id, vars: vars, values: vals };
+    renderNotesBoard();
+    const first = document.querySelector("[data-nvar]");
+    if (first) first.focus();
+    return;
+  }
   copyToClipboard(text).then(() => {
     noteCopiedId = id;
     renderNotesBoard();
     toast("已複製到剪貼簿");
+    setTimeout(() => { if (noteCopiedId === id) { noteCopiedId = null; if (notesOpen) renderNotesBoard(); } }, 1400);
+  });
+}
+function submitNoteVarCopy() {
+  if (!noteVarModal) return;
+  const n = noteById(noteVarModal.id);
+  if (!n) { noteVarModal = null; renderNotesBoard(); return; }
+  const filled = applyTemplateVars(formatNoteCopyText(n), noteVarModal.values);
+  const id = noteVarModal.id;
+  noteVarModal = null;
+  copyToClipboard(filled).then(() => {
+    noteCopiedId = id;
+    renderNotesBoard();
+    toast("已填入變數並複製到剪貼簿");
     setTimeout(() => { if (noteCopiedId === id) { noteCopiedId = null; if (notesOpen) renderNotesBoard(); } }, 1400);
   });
 }
@@ -2211,18 +2730,22 @@ function renderNotesBoard() {
   if (!notesOpen) { root.innerHTML = ""; return; }
   const kw = noteSearch.trim();
   const kwLow = kw.toLowerCase();
+  const allTags = uniq(state.notes.flatMap(n => extractHashTags(n.title + " " + n.content))).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  if (noteTagFilter && !allTags.includes(noteTagFilter)) noteTagFilter = "";
   let list = sortNotes(state.notes);
   if (noteFilter === "pinned") list = list.filter(n => n.pinned);
+  if (noteTagFilter) list = list.filter(n => extractHashTags(n.title + " " + n.content).includes(noteTagFilter));
   if (kwLow) list = list.filter(n => (n.title + " " + n.content).toLowerCase().includes(kwLow));
   const pinnedCount = state.notes.filter(n => n.pinned).length;
 
   let h = '<div class="notesboard" role="dialog" aria-modal="true" aria-label="筆記板">'
     + '<div class="nbhead"><div><h2>' + notebookSvg(22) + " 筆記板</h2>"
-    + '<div class="nbsub">星號置頂，其餘依點開頻率靠前（編輯不影響計數）· 雙擊展開編輯</div></div>'
+    + '<div class="nbsub">星號置頂，其餘依點開頻率靠前（編輯不影響計數）· 支援 {{變數}} 填空與 #標籤篩選</div></div>'
     + '<div class="nbtools">'
     + '<div class="chips">'
-    + '<button type="button" class="chip' + (noteFilter === "all" ? " active" : "") + '" data-nfilter="all">全部 ' + state.notes.length + "</button>"
+    + '<button type="button" class="chip' + (noteFilter === "all" && !noteTagFilter ? " active" : "") + '" data-nfilter="all">全部 ' + state.notes.length + "</button>"
     + '<button type="button" class="chip' + (noteFilter === "pinned" ? " active" : "") + '" data-nfilter="pinned">' + icon("starfill", 12) + " 星號置頂 " + pinnedCount + "</button>"
+    + allTags.slice(0, 8).map(tg => '<button type="button" class="chip' + (noteTagFilter === tg ? " active" : "") + '" data-ntag="' + esc(tg) + '">#' + esc(tg) + "</button>").join("")
     + "</div>"
     + '<label class="searchwrap">' + icon("search", 14) + '<input id="note-search" type="search" value="' + esc(noteSearch) + '" placeholder="搜尋筆記⋯" autocomplete="off" /></label>'
     + '<button type="button" class="addbtn" data-notes="new">' + icon("plus", 15) + " 新增筆記</button>"
@@ -2239,9 +2762,10 @@ function renderNotesBoard() {
     h += '<div class="nbgrid">' + list.map(n => {
       const confirming = noteConfirmDelId === n.id;
       const copied = noteCopiedId === n.id;
+      const hasVars = extractTemplateVars(n.title + "\n" + n.content).length > 0;
       return '<article class="ncard' + (n.pinned ? " pinned" : "") + (confirming ? " confirming" : "") + '" tabindex="0" data-ncard="' + n.id + '" style="--nc:' + colorBg(n.color) + '">'
         + '<div class="ncard-tl">'
-        + '<button type="button" class="nact' + (copied ? " copied" : "") + '" data-ncopy="' + n.id + '" title="複製標題與內容">' + icon(copied ? "check" : "copy", 11) + (copied ? " 已複製" : " 複製") + "</button>"
+        + '<button type="button" class="nact' + (copied ? " copied" : "") + '" data-ncopy="' + n.id + '" title="' + (hasVars ? "填入變數並複製" : "複製標題與內容") + '">' + icon(copied ? "check" : "copy", 11) + (copied ? " 已複製" : hasVars ? " 填空複製" : " 複製") + "</button>"
         + "</div>"
         + '<div class="ncard-tr">'
         + '<button type="button" class="nact star' + (n.pinned ? " on" : "") + '" data-npin="' + n.id + '" title="' + (n.pinned ? "取消置頂" : "星號置頂") + '" aria-label="星號置頂">' + icon(n.pinned ? "starfill" : "star", 11) + "</button>"
@@ -2268,16 +2792,42 @@ function renderNotesBoard() {
       + '<button type="button" class="nmodal-hbtn" data-notes="toggle-full" title="' + (noteModalFull ? "還原視窗大小" : "展開滿版") + '" aria-label="' + (noteModalFull ? "還原視窗大小" : "展開滿版") + '">' + icon(noteModalFull ? "minimize" : "maximize", 15) + "</button>"
       + '<button type="button" class="nmodal-hbtn" data-notes="close-modal" title="關閉（Esc）" aria-label="關閉筆記">' + icon("x", 16) + "</button></div>"
       + '<div class="nmodal-body">'
-      + '<textarea id="nmodal-text" class="nmodal-text" data-nfield="content" placeholder="貼上常用文字、範本、備忘內容⋯">' + esc(active.content) + "</textarea></div>"
+      + '<textarea id="nmodal-text" class="nmodal-text" data-nfield="content" placeholder="貼上常用文字、範本、備忘內容⋯（可用 {{變數}} 設為填空範本，或加 #標籤 分類）">' + esc(active.content) + "</textarea>"
+      + (() => {
+        const urls = extractUrls(active.content);
+        return urls.length ? '<div class="linkchips">' + urls.map(u => '<a class="linkchip" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + icon("link", 11) + " " + esc(u.replace(/^https?:\/\//, "").slice(0, 48)) + "</a>").join("") + "</div>" : "";
+      })()
+      + "</div>"
       + '<div class="nmodal-foot">'
       + '<div class="swatches">' + COLORS.map(c => '<button type="button" class="swatch' + (active.color === c.id ? " sel" : "") + '" style="background:' + c.bg + '" data-ncolor="' + c.id + '" title="' + c.label + '"></button>').join("") + "</div>"
       + '<button type="button" class="nbtn star' + (active.pinned ? " on" : "") + '" data-npin="' + active.id + '">' + icon(active.pinned ? "starfill" : "star", 12) + (active.pinned ? " 已置頂" : " 置頂") + "</button>"
       + '<button type="button" class="nbtn" data-ncopy="' + active.id + '">' + icon(copied ? "check" : "copy", 12) + (copied ? " 已複製" : " 複製") + "</button>"
+      + '<button type="button" class="nbtn" data-n2task="' + active.id + '" title="將此筆記轉為看板工作">轉工作</button>'
       + '<span class="spacer"></span>'
       + '<span class="nmodal-meta">開啟 ' + active.openCount + " 次 · " + active.content.length + " 字</span>"
       + '<button type="button" class="nbtn danger" data-ndel-modal="' + active.id + '">' + icon("trash", 12) + " 刪除</button>"
       + '<button type="button" class="nbtn primary" data-notes="close-modal">完成</button>'
       + "</div></div></div>";
+  }
+  /* 筆記變數填空複製小視窗 */
+  if (noteVarModal) {
+    const vn = noteById(noteVarModal.id);
+    if (vn) {
+      const preview = applyTemplateVars(formatNoteCopyText(vn), noteVarModal.values);
+      h += '<div class="nmodal-overlay" data-nvar-bg="1"><div class="modal" style="max-width:500px" role="dialog" aria-modal="true" aria-label="填入變數並複製">'
+        + '<div class="mhead"><h2>填入變數後複製</h2><button type="button" class="closebtn" data-nvar-act="close" aria-label="關閉">' + icon("x", 16) + "</button></div>"
+        + '<div class="mbody" style="display:flex;flex-direction:column;gap:10px">'
+        + noteVarModal.vars.map((v, idx) =>
+          '<div><label class="flabel" for="nvar-' + idx + '">' + esc(v) + "</label>"
+          + '<input id="nvar-' + idx + '" class="finput" data-nvar="' + esc(v) + '" value="' + esc(noteVarModal.values[v] || "") + '" placeholder="輸入「' + esc(v) + '」" /></div>'
+        ).join("")
+        + '<div><span class="flabel">預覽結果</span><pre id="nvar-preview" style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.6;padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);max-height:160px;overflow:auto">' + esc(preview) + "</pre></div>"
+        + "</div>"
+        + '<div class="mfoot"><button type="button" class="btn sm" data-nvar-act="raw">直接複製原文</button><span class="spacer"></span>'
+        + '<button type="button" class="btn" data-nvar-act="close">取消</button>'
+        + '<button type="button" class="btn primary" data-nvar-act="copy">' + icon("copy", 14) + " 複製結果</button>"
+        + "</div></div></div>";
+    }
   }
   h += "</div>";
   root.innerHTML = h;
@@ -2301,6 +2851,7 @@ document.getElementById("settingsbtn").innerHTML = icon("gear", 16);
 document.getElementById("addbtn").innerHTML = icon("plus", 15) + " 新增";
 
 document.getElementById("search").addEventListener("input", e => { search = e.target.value; renderMain(); });
+document.getElementById("reportbtn").addEventListener("click", openReportModal);
 document.getElementById("palettebtn").addEventListener("click", openPalette);
 document.getElementById("settingsbtn").addEventListener("click", () => openSettings("general"));
 document.getElementById("addbtn").addEventListener("click", () => openNewTask(maxQuad || "q1"));
@@ -2365,7 +2916,21 @@ document.addEventListener("click", e => {
     return;
   }
   if (e.target.hasAttribute && e.target.hasAttribute("data-nmodal-bg")) { closeNoteModal(); return; }
-  if ((el = e.target.closest("[data-nfilter]"))) { noteFilter = el.getAttribute("data-nfilter"); renderNotesBoard(); return; }
+  if (e.target.hasAttribute && e.target.hasAttribute("data-nvar-bg")) { noteVarModal = null; renderNotesBoard(); return; }
+  if ((el = e.target.closest("[data-nvar-act]"))) {
+    const a = el.getAttribute("data-nvar-act");
+    if (a === "close") { noteVarModal = null; renderNotesBoard(); }
+    else if (a === "copy") submitNoteVarCopy();
+    else if (a === "raw" && noteVarModal) { const id = noteVarModal.id; noteVarModal = null; copyNoteText(id, true); }
+    return;
+  }
+  if ((el = e.target.closest("[data-nfilter]"))) { noteFilter = el.getAttribute("data-nfilter"); if (noteFilter === "all") noteTagFilter = ""; renderNotesBoard(); return; }
+  if ((el = e.target.closest("[data-ntag]"))) {
+    const tg = el.getAttribute("data-ntag");
+    noteTagFilter = noteTagFilter === tg ? "" : tg;
+    renderNotesBoard(); return;
+  }
+  if ((el = e.target.closest("[data-n2task]"))) { convertNoteToTask(Number(el.getAttribute("data-n2task"))); return; }
   if ((el = e.target.closest("[data-ncopy]"))) { e.stopPropagation(); copyNoteText(Number(el.getAttribute("data-ncopy"))); return; }
   if ((el = e.target.closest("[data-npin]"))) { e.stopPropagation(); toggleNotePin(Number(el.getAttribute("data-npin"))); return; }
   if ((el = e.target.closest("[data-ndel-ask]"))) { e.stopPropagation(); noteConfirmDelId = Number(el.getAttribute("data-ndel-ask")); renderNotesBoard(); return; }
@@ -2469,6 +3034,11 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-dstatus]"))) { updateTask(drawerId, { status: el.getAttribute("data-dstatus") }, { undoLabel: "變更狀態" }); return; }
   if ((el = e.target.closest("[data-ddue]"))) { updateTask(drawerId, { dueDate: el.getAttribute("data-ddue") || null }, { undoLabel: "變更截止日" }); return; }
   if ((el = e.target.closest("[data-dcolor]"))) { updateTask(drawerId, { color: el.getAttribute("data-dcolor") }, { undoLabel: "變更顏色" }); return; }
+  if ((el = e.target.closest("[data-drepeat]"))) {
+    const f = el.getAttribute("data-drepeat");
+    updateTask(drawerId, { repeat: f ? { freq: f, interval: 1 } : null }, { undoLabel: "變更重複週期" });
+    return;
+  }
   if ((el = e.target.closest("[data-dsub-toggle]"))) {
     const t = taskById(drawerId), sid = el.getAttribute("data-dsub-toggle");
     if (t) updateTask(drawerId, { subtasks: t.subtasks.map(s => s.id === sid ? Object.assign({}, s, { done: !s.done }) : s) }, { undoLabel: "切換子任務" });
@@ -2485,6 +3055,8 @@ document.addEventListener("click", e => {
     else if (act === "addsub") addDrawerSubtask();
     else if (act === "toggle-done") toggleDone(drawerId, false);
     else if (act === "focus") pomoStartFocus(drawerId);
+    else if (act === "to-tpl") saveTaskAsTemplate(drawerId);
+    else if (act === "to-note") saveTaskAsNote(drawerId);
     else if (act === "delete") deleteTasks([drawerId]);
     return;
   }
@@ -2509,6 +3081,26 @@ document.addEventListener("click", e => {
     pushUndo("移除分類「" + name + "」");
     state.settings.categories = state.settings.categories.filter(c => c !== name);
     saveState(); renderAll(); return;
+  }
+  if ((el = e.target.closest("[data-tpl-use]"))) { createTaskFromTemplate(Number(el.getAttribute("data-tpl-use"))); return; }
+  if ((el = e.target.closest("[data-tpl-del]"))) { deleteTemplate(Number(el.getAttribute("data-tpl-del"))); return; }
+  if ((el = e.target.closest("[data-rep-range]")) && modal && modal.kind === "report") { modal.range = el.getAttribute("data-rep-range"); renderModal(); return; }
+  if ((el = e.target.closest("[data-rep-date]")) && modal && modal.kind === "report") { modal.dateFmt = el.getAttribute("data-rep-date"); renderModal(); return; }
+  if ((el = e.target.closest("[data-rep-fmt]")) && modal && modal.kind === "report") { modal.format = el.getAttribute("data-rep-fmt"); renderModal(); return; }
+  if ((el = e.target.closest("[data-report]"))) {
+    const ta = document.getElementById("report-text");
+    if (ta) copyToClipboard(ta.value).then(() => toast("已複製工作週報到剪貼簿"));
+    return;
+  }
+  if ((el = e.target.closest("[data-fs]"))) {
+    const a = el.getAttribute("data-fs");
+    if (a === "bind-new") bindSyncFile(false);
+    else if (a === "bind-existing") bindSyncFile(true);
+    else if (a === "reauth") reauthSyncFile();
+    else if (a === "save-now") writeSyncFileNow(false);
+    else if (a === "reload") reloadFromSyncFile();
+    else if (a === "unbind") unbindSyncFile();
+    return;
   }
   if ((el = e.target.closest("[data-snap-restore]"))) { restoreSnapshotAt(Number(el.getAttribute("data-snap-restore"))); return; }
   if ((el = e.target.closest("[data-import]"))) { if (el.getAttribute("data-import") === "run") executeImport(); return; }
@@ -2539,6 +3131,12 @@ document.addEventListener("click", e => {
 /* 輸入與變更事件委派 */
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.hasAttribute && t.hasAttribute("data-nvar") && noteVarModal) {
+    noteVarModal.values[t.getAttribute("data-nvar")] = t.value;
+    const pre = document.getElementById("nvar-preview"), vn = noteById(noteVarModal.id);
+    if (pre && vn) pre.textContent = applyTemplateVars(formatNoteCopyText(vn), noteVarModal.values);
+    return;
+  }
   if (t.id === "note-search") {
     noteSearch = t.value;
     const pos = t.selectionStart;
@@ -2628,6 +3226,21 @@ document.addEventListener("change", e => {
     if (!pomo.running && pomo.mode === k) pomo.left = pomoDur(k);
     saveState(); savePomo(); renderPomo(); return;
   }
+  if (t.hasAttribute && t.hasAttribute("data-snotify")) {
+    if (t.checked && ("Notification" in window) && Notification.permission === "default") {
+      Notification.requestPermission().then(perm => {
+        state.settings.notifications = perm === "granted";
+        saveState(); renderModal();
+        if (perm === "granted") { toast("已啟用桌面提醒通知"); checkDailyDueNotification(); }
+        else toast("未取得瀏覽器通知權限", { type: "error" });
+      });
+    } else {
+      state.settings.notifications = t.checked && ("Notification" in window) && Notification.permission === "granted";
+      saveState(); renderModal();
+      if (state.settings.notifications) checkDailyDueNotification();
+    }
+    return;
+  }
   if (t.hasAttribute && t.hasAttribute("data-exp") && modal && modal.kind === "settings") {
     if (t.getAttribute("data-exp") === "settings") modal.exportSettings = t.checked;
     else modal.exportData = t.checked;
@@ -2697,8 +3310,12 @@ document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey && !inInput) {
     e.preventDefault(); undo(); return;
   }
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-nvar") && e.key === "Enter" && !e.isComposing) {
+    e.preventDefault(); submitNoteVarCopy(); return;
+  }
   if (e.key === "Escape") {
     if (modal) { closeModal(); return; }
+    if (noteVarModal) { noteVarModal = null; renderNotesBoard(); return; }
     if (noteModalId != null) { closeNoteModal(); return; }
     if (notesOpen) { closeNotesBoard(); return; }
     if (inlineAddQuad) { inlineAddQuad = null; renderMain(); return; }
@@ -2937,6 +3554,32 @@ function runSelfTest() {
     eq(normalizeSettings({ display: { layout: "cols1x4" } }).display.layout, "cols1x4");
     eq(normalizeSettings({ display: { layout: "invalid" } }).display.layout, "grid2x2");
   });
+  test("重複週期日期計算（含月底天數修正）", () => {
+    eq(nextRepeatDate("2026-01-31", { freq: "monthly", interval: 1 }), "2026-02-28");
+    eq(nextRepeatDate("2026-01-15", { freq: "monthEnd", interval: 1 }), "2026-02-28");
+    eq(nextRepeatDate("2026-12-14", { freq: "weekly", interval: 1 }), "2026-12-21");
+    eq(nextRepeatDate("2026-12-14", { freq: "daily", interval: 1 }), "2026-12-15");
+  });
+  test("筆記變數填空、#標籤與 URL 解析", () => {
+    const txt = "檢送 {{案名}} 報價單，日期 {{日期}}，網址 https://example.com/a?x=1 #公文 #報價";
+    eq(extractTemplateVars(txt), ["案名", "日期"]);
+    eq(applyTemplateVars(txt, { 案名: "系統維護", 日期: "115/12/14" }).includes("檢送 系統維護 報價單，日期 115/12/14"), true);
+    eq(extractHashTags(txt), ["公文", "報價"]);
+    eq(extractUrls(txt), ["https://example.com/a?x=1"]);
+  });
+  test("工作週報產生器（民國／西元與純文字／Markdown）", () => {
+    const sample = [
+      normalizeTask({ id: 1, title: "完成簽呈", done: true, completedAt: new Date(2026, 11, 14, 10, 0).getTime(), category: "公務" }),
+      normalizeTask({ id: 2, title: "追蹤廠商", done: false, status: "waiting", dueDate: "2026-12-16" })
+    ];
+    const r1 = buildWeeklyReport(sample, { range: "week", dateFmt: "roc", format: "text", now: new Date(2026, 11, 14) });
+    eq(r1.includes("115/12/14"), true);
+    eq(r1.includes("完成簽呈"), true);
+    eq(r1.includes("追蹤廠商"), true);
+    const r2 = buildWeeklyReport(sample, { range: "week", dateFmt: "ad", format: "md", now: new Date(2026, 11, 14) });
+    eq(r2.includes("## 已完成"), true);
+    eq(r2.includes("2026/12/14"), true);
+  });
 
   const pass = results.filter(r => r.ok).length;
   console.log("[selftest]", pass + "/" + results.length + " 通過", results);
@@ -2959,6 +3602,9 @@ if (migratedFromLegacy) {
 }
 ensureDailySnapshot();
 loadPomo();
+initFileSync();
+checkDailyDueNotification();
+setInterval(checkDailyDueNotification, 30 * 60 * 1000);
 renderAll();
 if (location.search.includes("selftest")) runSelfTest();
 </script>
