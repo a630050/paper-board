@@ -247,7 +247,6 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 .dfoot .dsel{appearance:none;-webkit-appearance:none;border-radius:999px;border:1px solid var(--border);
   background:var(--surface-alt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237d7266' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
   background-size:11px;color:var(--text);font-weight:700;padding:0 22px 0 10px;line-height:normal;text-align:center;text-align-last:center;outline:none;cursor:pointer}
-.dfoot .dsel.quad{max-width:none}
 .dfoot .dsel:focus{border-color:var(--accent);background:var(--surface)}
 .dfoot details{margin-left:auto;position:relative;flex-shrink:0}
 .dfoot details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
@@ -2487,7 +2486,7 @@ function renderDrawer() {
     + '<select class="dsel" aria-label="工作狀態" data-dstatus-sel="1">'
     + STATUSES.map(s => '<option value="' + s.id + '"' + (t.status === s.id ? " selected" : "") + ">" + s.label + "</option>").join("")
     + "</select>"
-    + '<select class="dsel quad" aria-label="所屬象限" data-dquad-sel="1">'
+    + '<select class="dsel" aria-label="所屬象限" data-dquad-sel="1">'
     + state.settings.quadrants.map(qq => '<option value="' + qq.id + '"' + (t.quadrant === qq.id ? " selected" : "") + ">" + esc(qq.title) + "</option>").join("")
     + "</select>"
     + '<button type="button" class="btn" data-drawer="to-tpl" title="將此工作與子任務存為可重複套用的範本">' + icon("bookmark", 12) + " 存範本</button>"
