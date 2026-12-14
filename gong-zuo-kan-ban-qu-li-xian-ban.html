@@ -14,13 +14,13 @@
   --border:#e3d9c6;--accent:#e4572e;--on-accent:#fff;--danger:#dc2626;--ok:#047857;
   --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
   --font-body:"Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
-  --note-min:176px;--note-lines:3;--drawer-w:440px;
+  --note-min:162px;--note-lines:2;--drawer-w:440px;
 }
 :root[data-theme=dark]{color-scheme:dark;--bg:#17140f;--surface:#26211a;--surface-alt:#2e2820;--text:#f3ede1;--dim:#a89a85;--border:#3d362b;--accent:#ff7a4d;--on-accent:#1c0f08;}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){color-scheme:dark;--bg:#17140f;--surface:#26211a;--surface-alt:#2e2820;--text:#f3ede1;--dim:#a89a85;--border:#3d362b;--accent:#ff7a4d;--on-accent:#1c0f08;}
 }
-body[data-density=compact]{--note-min:140px;--note-lines:2}
+body[data-density=compact]{--note-min:136px;--note-lines:2}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font-family:var(--font-body);color:var(--text);background-color:var(--bg);
@@ -65,15 +65,6 @@ nav.tabs{order:3;width:100%;display:flex;justify-content:center}
 .hbtn.icon{width:32px;justify-content:center;padding:0}
 .addbtn{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:4px 14px;min-height:32px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .addbtn:hover{filter:brightness(1.05)}
-/* 快速新增列 */
-.quickbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0 14px 8px}
-.quickinput{position:relative;flex:1;min-width:240px;display:flex;align-items:center}
-.quickinput>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;color:var(--accent);pointer-events:none}
-.quickinput input{width:100%;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:8px 12px 8px 36px;min-height:38px;font-size:14px;outline:none}
-.quickinput input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
-.qpreview{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:11px;color:var(--dim);min-height:20px}
-.qpreview .pv{border-radius:999px;padding:1px 8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);color:var(--text);font-weight:600}
-.qpreview .pv.q{color:#fff;box-shadow:none}
 main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px 12px}
 main.scroll{overflow-y:auto}
 
@@ -97,10 +88,10 @@ main.scroll{overflow-y:auto}
 .qtools{margin-left:auto;display:flex;gap:2px}
 .qbtn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;color:var(--qa)}
 .qbtn:hover{background:color-mix(in srgb,var(--qa) 16%,transparent)}
-.qbody{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 10px 12px}
+.qbody{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 10px 10px}
 .qdeco{position:absolute;right:14px;bottom:10px;color:var(--qa);opacity:.09;pointer-events:none;line-height:0}
-.qgrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--note-min),100%),1fr));gap:12px;align-content:start}
-body[data-density=compact] .qgrid{gap:8px}
+.qgrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--note-min),100%),1fr));gap:8px;align-content:start}
+body[data-density=compact] .qgrid{gap:6px}
 body[data-density=row] .qgrid{grid-template-columns:1fr;gap:4px}
 .qempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:96px;border-radius:14px;color:var(--qa);opacity:.7;font-size:12px;font-weight:700}
 .qempty:hover{opacity:1;background:color-mix(in srgb,var(--qa) 8%,transparent)}
@@ -110,11 +101,11 @@ body[data-density=row] .qgrid{grid-template-columns:1fr;gap:4px}
 .inlineadd p{margin:4px 2px 0;font-size:10px;color:var(--dim)}
 
 /* ===== 便利貼 ===== */
-.note{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:72px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-  border-radius:4px 4px 14px 4px;padding:10px 10px 8px;color:#292524;background:var(--nc);outline:none;
-  box-shadow:0 1px 2px rgba(60,45,20,.12),0 8px 18px -8px rgba(60,45,20,.35);transform:rotate(var(--rot));
-  transition:transform .15s,box-shadow .15s,opacity .3s}
-.note:hover{transform:rotate(0) translateY(-2px);box-shadow:0 2px 3px rgba(60,45,20,.14),0 14px 26px -10px rgba(60,45,20,.42)}
+.note{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;min-height:46px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  border-radius:4px 4px 12px 4px;padding:7px 8px 5px;color:#292524;background:var(--nc);outline:none;
+  box-shadow:0 1px 2px rgba(60,45,20,.14),0 6px 14px -6px rgba(60,45,20,.34);transform:rotate(var(--rot));
+  transition:transform .15s,box-shadow .15s,opacity .3s,margin-top .18s ease}
+.note:hover,.note:focus-within{z-index:30!important;transform:rotate(0) translateY(-3px);box-shadow:0 3px 6px rgba(60,45,20,.18),0 14px 26px -8px rgba(60,45,20,.44)}
 .note:focus-visible{box-shadow:0 0 0 3px var(--accent),0 8px 18px -8px rgba(60,45,20,.35)}
 .note.overdue{box-shadow:inset 5px 0 0 #dc2626,0 1px 2px rgba(60,45,20,.12),0 8px 18px -8px rgba(60,45,20,.35)}
 .note.duetoday{box-shadow:inset 5px 0 0 #ea580c,0 1px 2px rgba(60,45,20,.12),0 8px 18px -8px rgba(60,45,20,.35)}
@@ -139,9 +130,8 @@ body[data-density=row] .qgrid{grid-template-columns:1fr;gap:4px}
 .tag{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:0 5px;font-weight:600;background:rgba(0,0,0,.09);color:#57534e;white-space:nowrap}
 .tag.red{background:#dc2626;color:#fff}.tag.orange{background:#ea580c;color:#fff}
 .tag.blue{background:rgba(3,105,161,.85);color:#fff}.tag.amber{background:rgba(217,119,6,.88);color:#fff}
-body[data-density=compact] .note{min-height:56px;padding:8px 8px 6px;gap:4px}
+body[data-density=compact] .note{min-height:40px;padding:6px 7px 4px;gap:2px}
 body[data-density=compact] .note h3{font-size:12px}
-body[data-density=compact] .note .ndetail{display:none}
 body[data-density=row] .note{flex-direction:row;align-items:center;gap:8px;min-height:0;padding:6px 10px;border-radius:8px;transform:none}
 body[data-density=row] .note:hover{transform:none}
 body[data-density=row] .note .tape,body[data-density=row] .note .ndetail,body[data-density=row] .note .subbar{display:none}
@@ -381,12 +371,6 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
         <button type="button" class="hbtn icon" id="settingsbtn" title="設定、匯入匯出" aria-label="設定"></button>
         <button type="button" class="addbtn" id="addbtn" title="新增工作（N）"></button>
       </div>
-    </div>
-    <div class="quickbar">
-      <label class="quickinput"><span id="quickicon"></span>
-        <input id="quickadd" aria-label="快速新增工作" autocomplete="off" placeholder="快速新增：輸入後按 Enter（例：明天 報價單更新 #公務 30m !2）" maxlength="500" />
-      </label>
-      <div class="qpreview" id="qpreview" aria-live="polite"></div>
     </div>
   </header>
   <main id="main"></main>
@@ -1383,19 +1367,6 @@ function renderHeader() {
   document.getElementById("counts").innerHTML = "進行中 <b>" + openCount + "</b> · 已完成 <b>" + doneCount + "</b>"
     + (q1Open ? ' · <span style="font-weight:800;color:var(--accent)">' + esc(quadrantOf("q1").title) + " " + q1Open + " 件</span>" : "");
 }
-function renderQuickPreview() {
-  const el = document.getElementById("qpreview");
-  const val = document.getElementById("quickadd").value.trim();
-  if (!val) { el.innerHTML = ""; return; }
-  const p = parseQuickAdd(val, maxQuad || "q1");
-  const q = quadrantOf(p.quadrant);
-  let h = '<span class="pv q" style="background:' + q.accent + '">' + esc(q.title) + "</span>";
-  if (p.dueDate) h += '<span class="pv">截止 ' + fmtDueLong(p.dueDate) + "</span>";
-  if (p.category) h += '<span class="pv">#' + esc(p.category) + "</span>";
-  if (p.estMinutes != null) h += '<span class="pv">' + fmtEst(p.estMinutes) + "</span>";
-  if (p.status !== "todo") h += '<span class="pv">' + statusLabel(p.status) + "</span>";
-  el.innerHTML = h;
-}
 
 /* ===================== 渲染：四象限看板 ===================== */
 function noteTagsHTML(t, kw) {
@@ -1403,7 +1374,6 @@ function noteTagsHTML(t, kw) {
   const subTotal = t.subtasks.length, subDone = t.subtasks.filter(s => s.done).length;
   const parts = [];
   if (t.dueDate) parts.push('<span class="tag' + (over ? " red" : today ? " orange" : "") + '">' + icon("alarm", 9) + " " + (today ? "今天" : fmtDue(t.dueDate)) + (over ? " 逾期" : "") + "</span>");
-  if (t.source === "calendar") parts.push('<span class="tag blue">行事曆</span>');
   if (t.category) parts.push('<span class="tag">' + highlight(t.category, kw) + "</span>");
   if (t.estMinutes != null) parts.push('<span class="tag">' + icon("timer", 9) + " " + fmtEst(t.estMinutes) + "</span>");
   if (subTotal) parts.push('<span class="tag">' + subDone + "/" + subTotal + "</span>");
@@ -1428,7 +1398,6 @@ function noteCardHTML(t, kw) {
     + '<span class="tape" aria-hidden="true"></span>'
     + '<button type="button" class="notecheck" data-check="' + t.id + '" aria-label="將「' + esc(t.title) + '」標為完成">' + icon("check", 12, 3.5) + "</button>"
     + "<h3>" + (t.title ? highlight(t.title, kw) : '<span style="opacity:.5">未命名工作</span>') + "</h3>"
-    + (t.detail.trim() ? '<p class="ndetail">' + highlight(t.detail.trim(), kw) + "</p>" : "")
     + (subTotal ? '<div class="subbar" aria-hidden="true"><i style="width:' + Math.round(subDone * 100 / subTotal) + '%"></i></div>' : "")
     + noteTagsHTML(t, kw) + "</article>";
 }
@@ -1550,7 +1519,6 @@ function listHTML(visible, kw) {
         + '<span class="rowmeta"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
         + "<span>" + statusLabel(t.status) + "</span>"
         + (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
-        + (t.source === "calendar" ? "<span>· 行事曆</span>" : "")
         + (t.subtasks.length ? "<span>· 子任務 " + t.subtasks.filter(s => s.done).length + "/" + t.subtasks.length + "</span>" : "")
         + '</span></button><div class="rowright">'
         + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '">' + icon("alarm", 11) + " " + (today ? "今天" : fmtDue(t.dueDate)) + (over ? " 逾期" : "") + "</span>" : '<span class="dim">無期限</span>')
@@ -1573,7 +1541,6 @@ function archiveHTML(searched, kw) {
         + '<span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span>"
         + '<span class="rowmeta" style="font-variant-numeric:tabular-nums"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
         + (t.category ? "<span>· " + esc(t.category) + "</span>" : "")
-        + (t.source === "calendar" ? "<span>· 行事曆</span>" : "")
         + "<span>· " + fmtRocRange(t.createdAt, t.completedAt) + "</span></span></button>"
         + '<button type="button" class="restorebtn" data-toggle-done="' + t.id + '">' + icon("undo", 12) + " 還原</button></li>";
     }).join("") + "</ul>";
@@ -1593,6 +1560,36 @@ function renderMain() {
     const inp = document.getElementById("inline-input");
     if (inp) inp.focus();
   }
+  if (view === "board") requestAnimationFrame(measureGrids);
+}
+/* 自適應覆疊：放得下時正常間距；當象限內列數超出可視高度時，自動微幅往上覆疊，最多保留標題列不被遮住，滑鼠移上即浮到最上層 */
+function measureGrids() {
+  if (view !== "board") return;
+  const isRow = state.settings.display.density === "row";
+  document.querySelectorAll(".qgrid").forEach(grid => {
+    const cards = Array.from(grid.querySelectorAll("[data-note]"));
+    cards.forEach(c => { c.style.marginTop = ""; c.style.zIndex = ""; });
+    if (isRow || cards.length <= 1) return;
+    const body = grid.closest(".qbody");
+    if (!body || body.clientHeight <= 0) return;
+    const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length);
+    const rows = Math.ceil(cards.length / cols);
+    if (rows <= 1) return;
+    const gap = parseFloat(getComputedStyle(grid).rowGap) || 8;
+    const avail = body.clientHeight - 16;
+    const natural = grid.offsetHeight;
+    if (natural <= avail) return;
+    /* 計算每列需要往上拉多少 px，上限保留每張卡片至少 28px（確保標題列永遠可見） */
+    const avgH = cards.reduce((s, c) => s + c.offsetHeight, 0) / cards.length;
+    const maxPull = Math.max(0, Math.floor(avgH - 28 + gap));
+    const pull = Math.min(maxPull, Math.ceil((natural - avail) / (rows - 1)));
+    if (pull <= 0) return;
+    cards.forEach((c, idx) => {
+      const row = Math.floor(idx / cols);
+      c.style.zIndex = String(row + 1);
+      if (row > 0) c.style.marginTop = (-pull) + "px";
+    });
+  });
 }
 
 /* ===================== 渲染：右側詳情面板（即時編輯、自動儲存） ===================== */
@@ -1604,7 +1601,9 @@ function autoGrowTextarea(el) {
 function renderDrawer() {
   const root = document.getElementById("drawerroot");
   const t = drawerId != null ? taskById(drawerId) : null;
+  const wasOpen = document.body.classList.contains("drawer-open");
   document.body.classList.toggle("drawer-open", !!t);
+  if (wasOpen !== !!t && view === "board") setTimeout(measureGrids, 220);
   if (!t) { root.innerHTML = ""; return; }
   const q = quadrantOf(t.quadrant);
   const cats = allCategories();
@@ -1615,7 +1614,6 @@ function renderDrawer() {
     + '<aside class="drawer" role="dialog" aria-label="工作詳情" style="--nc:' + colorBg(t.color) + '">'
     + '<div class="dhead">'
     + '<span class="qb" style="background:' + q.accent + '">' + esc(q.title) + "</span>"
-    + (t.source === "calendar" ? '<span class="src">· 行事曆</span>' : "")
     + '<button type="button" class="closebtn" data-drawer="close" aria-label="關閉面板">' + icon("x", 16) + "</button></div>"
     + '<div class="dbody">'
     + '<textarea id="drawer-title" class="dtitle' + (t.done ? " done" : "") + '" rows="1" data-dfield="title" placeholder="輸入工作標題⋯" maxlength="500">' + esc(t.title) + "</textarea>"
@@ -1786,7 +1784,7 @@ function settingsPaneHTML(tab) {
       + "</div>";
   }
   return '<div class="card"><h3>快速新增語法</h3>'
-    + '<p class="desc">在頂部快速新增列輸入時，以空白隔開以下標記即可自動帶入欄位：</p>'
+    + '<p class="desc">在各象限按「＋」行內新增時，以空白隔開以下標記即可自動帶入欄位：</p>'
     + '<table class="keys">'
     + "<tr><td><kbd>!1</kbd> ~ <kbd>!4</kbd></td><td>指定象限（1 重要緊急、2 重要不緊急、3 不重要緊急、4 不重要不緊急）</td></tr>"
     + "<tr><td><kbd>今天</kbd> <kbd>明天</kbd> <kbd>後天</kbd> <kbd>下週三</kbd> <kbd>12/25</kbd> <kbd>+3d</kbd></td><td>設定截止日期（亦支援民國年如 115/12/25）</td></tr>"
@@ -1795,7 +1793,7 @@ function settingsPaneHTML(tab) {
     + "<tr><td><kbd>@等待</kbd> <kbd>@進行中</kbd></td><td>設定初始狀態</td></tr>"
     + "</table></div>"
     + '<div class="card"><h3>鍵盤快捷鍵</h3><table class="keys">'
-    + "<tr><td><kbd>N</kbd></td><td>聚焦快速新增列</td></tr>"
+    + "<tr><td><kbd>N</kbd></td><td>在目前象限快速新增工作</td></tr>"
     + "<tr><td><kbd>/</kbd></td><td>聚焦搜尋框</td></tr>"
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>開啟命令面板（快速搜尋、切換密度／主題、匯入匯出）</td></tr>"
     + "<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>切換視圖（象限／今日焦點／清單／歸檔）</td></tr>"
@@ -1903,7 +1901,6 @@ function renderAll() {
 
 /* ===================== 互動事件 ===================== */
 document.getElementById("searchicon").innerHTML = icon("search", 14);
-document.getElementById("quickicon").innerHTML = icon("plus", 16);
 document.getElementById("settingsbtn").innerHTML = icon("gear", 16);
 document.getElementById("addbtn").innerHTML = icon("plus", 15) + " 新增";
 
@@ -1914,26 +1911,6 @@ document.getElementById("addbtn").addEventListener("click", () => openNewTask(ma
 document.getElementById("importfile").addEventListener("change", e => {
   if (e.target.files && e.target.files[0]) handleImportFile(e.target.files[0]);
   e.target.value = "";
-});
-
-/* 快速新增列 */
-const quickInput = document.getElementById("quickadd");
-quickInput.addEventListener("input", renderQuickPreview);
-quickInput.addEventListener("keydown", e => {
-  if (e.key === "Escape") { quickInput.blur(); return; }
-  if (e.key !== "Enter" || e.isComposing) return;
-  const raw = quickInput.value.trim();
-  if (!raw) return;
-  const parsed = parseQuickAdd(raw, maxQuad || "q1");
-  if (!parsed.title) { toast("請輸入工作標題（例如：明天 報價單更新 #公務）", { type: "error" }); return; }
-  const t = createTask({
-    title: parsed.title, quadrant: parsed.quadrant, dueDate: parsed.dueDate,
-    category: parsed.category, estMinutes: parsed.estMinutes, status: parsed.status
-  }, "快速新增「" + parsed.title + "」");
-  quickInput.value = "";
-  renderQuickPreview();
-  if (view === "archive") { view = "board"; renderAll(); }
-  toast("已新增到「" + quadrantOf(t.quadrant).title + "」", { actionLabel: "復原", onAction: undo });
 });
 
 /* 詳情面板即時編輯（同一工作連續打字 2 秒內合併為一筆復原點） */
@@ -2016,7 +1993,7 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-qmax]"))) {
     const qid = el.getAttribute("data-qmax");
     maxQuad = maxQuad === qid ? null : qid;
-    renderMain(); renderQuickPreview();
+    renderMain();
     return;
   }
   /* 便利貼打勾 */
@@ -2289,7 +2266,12 @@ document.addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); openDrawer(id); return; }
     if (e.key === " ") { e.preventDefault(); toggleDone(id, true); return; }
   }
-  if (e.key === "n" || e.key === "N") { e.preventDefault(); quickInput.focus(); return; }
+  if (e.key === "n" || e.key === "N") {
+    e.preventDefault();
+    if (view === "board") { inlineAddQuad = maxQuad || "q1"; renderMain(); }
+    else openNewTask(maxQuad || "q1");
+    return;
+  }
   if (e.key === "/") { e.preventDefault(); document.getElementById("search").focus(); return; }
   if (e.key === "?") { e.preventDefault(); openSettings("shortcuts"); return; }
   if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
@@ -2347,6 +2329,7 @@ document.addEventListener("pointermove", e => {
     const ghost = drag.sourceEl.cloneNode(true);
     ghost.className = drag.sourceEl.className + " dragghost";
     ghost.style.width = drag.width + "px";
+    ghost.style.marginTop = "0px";
     ghost.style.transform = "rotate(1.5deg) scale(1.03)";
     document.body.appendChild(ghost);
     drag.ghost = ghost;
@@ -2394,6 +2377,7 @@ function finishDrag(e) {
 }
 document.addEventListener("pointerup", finishDrag);
 document.addEventListener("pointercancel", finishDrag);
+window.addEventListener("resize", () => { if (view === "board") measureGrids(); });
 
 /* ===================== 自我測試（網址加上 ?selftest 執行） ===================== */
 function runSelfTest() {
