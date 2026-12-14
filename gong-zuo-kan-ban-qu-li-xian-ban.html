@@ -14,7 +14,7 @@
   --border:#e3d9c6;--accent:#e4572e;--on-accent:#fff;--danger:#dc2626;--ok:#047857;
   --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
   --font-body:"Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
-  --note-min:162px;--note-lines:2;--drawer-w:440px;
+  --note-min:162px;--note-lines:2;--drawer-w:min(54vw,740px);
 }
 :root[data-theme=dark]{color-scheme:dark;--bg:#17140f;--surface:#26211a;--surface-alt:#2e2820;--text:#f3ede1;--dim:#a89a85;--border:#3d362b;--accent:#ff7a4d;--on-accent:#1c0f08;}
 @media (prefers-color-scheme:dark){
@@ -199,24 +199,40 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 .donecircle{display:flex;align-items:center;justify-content:center;width:26px;height:26px;flex-shrink:0;border-radius:999px;background:#047857;color:#fff}
 .nomatch{padding:40px 0;text-align:center;font-size:13px;color:var(--dim)}
 
-/* ===== 詳情側邊面板 ===== */
-.drawer-backdrop{position:fixed;inset:0;z-index:54;background:rgba(20,16,12,.18);backdrop-filter:blur(1px)}
+/* ===== 詳情側邊面板（桌機寬版左右兩欄） ===== */
+.drawer-backdrop{position:fixed;inset:0;z-index:54;background:rgba(20,16,12,.22);backdrop-filter:blur(1px)}
 .drawer{position:fixed;z-index:55;right:0;top:0;bottom:0;width:min(var(--drawer-w),100vw);display:flex;flex-direction:column;
-  background:var(--surface);border-left:1px solid var(--border);box-shadow:-16px 0 40px rgba(0,0,0,.16);animation:slide-in .2s ease-out}
+  background:var(--surface);border-left:1px solid var(--border);box-shadow:-16px 0 40px rgba(0,0,0,.18);animation:slide-in .2s ease-out}
 @keyframes slide-in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:1280px){body.drawer-open #app{margin-right:0}}
 @media(max-width:899px){
   .drawer-backdrop{background:rgba(0,0,0,.4)}
   .drawer{top:auto;left:0;width:100%;max-height:92dvh;border-left:none;border-radius:22px 22px 0 0;animation:sheet-up .22s ease-out}
 }
 @keyframes sheet-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.dhead{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--nc);color:#292524;border-bottom:1px solid rgba(0,0,0,.08)}
+.dhead{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--nc);color:#292524;border-bottom:1px solid rgba(0,0,0,.08)}
 @media(max-width:899px){.dhead{border-radius:22px 22px 0 0}}
 .dhead .qb{border-radius:999px;padding:3px 10px;color:#fff;font-size:12px;font-weight:700}
 .dhead .src{font-size:11px;color:#57534e}
-.closebtn{margin-left:auto;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;background:rgba(0,0,0,.08)}
+.closebtn{margin-left:auto;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:rgba(0,0,0,.08)}
 .closebtn:hover{background:rgba(0,0,0,.16)}
-.dbody{flex:1;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:14px}
-.dbody>*{flex-shrink:0}
+.dbody{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 18px}
+.dcols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(248px,.95fr);gap:18px;align-items:start}
+.dcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dcol.side{padding-left:16px;border-left:1px solid var(--border);gap:10px}
+@media(max-width:760px){.dcols{grid-template-columns:1fr}.dcol.side{padding-left:0;border-left:none;border-top:1px solid var(--border);padding-top:12px}}
+.dcol.side .flabel{margin-bottom:4px;font-size:11px}
+.dcol.side .finput{padding:6px 8px;min-height:32px;font-size:12.5px}
+.dcol.side .segbtn{padding:4px 9px;min-height:27px;font-size:11px}
+.dcol.side .quadpick button{padding:5px 7px;font-size:11px}
+.dcol.side .plan-date-actions{margin:5px 0 0;gap:4px}
+.dcol.side .plan-date-actions .btn{min-height:26px;padding:2px 8px;font-size:11px}
+.dcol .sublist{gap:3px}
+.dcol .subitem{padding:2px 4px 2px 7px;border-radius:8px;gap:5px}
+.dcol .subitem .roundcheck{width:16px!important;height:16px!important}
+.dcol .subitem input{padding:2px;font-size:12.5px}
+.dcol .subitem .iconbtn{width:24px;height:24px}
+.dcol #d-newsub{min-height:30px;padding:5px 8px;font-size:12.5px}
 .dfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
 .dfoot details{margin-left:auto;position:relative}
 .dfoot details>summary{list-style:none;cursor:pointer}
@@ -3574,8 +3590,8 @@ document.addEventListener("keydown", e => {
       inlineAddQuad = null;
       if (created) {
         openDrawer(created.id);
-        const nextEl = document.getElementById("d-next") || document.getElementById("d-due");
-        if (nextEl) nextEl.focus();
+        const detailEl = document.getElementById("d-detail") || document.getElementById("d-due");
+        if (detailEl) detailEl.focus();
       } else {
         renderAll();
       }
@@ -4068,24 +4084,51 @@ function renderWorkStatus() {
 const originalRenderDrawer=renderDrawer;
 renderDrawer=function() {
   const old=document.querySelector('.dbody'), scroll=old?old.scrollTop:0;
-  const oldMore=document.querySelector('.plan-more'), wasMore=oldMore&&oldMore.open;
   originalRenderDrawer();
   const t=taskById(drawerId), body=document.querySelector('.dbody');if(!t||!body)return;
+  const children=Array.from(body.children);
   const title=body.querySelector('#drawer-title');
-  const next=document.createElement('div');next.innerHTML='<label class="flabel" for="d-next">下一步（選填）</label><input id="d-next" class="finput" data-dfield="nextAction" maxlength="500" value="'+esc(t.nextAction)+'" placeholder="寫下一個可以立刻採取的動作" />';title.after(next);
-  const children=Array.from(body.children), subs=children.find(el=>el.querySelector('.sublist')), detail=children.find(el=>el.querySelector('#d-detail'));
-  if(subs)next.after(subs);if(detail)(subs||next).after(detail);
-  const advanced=document.createElement('details');advanced.className='plan-more';advanced.open=!!wasMore;advanced.innerHTML='<summary>更多設定 · 象限、分類、顏色、重複</summary>';
-  children.filter(el=>el.querySelector('.quadpick')||el.querySelector('#d-cat')||el.textContent.startsWith('重複週期')).forEach(el=>advanced.append(el));
-  body.append(advanced);
-  const dates=document.createElement('div');dates.innerHTML='<label class="flabel">打算哪天做</label><input aria-label="執行日" class="finput" type="date" data-dfield="plannedDate" value="'+esc(t.plannedDate||'')+'" /><div class="plan-date-actions">'+planButton('today',t.id,'加入今天')+planButton('schedule',t.id,'安排日期')+(!t.inbox&&t.status!=='waiting'?planButton('priority',t.id,'列為今日重點'):'')+'</div>'+(t.status==='waiting'?'<label class="flabel">哪天再確認</label><input aria-label="追蹤日" class="finput" type="date" data-dfield="followUpDate" value="'+esc(t.followUpDate||'')+'" /><div class="plan-date-actions">'+planButton('follow',t.id,'安排追蹤')+planButton('resume',t.id,'恢復處理')+'</div>':'');
-  body.insertBefore(dates,body.querySelector('#d-due').closest('.grid2'));
+  const detail=children.find(el=>el.querySelector('#d-detail'));
+  const subs=children.find(el=>el.querySelector('.sublist'));
+  const meta=body.querySelector('.dmeta');
+  const statusEl=children.find(el=>el.querySelector('[data-dstatus]'));
+  const dueGrid=children.find(el=>el.querySelector('#d-due'));
+  const quadEl=children.find(el=>el.querySelector('.quadpick'));
+  const catGrid=children.find(el=>el.querySelector('#d-cat'));
+  const repeatEl=children.find(el=>el.querySelector('[data-drepeat]'));
+
+  const cols=document.createElement('div');cols.className='dcols';
+  const left=document.createElement('div');left.className='dcol main';
+  const right=document.createElement('div');right.className='dcol side';
+
   if(t.inbox) {
-    const organize=document.createElement('section');organize.className='plan-notice';organize.innerHTML='<b>待整理記錄</b><p class="plan-sub">選擇象限，完成後移出收件匣。日期與分類可稍後補上。</p><select id="organize-quad" class="finput" aria-label="整理象限"><option value="">請選擇象限</option>'+state.settings.quadrants.map(q=>'<option value="'+q.id+'">'+esc(q.title)+'</option>').join('')+'</select><div class="plan-date-actions">'+planButton('organized',t.id,'完成整理，下一件',true)+planButton('note',t.id,'存為筆記')+'</div>';
-    title.before(organize);dates.querySelectorAll('button').forEach(el=>el.disabled=true);
+    const organize=document.createElement('section');organize.className='plan-notice';organize.style.margin='0';
+    organize.innerHTML='<b>待整理記錄</b><p class="plan-sub" style="margin:4px 0 8px">選擇象限，完成後移出收件匣。</p><select id="organize-quad" class="finput" aria-label="整理象限"><option value="">請選擇象限</option>'+state.settings.quadrants.map(q=>'<option value="'+q.id+'">'+esc(q.title)+'</option>').join('')+'</select><div class="plan-date-actions">'+planButton('organized',t.id,'完成整理，下一件',true)+planButton('note',t.id,'存為筆記')+'</div>';
+    left.append(organize);
   }
+  if(title) left.append(title);
+  if(detail) { const ta=detail.querySelector('#d-detail'); if(ta) ta.rows=5; left.append(detail); }
+  if(subs) left.append(subs);
+  if(meta) left.append(meta);
+
+  const dates=document.createElement('div');
+  dates.innerHTML='<label class="flabel">打算哪天做</label><input aria-label="執行日" class="finput" type="date" data-dfield="plannedDate" value="'+esc(t.plannedDate||'')+'" /><div class="plan-date-actions">'+planButton('today',t.id,'加入今天')+planButton('schedule',t.id,'安排日期')+(!t.inbox&&t.status!=='waiting'?planButton('priority',t.id,'★列為重點'):'')+'</div>'+(t.status==='waiting'?'<label class="flabel" style="margin-top:8px">哪天再確認</label><input aria-label="追蹤日" class="finput" type="date" data-dfield="followUpDate" value="'+esc(t.followUpDate||'')+'" /><div class="plan-date-actions">'+planButton('follow',t.id,'安排追蹤')+planButton('resume',t.id,'恢復處理')+'</div>':'');
+  if(t.inbox) dates.querySelectorAll('button').forEach(el=>el.disabled=true);
+
+  if(statusEl) right.append(statusEl);
+  right.append(dates);
+  if(dueGrid) right.append(dueGrid);
+  if(quadEl) right.append(quadEl);
+  if(catGrid) right.append(catGrid);
+  if(repeatEl) right.append(repeatEl);
+
+  cols.append(left, right);
+  body.innerHTML='';
+  body.append(cols);
+
   const foot=document.querySelector('.dfoot'), more=document.createElement('details');more.innerHTML='<summary class="btn sm">更多操作</summary>';
   ['to-tpl','to-note','delete'].forEach(action=>{const el=foot.querySelector('[data-drawer="'+action+'"]');if(el)more.append(el);});foot.append(more);
+  autoGrowTextarea(document.getElementById('drawer-title'));
   body.scrollTop=scroll;
 };
 // Native drag handles on desktop; Up buttons provide a touch/keyboard alternative.
