@@ -503,6 +503,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .plan-date-actions{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.plan-date-actions .btn{min-height:32px}
 .work-status{border-top:1px solid var(--border);background:var(--surface);padding:7px 14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);min-height:35px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
 .work-status button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.work-status .storage-error{color:var(--danger);font-weight:700}
+.work-status .sync-resume{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .pomowrap{bottom:52px}.tomatobtn{display:none}.notesfab{bottom:52px}
 #notesfabroot{display:none}.plan-more{border-top:1px solid var(--border);padding-top:12px}.plan-more summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:12px}
 .plan-more[open]>div{margin-bottom:14px}.drawer .dfoot{flex-wrap:wrap}.drawer details summary{min-height:30px}
@@ -1265,8 +1266,26 @@ async function reauthSyncFile() {
   try {
     const perm = await fileSync.handle.requestPermission({ mode: "readwrite" });
     fileSync.ready = perm === "granted";
-    if (fileSync.ready) { await writeSyncFileNow(false); }
-    else toast("未取得寫入權限", { type: "error" });
+    if (!fileSync.ready) { toast("未取得寫入權限", { type: "error" }); renderWorkStatus(); if (modal) renderModal(); return; }
+    /* 授權後先檢查同步檔案是否有另一台電腦的新增或更新，避免直接覆蓋 */
+    try {
+      const file = await fileSync.handle.getFile();
+      const txt = await file.text();
+      if (txt.trim()) {
+        const parsed = parseImportText(txt);
+        const tDiff = parsed.tasks ? mergeTaskLists(state.tasks, parsed.tasks).stats : { added: 0, updated: 0 };
+        const nDiff = parsed.notes ? mergeNoteLists(state.notes, parsed.notes).stats : { added: 0, updated: 0 };
+        if (tDiff.added + tDiff.updated + nDiff.added + nDiff.updated > 0) {
+          modal = { kind: "import", parsed: parsed, mode: "merge", filename: fileSync.name, error: "" };
+          renderWorkStatus(); renderModal();
+          toast("偵測到同步檔有新內容，請確認合併");
+          return;
+        }
+      }
+    } catch (e) { console.warn("同步檔預檢略過", e); }
+    await writeSyncFileNow(true);
+    toast("已恢復自動同步「" + fileSync.name + "」");
+    renderWorkStatus();
     if (modal) renderModal();
   } catch (e) { toast("重新授權失敗：" + e.message, { type: "error" }); }
 }
@@ -4099,11 +4118,13 @@ function applyPlanDate(value) {
 function renderWorkStatus() {
   const root=document.getElementById('work-status');if(!root)return;
   const error=readOnly||storageError;
+  const needsReauth=!error&&fileSync.handle&&!fileSync.ready;
   let text=error?'無法儲存最新變更 · 立即匯出':'已儲存於此瀏覽器';
-  if(!error&&fileSync.handle) text+=!fileSync.ready?' · 檔案尚未更新，請重新授權':fileSync.pending?' · 檔案等待更新':fileSync.lastSaved?' · 檔案已更新 '+new Date(fileSync.lastSaved).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):' · 檔案已綁定';
+  if(!error&&fileSync.handle) text+=needsReauth?' · 檔案「'+fileSync.name+'」待授權（點此一鍵恢復同步）':fileSync.pending?' · 檔案等待更新':fileSync.lastSaved?' · 檔案已同步 '+new Date(fileSync.lastSaved).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):' · 檔案已綁定';
   let last='尚無匯出紀錄';try {const at=Number(localStorage.getItem('work-kanban-last-export'));if(at)last='最近發起匯出：'+fmtDateTime(at);}catch(e){}
   const task=taskById(pomo.focusTaskId);
-  root.innerHTML='<button class="'+(error?'storage-error':'')+'" data-plan="storage" title="'+esc(last)+'；瀏覽器快照不等於獨立檔案備份">'+esc(text)+'</button><button id="work-status-pomo" data-pomo="toggle-open">'+(pomo.running?'專注中：'+esc(task?task.title:'番茄鐘')+' '+pomoMMSS():'番茄鐘 · '+pomoMMSS())+'</button>';
+  const leftAttr=needsReauth?'class="sync-resume" data-fs="reauth" title="點擊重新授權並自動檢查同步檔是否有更新"':'class="'+(error?'storage-error':'')+'" data-plan="storage" title="'+esc(last)+'；瀏覽器快照不等於獨立檔案備份"';
+  root.innerHTML='<button '+leftAttr+'>'+esc(text)+'</button><button id="work-status-pomo" data-pomo="toggle-open">'+(pomo.running?'專注中：'+esc(task?task.title:'番茄鐘')+' '+pomoMMSS():'番茄鐘 · '+pomoMMSS())+'</button>';
 }
 // Reuse all original drawer controls and event handlers, only reorganize their placement.
 const originalRenderDrawer=renderDrawer;
