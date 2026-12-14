@@ -1,0 +1,5 @@
+*.backup-*.html
+*.phase1-backup-*.html
+verification/
+.DS_Store
+Thumbs.db
