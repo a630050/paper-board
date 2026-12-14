@@ -2206,8 +2206,8 @@ function boardHTML(visible, kw) {
       + '<div class="qbody" data-qbody="' + q.id + '">'
       + '<span class="qdeco" aria-hidden="true">' + icon(q.icon, 56, 1.3) + "</span>";
     if (inlineAddQuad === q.id) {
-      h += '<div class="inlineadd"><input id="inline-input" data-inline-quad="' + q.id + '" placeholder="輸入工作標題，按 Enter 建立（Esc 取消）" maxlength="500" />'
-        + "<p>支援語法：明天、12/20、#分類、30m、@等待</p></div>";
+      h += '<div class="inlineadd"><input id="inline-input" data-inline-quad="' + q.id + '" placeholder="輸入工作標題，按 Enter 建立並展開設定" maxlength="500" />'
+        + "<p>Enter 建立並設定日期／子任務（Esc 取消）· 支援：明天、#分類、30m</p></div>";
     }
     if (items.length) {
       h += '<div class="qgrid" data-qgrid="' + q.id + '">' + items.map(t => noteCardHTML(t, kw)).join("") + "</div>";
@@ -3567,11 +3567,18 @@ document.addEventListener("keydown", e => {
       e.preventDefault();
       const qid = e.target.getAttribute("data-inline-quad");
       const parsed = parseQuickAdd(e.target.value, qid);
+      let created = null;
       if (parsed.title) {
-        createTask({ title: parsed.title, quadrant: parsed.quadrantExplicit ? parsed.quadrant : qid, dueDate: parsed.dueDate, category: parsed.category, estMinutes: parsed.estMinutes, status: parsed.status });
+        created = createTask({ title: parsed.title, quadrant: parsed.quadrantExplicit ? parsed.quadrant : qid, dueDate: parsed.dueDate, category: parsed.category, estMinutes: parsed.estMinutes, status: parsed.status });
       }
       inlineAddQuad = null;
-      renderAll();
+      if (created) {
+        openDrawer(created.id);
+        const nextEl = document.getElementById("d-next") || document.getElementById("d-due");
+        if (nextEl) nextEl.focus();
+      } else {
+        renderAll();
+      }
       return;
     }
   }
