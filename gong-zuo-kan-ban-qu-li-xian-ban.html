@@ -364,6 +364,32 @@ body.subsorting,body.subsorting *{cursor:grabbing!important;user-select:none}
 .stat b{display:block;font-size:20px;font-family:var(--font-display);font-variant-numeric:tabular-nums}
 .stat span{font-size:11px;color:var(--dim)}
 .snaplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.snap-h{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--muted)}
+.more-row{display:flex;justify-content:center;padding:10px 0 4px}
+.archive-entry{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 14px;border:1px dashed var(--border);border-radius:12px;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+.archive-entry span{margin-left:auto;font-weight:500;color:var(--muted);font-size:12px}
+.archive-entry:hover,.archive-entry:focus-visible{border-color:var(--accent);color:var(--accent)}
+.arch-modal{width:min(760px,96vw)}
+.arch-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 10px}
+.arch-bar .chips{flex:1 1 auto}
+.arch-search{flex:1 1 220px;min-width:0;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px}
+.arch-rows>li.arch-row{align-items:flex-start;gap:10px}
+.arch-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.arch-actions{display:flex;gap:6px;flex-shrink:0}
+.arch-detail{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--surface-alt);font-size:12px;color:var(--text)}
+.arch-detail ul{margin:4px 0 0;padding-left:4px;list-style:none}
+.arch-text{margin:0;white-space:pre-wrap;word-break:break-word}
+.pwd-overlay{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,16,12,.42)}
+.pwd-box{width:min(420px,100%);background:var(--surface);color:var(--text);border-radius:18px;padding:20px 20px 16px;box-shadow:0 24px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:10px}
+.pwd-box h2{margin:0;font-size:17px}
+.pwd-box .desc{margin:0}
+.pwd-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.pwd-field input{padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.pwd-field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pwd-tip{margin:-4px 0 0;font-size:11px;color:var(--muted)}
+.pwd-ack{font-size:12px;line-height:1.5;align-items:flex-start}
+.pwd-error{margin:0;min-height:1em;font-size:12px;color:#dc2626}
+.pwd-actions{display:flex;justify-content:flex-end;gap:8px}
 .snaplist li{display:flex;align-items:center;gap:10px;font-size:12px;border-radius:12px;background:var(--surface-alt);padding:6px 6px 6px 12px}
 .errbox{border-radius:12px;background:rgba(220,38,38,.1);color:#b91c1c;padding:10px 12px;font-size:13px;font-weight:600}
 .keys{width:100%;border-collapse:collapse;font-size:13px}
@@ -859,7 +885,7 @@ const LS_SNAPSHOTS = "work-kanban-v2-snapshots";
 const LS_POMO = "work-kanban-v2-pomo";
 const LS_LEGACY = "gong-zuo-kan-ban-qu-offline-v1"; // v1 舊版資料，只讀不刪，作為遷移來源
 const MAX_SNAPSHOTS = 7;
-const MAX_UNDO = 30;
+const MAX_UNDO = 15;
 const MAX_POMO_LOG = 5000;
 
 /*__SEED_START__*/
@@ -1068,7 +1094,8 @@ function defaultSettings() {
     categories: [],
     pomodoro: { focus: 25, short: 5, long: 15 },
     display: { density: "comfortable", layout: "grid2x2", theme: "auto", scale: "smaller", trayPos: "left" },
-    notifications: false
+    notifications: false,
+    archiveMonths: 12
   };
 }
 function normalizeSettings(raw) {
@@ -1100,7 +1127,8 @@ function normalizeSettings(raw) {
       trayPos: TRAY_POSITIONS.some(x => x.id === disp.trayPos) ? disp.trayPos : "left"
     },
     dailyCapacity: clampInt(s.dailyCapacity, 0, 1440, 240),
-    notifications: !!s.notifications
+    notifications: !!s.notifications,
+    archiveMonths: [6, 12, 24].includes(Number(s.archiveMonths)) ? Number(s.archiveMonths) : 12
   };
 }
 function normalizeRepeat(raw) {
@@ -1193,6 +1221,7 @@ function normalizeTask(t) {
     createdAt: createdAt,
     completedAt: done ? (toMs(t.completedAt) || createdAt) : null,
     updatedAt: toMs(t.updatedAt) || toMs(t.completedAt) || createdAt,
+    keepUntil: toMs(t.keepUntil) || null,
     order: Number.isFinite(Number(t.order)) && t.order !== null && t.order !== "" ? Number(t.order) : createdAt
   };
 }
@@ -1399,6 +1428,8 @@ function stateFromSeed() {
   return emptyState();
 }
 function loadState() {
+  /* 已搬到 IndexedDB：先給空白看板，啟動流程（pbBoot）會從資料庫讀入 */
+  try { if (localStorage.getItem("work-kanban-v2-moved-to-idb")) return emptyState(); } catch (e) {}
   let raw = null;
   try { raw = localStorage.getItem(LS_STATE); }
   catch (e) {
@@ -2979,32 +3010,31 @@ function settingsPaneHTML(tab) {
           ? '<p class="desc" style="color:var(--text)">目前綁定：<b>' + esc(fileSync.name) + "</b>（" + (fileSync.ready ? "自動存檔中" : "需重新授權寫入") + (fileSync.lastSaved ? " · 上次 " + fmtDateTime(fileSync.lastSaved) : "") + '）</p>'
             + '<div class="row">'
             + (!fileSync.ready ? '<button type="button" class="btn sm primary" data-fs="reauth">重新授權繼續存檔</button>' : '<button type="button" class="btn sm" data-fs="save-now">立即寫入</button>')
-            + '<button type="button" class="btn sm" data-fs="reload">從檔案重新載入</button>'
+            + '<button type="button" class="btn sm" data-fs="reload">從' + (fileSync.kind === "dir" ? "資料夾" : "檔案") + '重新載入</button>'
+            + (fileSync.kind !== "dir" && typeof window.showDirectoryPicker === "function" ? '<button type="button" class="btn sm" data-pb="bind-folder">改為資料夾同步</button>' : "")
             + '<button type="button" class="btn sm danger" data-fs="unbind">解除綁定</button></div>'
+            + (fileSync.kind !== "dir" && pb.archive.size ? '<p class="desc">單一檔案會連同封存一起寫入，檔案較大；改為資料夾同步後，封存依年份分檔，只有變動的年份才重寫。</p>' : "")
           : '<div class="row">'
-            + '<button type="button" class="btn primary" data-fs="bind-new">' + icon("folder", 15) + " 建立並綁定新 JSON 檔</button>"
-            + '<button type="button" class="btn" data-fs="bind-existing">' + icon("folder", 15) + " 綁定現有 JSON 檔</button></div>")
+            + (typeof window.showDirectoryPicker === "function" ? '<button type="button" class="btn primary" data-pb="bind-folder">' + icon("folder", 15) + " 綁定同步資料夾（建議）</button>" : "")
+            + '<button type="button" class="btn" data-fs="bind-new">' + icon("folder", 15) + " 建立並綁定新 JSON 檔</button>"
+            + '<button type="button" class="btn" data-fs="bind-existing">' + icon("folder", 15) + " 綁定現有 JSON 檔</button></div>"
+            + '<p class="desc">資料夾同步會在資料夾裡放 <code>paperboard.json</code>，封存的工作依年份另存為 <code>paperboard-archive-年份.json</code>。</p>')
         : '<p class="desc" style="font-style:italic">目前瀏覽器不支援本機檔案自動寫入（請使用 Chrome 或 Edge）；仍可透過下方手動匯出／匯入 JSON。</p>')
       + "</div>"
+      + pbDataCardsHTML()
       + '<div class="card"><h3>匯出 JSON（設定與內容）</h3>'
       + '<p class="desc">可只匯出設定當範本分享，或連同所有工作內容一起完整備份。</p>'
       + '<div class="row">'
       + '<label class="checkline"><input type="checkbox" data-exp="settings"' + (modal.exportSettings ? " checked" : "") + " /> 包含設定（象限、分類、主題、番茄鐘）</label>"
       + '<label class="checkline"><input type="checkbox" data-exp="data"' + (modal.exportData ? " checked" : "") + " /> 包含工作與筆記板內容（" + state.tasks.length + " 件工作、" + state.notes.length + " 則筆記）</label>"
+      + (pb.archive.size ? '<label class="checkline"><input type="checkbox" data-exp="archive"' + (modal.exportArchive !== false ? " checked" : "") + " /> 包含封存（" + pb.archive.size + " 件）</label>" : "")
+      + (pbEnc.cfg.enabled ? '<label class="checkline"><input type="checkbox" data-exp="encrypt"' + (modal.exportEncrypt !== false ? " checked" : "") + " /> 加密（使用同步檔密碼）</label>" : "")
       + '</div><div class="row">'
       + '<button type="button" class="btn primary" data-settings="export-json">' + icon("download", 15) + " 匯出 JSON</button>"
       + '<button type="button" class="btn" data-settings="import-json">' + icon("upload", 15) + " 匯入 JSON⋯</button>"
       + '<button type="button" class="btn" data-settings="download-html">' + icon("download", 15) + " 下載離線單檔 HTML</button>"
       + "</div></div>"
-      + '<div class="card"><h3>自動備份快照（保留最近 ' + MAX_SNAPSHOTS + ' 份）</h3>'
-      + '<p class="desc">每天首次開啟或匯入前會自動建立快照，誤刪或匯入錯誤時可隨時還原。</p>'
-      + (snaps.length
-        ? '<ul class="snaplist">' + snaps.map(sn =>
-          '<li><span><b>' + fmtDateTime(sn.at) + "</b> · " + esc(sn.reason) + "（" + sn.taskCount + ' 件）</span><span class="spacer"></span>'
-          + '<button type="button" class="btn sm" data-snap-restore="' + sn.at + '">還原</button></li>'
-        ).join("") + "</ul>"
-        : '<p class="desc" style="font-style:italic">尚無快照。</p>')
-      + '<div><button type="button" class="btn sm" data-settings="make-snap">立即建立快照</button></div></div>'
+      + pbSnapshotCardHTML()
       + '<div class="card danger"><h3>清空全部資料</h3>'
       + '<p class="desc">會清除所有工作與自訂設定，回復到空白狀態（清空前會自動建立一份快照）。</p>'
       + (modal.confirmClear
@@ -3795,7 +3825,7 @@ document.addEventListener("click", e => {
       state.settings.quadrants = DEFAULT_QUADRANTS.map(q => Object.assign({}, q));
       saveState(); renderAll(); toast("已還原預設象限");
     } else if (act === "add-cat") addSettingsCategory();
-    else if (act === "export-json") exportJson({ settings: modal.exportSettings, data: modal.exportData });
+    else if (act === "export-json") exportJson({ settings: modal.exportSettings, data: modal.exportData, archive: modal.exportArchive !== false, encrypt: modal.exportEncrypt !== false });
     else if (act === "import-json") openImportPicker();
     else if (act === "download-html") downloadOfflineHtml();
     else if (act === "make-snap") { if (createSnapshot("手動備份")) { renderModal(); toast("已建立快照"); } }
@@ -3926,7 +3956,10 @@ document.addEventListener("change", e => {
     return;
   }
   if (t.hasAttribute && t.hasAttribute("data-exp") && modal && modal.kind === "settings") {
-    if (t.getAttribute("data-exp") === "settings") modal.exportSettings = t.checked;
+    const which = t.getAttribute("data-exp");
+    if (which === "settings") modal.exportSettings = t.checked;
+    else if (which === "archive") modal.exportArchive = t.checked;
+    else if (which === "encrypt") modal.exportEncrypt = t.checked;
     else modal.exportData = t.checked;
     return;
   }
@@ -4338,6 +4371,41 @@ function runSelfTest() {
       eq(calOpenList(tk, tk).map(t => t.id), [502, 503, 501]);
       eq(calOpenList(past, tk).map(t => t.id), []);
     } finally { state.tasks = saved; }
+  });
+
+  test("快照 3＋1：每日最多 3 份、操作前備份只留 1 份，互不擠壓；舊快照依原因分類", () => {
+    const d = (i, reason, kind) => ({ at: 1000 - i, reason: reason, kind: kind });
+    const list = [d(0, "匯入前自動備份"), d(1, "每日自動"), d(2, "手動備份", "safety"), d(3, "每日自動"), d(4, "每日自動"), d(5, "還原快照前備份"), d(6, "每日自動", "daily")];
+    const r = pbPruneSnapshots(list);
+    eq(r.keep.map(s => s.kind + s.at), ["safety1000", "daily999", "daily997", "daily996"]);
+    eq(r.drop.length, 3);
+    eq(snapKind({ reason: "每日自動" }), "daily");
+    eq(snapKind({ reason: "清空前自動備份" }), "safety");
+  });
+  test("資料指紋：內容相同才相同，不受同步版本號影響", () => {
+    const a = { tasks: [{ id: 1, title: "x" }], syncMeta: { revision: "r1" } }, b = { tasks: [{ id: 1, title: "x" }], syncMeta: { revision: "r2" } };
+    eq(pbStateHash(a) === pbStateHash(b), true);
+    eq(pbStateHash(a) === pbStateHash({ tasks: [{ id: 1, title: "y" }] }), false);
+  });
+  test("復原最多保留 15 步", () => { eq(MAX_UNDO, 15); });
+  test("封存規則：完成超過保留期間才封存；未完成、剛還原、拆分關聯仍在進行的不封存", () => {
+    const now = new Date(2026, 11, 15).getTime(), day = 86400000, old = now - 400 * day;
+    const tasks = [
+      normalizeTask({ id: 1, title: "舊完成", done: true, completedAt: old, createdAt: old }),
+      normalizeTask({ id: 2, title: "近期完成", done: true, completedAt: now - 30 * day, createdAt: old }),
+      normalizeTask({ id: 3, title: "舊但未完成", createdAt: old }),
+      normalizeTask({ id: 4, title: "剛還原", done: true, completedAt: old, createdAt: old, keepUntil: now + day }),
+      normalizeTask({ id: 5, title: "拆分父", done: true, completedAt: old, createdAt: old, splitChildren: [{ taskId: 6 }] }),
+      normalizeTask({ id: 6, title: "拆分子", createdAt: old, splitFrom: { taskId: 5, subtaskId: "s" } })
+    ];
+    eq(archivableTasks(tasks, now, 12).map(t => t.id), [1]);
+    eq(archivableTasks(tasks, now, 6).map(t => t.id), [1]);
+    eq(archivableTasks(tasks, now, 24).map(t => t.id), []);
+  });
+  test("加密檔判斷：只認得看板的加密格式", () => {
+    eq(pbIsEnvelope('{"app":"x","format":"paperboard-encrypted","v":1}'), true);
+    eq(pbIsEnvelope('{"app":"x","data":{"tasks":[]}}'), false);
+    eq(new TextDecoder().decode(bytesFromB64(b64FromBytes(new TextEncoder().encode("中文 ok")))), "中文 ok");
   });
 
   const pass = results.filter(r => r.ok).length;
@@ -5258,11 +5326,11 @@ function calItemHTML(t, day, tk, kw) {
   const done = t.done, carry = done ? 0 : carryDays(t, tk);
   const focus = !done && day === tk && t.focusDate === tk;
   const cls = ["calitem"];
-  const open = !done && expandedCards.has(t.id);
+  const open = !done && calMode !== "month" && expandedCards.has(t.id); // 月檢視格子小，不展開子任務
   if (done) cls.push("done");
   if (open) cls.push("expanded");
   if (carry) cls.push(isOverdue(t) ? "carry over" : "carry");
-  const tip = (t.title || "未命名工作") + (carry ? "\n啟動日 " + fmtDueLong(t.plannedDate) + "，延續第 " + carry + " 天" : "") + (t.dueDate ? "\n截止 " + fmtDueLong(t.dueDate) : "") + (done ? "" : "\n單擊展開子任務、雙擊編輯；拖曳可排序或改日期");
+  const tip = (t.title || "未命名工作") + (carry ? "\n啟動日 " + fmtDueLong(t.plannedDate) + "，延續第 " + carry + " 天" : "") + (t.dueDate ? "\n截止 " + fmtDueLong(t.dueDate) : "") + (done ? "" : calMode === "month" ? "\n點一下開啟編輯；拖曳可排序或改日期" : "\n單擊展開子任務、雙擊編輯；拖曳可排序或改日期");
   return '<div class="' + cls.join(" ") + '"' + (done ? "" : ' data-cal="' + t.id + '"') + ' data-open="' + t.id + '" role="button" tabindex="0" style="--nc:' + colorBg(t.color) + '" title="' + esc(tip) + '">'
     + '<button type="button" class="calcheck' + (done ? " done" : "") + '" data-toggle-done="' + t.id + '" aria-label="' + (done ? "標為未完成" : "標為完成") + "「" + esc(t.title) + '」">' + icon("check", 9, 3.5) + "</button>"
     + '<span class="caltitle">' + (focus ? "★ " : "") + highlight(t.title || "未命名工作", kw) + "</span>"
@@ -5481,7 +5549,12 @@ listHTML = function(tasks, kw) {
   if (dirty) h += '<p class="lite-muted">篩選已變更，尚未更新「' + esc(selected.name) + '」。</p>';
   if (done) h += '<p class="lite-muted">已完成的工作，依完成時間排列；標錯可以按「還原」。</p>';
   if (!rows.length) h += '<p class="nomatch">' + (done ? "目前沒有已完成的工作。" : listFilter === "today" ? "今天沒有安排或到期的工作。" : listFilter === "overdue" ? "沒有逾期的工作 👍" : "這個篩選條件下沒有工作。") + "</p>";
-  else h += '<ul class="rows">' + rows.map(t => done ? listDoneRowHTML(t, kw) : listRowHTML(t, tk, kw)).join("") + "</ul>";
+  else {
+    const shown = done ? rows.slice(0, doneLimit) : rows;
+    h += '<ul class="rows">' + shown.map(t => done ? listDoneRowHTML(t, kw) : listRowHTML(t, tk, kw)).join("") + "</ul>";
+    if (done && rows.length > shown.length) h += '<div class="more-row"><button type="button" class="btn sm" data-done-more="1">載入更多（還有 ' + (rows.length - shown.length) + " 件）</button></div>";
+  }
+  if (done && pb.archive.size) h += '<button type="button" class="archive-entry" data-arch-open="1">已封存 · ' + pb.archive.size + " 件<span>完成超過 " + archiveMonths() + " 個月的工作 →</span></button>";
   return h + "</div>";
 };
 document.addEventListener("click", e => {
@@ -5710,16 +5783,1013 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRecov
 document.addEventListener('focusout',()=>setTimeout(()=>{if(recovery.needsRender&&!activeRecoveryEditor())refreshRecoveryUI();},0));
 window.addEventListener('beforeunload',e=>{if(recovery.latest||recovery.conflicts){protectRecoveryDraft();e.preventDefault();e.returnValue='';}});
 
+/* ===================== 長期儲存：IndexedDB 主儲存、快照 3＋1、封存、資料夾同步與加密 =====================
+   設計見 docs/storage-archive-design.md。
+   - 主資料存在 IndexedDB（paperboard-write-coordination / mutex / "state"），localStorage 只留一個小訊號通知其他分頁。
+   - 快照：每日自動最多 3 份（資料沒變不建立）＋操作前備份 1 份。
+   - 封存：完成超過保留期間的工作搬到 archive store，平常不載入、不複製、不序列化。
+   - 同步：可綁定單一檔案或資料夾（資料夾時封存依年份分檔、只寫有變動的年份），可用密碼加密。 */
+const PB_DB_NAME = "paperboard-write-coordination", PB_DB_VERSION = 2;
+const LS_SIGNAL = "work-kanban-v2-signal", LS_MOVED = "work-kanban-v2-moved-to-idb", LS_ENC = "work-kanban-v2-enc";
+const SNAP_DAILY_MAX = 3, SNAP_SAFETY_MAX = 1, DONE_PAGE = 200, ARCHIVE_PAGE = 100;
+const ARCHIVE_MONTH_OPTIONS = [6, 12, 24];
+const PB_ENC_FORMAT = "paperboard-encrypted", PB_ENC_ITER = 600000;
+const SYNC_MAIN_FILE = "paperboard.json";
+const pb = { mode: "ls", dbPromise: null, shared: null, snaps: [], archive: new Map(), archiveDirty: new Set(), yearCache: new Map(), usage: null, booted: false, bootNotice: null };
+let doneLimit = DONE_PAGE;
+
+/* ---------- IndexedDB 基礎 ---------- */
+function openPaperDb() {
+  if (pb.dbPromise) return pb.dbPromise;
+  pb.dbPromise = new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error("瀏覽器不支援 IndexedDB")); return; }
+    let req;
+    try { req = indexedDB.open(PB_DB_NAME, PB_DB_VERSION); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      ["mutex", "snapshots", "kv"].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n); });
+      if (!db.objectStoreNames.contains("archive")) db.createObjectStore("archive").createIndex("byCompleted", "completedAt");
+    };
+    req.onsuccess = () => { const db = req.result; db.onversionchange = () => { db.close(); pb.dbPromise = null; }; resolve(db); };
+    req.onerror = () => reject(req.error || new Error("無法開啟瀏覽器資料庫"));
+  });
+  pb.dbPromise.catch(() => { pb.dbPromise = null; });
+  return pb.dbPromise;
+}
+/* fn(tx) 在交易內排入請求；交易完成後回傳 fn 的回傳值（IDBRequest 會換成其 result） */
+function pbTx(stores, mode, fn) {
+  return openPaperDb().then(db => new Promise((resolve, reject) => {
+    let tx, out;
+    try { tx = db.transaction(stores, mode); out = fn(tx); } catch (e) { try { tx && tx.abort(); } catch (x) {} reject(e); return; }
+    tx.oncomplete = () => resolve(out instanceof IDBRequest ? out.result : out);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("瀏覽器資料庫交易中止"));
+  }));
+}
+function pbGet(store, key) { return pbTx([store], "readonly", tx => tx.objectStore(store).get(key)); }
+function pbPut(store, key, value) { return pbTx([store], "readwrite", tx => { tx.objectStore(store).put(value, key); }); }
+async function pbKvGet(key) {
+  if (pb.mode === "idb") { try { return await pbGet("kv", key); } catch (e) { return null; } }
+  try { return JSON.parse(localStorage.getItem("work-kanban-v2-kv-" + key) || "null"); } catch (e) { return null; }
+}
+async function pbKvSet(key, value) {
+  if (pb.mode === "idb") return pbPut("kv", key, value);
+  localStorage.setItem("work-kanban-v2-kv-" + key, JSON.stringify(value));
+}
+function pbSignal(meta) { try { localStorage.setItem(LS_SIGNAL, JSON.stringify({ revision: meta.revision, writer: meta.writer, at: meta.at })); } catch (e) {} }
+function pbHash(str) { // FNV-1a 32 bit：只用來判斷「資料有沒有變」
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return ("0000000" + (h >>> 0).toString(16)).slice(-8) + ":" + str.length;
+}
+function pbStateHash(s) { const rest = Object.assign({}, s); delete rest.syncMeta; return pbHash(JSON.stringify(rest)); }
+function pbPatchHistory(fn) { undoStack.concat(redoStack).forEach(e => { if (e && e.state) fn(e.state); }); }
+function fmtMB(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB"; }
+
+/* ---------- 每次修改的寫入：少複製、沒有其他分頁寫入時跳過三方合併 ---------- */
+recoverySave = function() {
+  if (readOnly) return false;
+  collectRecoveryChanges();
+  const snap = clone(state);
+  recovery.previous = snap;
+  recovery.latest = { seq: ++recovery.seq, local: snap, base: recovery.base || snap };
+  if (recovery.conflicts) { protectRecoveryDraft(); renderRecoveryBanner(); return true; }
+  if (!recovery.running) { recovery.running = true; recovery.promise = Promise.resolve().then(drainRecoveryWrites); }
+  renderWorkStatus(); return true;
+};
+saveState = function() { return recoverySave(); };
+function pbRev(s) { return ((s && s.syncMeta) || {}).revision || ""; }
+drainRecoveryWrites = async function() {
+  try {
+    while (recovery.latest && !recovery.conflicts) {
+      const commit = shared => {
+        const candidate = recovery.latest; if (!candidate) return;
+        let remote;
+        if (pb.mode === "idb") { if (shared) pb.shared = shared; remote = shared || candidate.base; }
+        else { remote = safetyRead() || clone(candidate.base); if (shared && (shared.syncMeta.at || 0) > (remote.syncMeta.at || 0)) remote = shared; }
+        const baseRev = pbRev(candidate.base), remoteRev = pbRev(remote);
+        const fast = remote === candidate.base || (!!baseRev && baseRev === remoteRev);
+        let merged;
+        if (fast) merged = candidate.local;
+        else {
+          const proposal = mergeThreeStates(candidate.base, candidate.local, remote);
+          if (proposal.conflicts.length) { recovery.conflicts = { ...proposal, candidate, remote }; recovery.remote = remote; protectRecoveryDraft(); return; }
+          merged = proposal.state;
+        }
+        if (!fast) merged = applyDeletionMarks(merged); // 快速路徑：collectRecoveryChanges 已套用過
+        merged.syncMeta = { revision: liteId(), writer: recovery.writer, at: Math.max(Date.now(), ((remote.syncMeta || {}).at || 0) + 1) };
+        if (pb.mode !== "idb") localStorage.setItem(LS_STATE, JSON.stringify(merged));
+        const changed = !!recovery.base && remoteRev !== pbRev(recovery.base) && remote !== candidate.base;
+        if (recovery.latest && recovery.latest.seq === candidate.seq) {
+          if (fast) { state.syncMeta = clone(merged.syncMeta); recovery.previous = merged; recovery.base = merged; }
+          else { state = merged; const snap = clone(state); recovery.previous = snap; recovery.base = snap; }
+          recovery.latest = null;
+        } else {
+          if (fast && recovery.latest && recovery.latest.base === candidate.base) recovery.latest.base = merged;
+          recovery.base = merged;
+        }
+        recovery.error = null; const hadStorageError = !!storageError; storageError = null; if (hadStorageError) renderBanner();
+        recovery.external = false; recovery.remote = null;
+        if (changed) resetRecoveryHistory();
+        if (recovery.savedDraft && recovery.resolvingDraft) { localStorage.removeItem(recovery.savedDraft.key); recovery.savedDraft = null; recovery.resolvingDraft = false; }
+        try { localStorage.removeItem(recovery.draftKey); if (!recovery.savedDraft) sessionStorage.removeItem("paperboard-last-draft"); } catch (e) {}
+        scheduleFileSync();
+        if (changed) refreshRecoveryUI();
+        return merged;
+      };
+      if (navigator.locks && navigator.locks.request) await navigator.locks.request("paperboard-state-write", () => recoveryFallbackCommit(commit));
+      else await recoveryFallbackCommit(commit);
+      if (recovery.conflicts) break;
+    }
+  } catch (e) {
+    recovery.error = e;
+    storageError = "無法儲存最新變更：" + (isQuotaError(e) ? "瀏覽器空間不足" : e.message) + "。請匯出本頁資料備份。";
+    protectRecoveryDraft(); renderBanner();
+  } finally { recovery.running = false; renderRecoveryBanner(); renderWorkStatus(); }
+};
+recoveryFallbackCommit = async function(commit) {
+  if (pb.mode !== "idb") { commit(null); return; }
+  const db = await openPaperDb();
+  let written = null;
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction("mutex", "readwrite"), req = tx.objectStore("mutex").get("state");
+    req.onsuccess = () => {
+      try { written = commit(req.result || null) || null; if (written) tx.objectStore("mutex").put(written, "state"); }
+      catch (e) { tx.abort(); reject(e); }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("協調儲存失敗"));
+  });
+  if (written) { pb.shared = written; pbSignal(written.syncMeta); }
+};
+const pbOldSafetyRead = safetyRead;
+safetyRead = function() { return pb.mode === "idb" ? (pb.shared ? clone(pb.shared) : null) : pbOldSafetyRead(); };
+const pbOldCheckRemote = checkRecoveryRemote;
+checkRecoveryRemote = function(incoming) {
+  if (pb.mode === "idb" && !incoming) { pbCheckRemote(); return; }
+  pbOldCheckRemote(incoming);
+};
+async function pbCheckRemote() {
+  if (pb.mode !== "idb" || !pb.booted || readOnly || recovery.running || recovery.latest || recovery.conflicts) return;
+  let sig = null;
+  try { sig = JSON.parse(localStorage.getItem(LS_SIGNAL) || "null"); } catch (e) {}
+  if (sig && sig.revision === pbRev(recovery.base)) return;
+  try {
+    const remote = await pbGet("mutex", "state");
+    if (!remote || pbRev(remote) === pbRev(recovery.base)) return;
+    pb.shared = remote;
+    pbOldCheckRemote(normalizeState(remote));
+    pbReconcileArchive();
+  } catch (e) { console.warn("讀取其他分頁的更新失敗", e); }
+}
+window.addEventListener("storage", e => { if (e.key === LS_SIGNAL && pb.mode === "idb") pbCheckRemote(); });
+
+/* ---------- 啟動：讀 IndexedDB，第一次時把 localStorage 的資料搬過去 ---------- */
+async function pbBoot() {
+  let moved = false;
+  try { moved = !!localStorage.getItem(LS_MOVED); } catch (e) {}
+  try { await openPaperDb(); pb.mode = "idb"; }
+  catch (e) {
+    console.warn("IndexedDB 無法使用，改用相容模式", e);
+    pb.mode = "ls";
+    if (moved) { // 已經搬過，但資料庫打不開：退回遷移時保留的舊副本
+      try { const raw = localStorage.getItem(LS_STATE); if (raw) state = normalizeState(JSON.parse(raw)); } catch (x) {}
+      pb.bootNotice = "瀏覽器資料庫無法開啟，暫時改用較舊的本機副本，最近的修改可能不在畫面上。請先匯出備份並檢查瀏覽器設定。";
+    } else pb.bootNotice = "目前瀏覽器無法使用 IndexedDB，以相容模式運作（容量有限，快照與封存功能受限）。";
+    pbLoadEncConfig();
+    return;
+  }
+  let shared = null;
+  try { shared = await pbGet("mutex", "state"); } catch (e) {}
+  if (shared && (moved || readOnly || !state.syncMeta || (shared.syncMeta && (shared.syncMeta.at || 0) >= (state.syncMeta.at || 0)))) {
+    try {
+      state = normalizeState(shared); pb.shared = shared;
+      if (moved) { readOnly = false; corruptRaw = null; if (loadNotice && /損毀|封鎖/.test(loadNotice)) loadNotice = null; }
+    } catch (e) { console.error("瀏覽器資料庫內容無法讀取", e); }
+  } else if (moved && !shared) {
+    try { const raw = localStorage.getItem(LS_STATE); if (raw) state = normalizeState(JSON.parse(raw)); } catch (e) {}
+    pb.bootNotice = "瀏覽器資料庫中找不到資料，已改用遷移時保留的本機副本，請確認內容是否完整。";
+  }
+  if (!readOnly && !moved) await pbMigrateFromLocalStorage();
+  try {
+    pb.snaps = (await pbGet("kv", "snapIndex")) || [];
+    const idx = (await pbGet("kv", "archiveIndex")) || [];
+    pb.archive = new Map(idx.map(x => [x[0], { u: x[1], c: x[2] }]));
+    pb.archiveDirty = new Set((await pbGet("kv", "archiveDirty")) || []);
+  } catch (e) { console.warn("讀取快照與封存索引失敗", e); }
+  await pbLoadEncConfig();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  pbRefreshUsage();
+}
+async function pbMigrateFromLocalStorage() {
+  const s = state;
+  if (!s.syncMeta || !s.syncMeta.revision) s.syncMeta = { revision: liteId(), writer: recovery.writer, at: Date.now() };
+  const current = await pbGet("mutex", "state");
+  if (!current || (current.syncMeta && (current.syncMeta.at || 0) < (s.syncMeta.at || 0))) await pbPut("mutex", "state", s);
+  const back = await pbGet("mutex", "state");
+  const ok = back && back.tasks.length === state.tasks.length && back.notes.length === state.notes.length
+    && (!current || pbRev(back) === pbRev(s)) && state.tasks.every((t, i) => back.tasks[i] && back.tasks[i].id === t.id && back.tasks[i].updatedAt === t.updatedAt);
+  if (!ok && !(current && pbRev(back) === pbRev(current))) throw new Error("搬移到瀏覽器資料庫後核對不一致");
+  pb.shared = back;
+  /* 舊快照搬進資料庫（依 3＋1 規則）；確認寫入後才移除 localStorage 的快照，主資料的舊副本保留 */
+  let old = [];
+  try { old = JSON.parse(localStorage.getItem(LS_SNAPSHOTS) || "[]"); } catch (e) {}
+  old = Array.isArray(old) ? old.filter(x => x && x.state && x.at) : [];
+  if (old.length) {
+    const metas = old.map(x => ({ at: x.at, reason: x.reason || "快照", kind: snapKind(x), hash: x.hash || "", taskCount: x.taskCount || (x.state.tasks || []).length }));
+    const keep = pbPruneSnapshots(metas).keep;
+    await pbTx(["snapshots", "kv"], "readwrite", tx => {
+      keep.forEach(m => tx.objectStore("snapshots").put(Object.assign({}, m, { state: old.find(x => x.at === m.at).state }), m.at));
+      tx.objectStore("kv").put(keep, "snapIndex");
+    });
+    const check = await pbGet("kv", "snapIndex");
+    if (check && check.length === keep.length) { try { localStorage.removeItem(LS_SNAPSHOTS); } catch (e) {} }
+  }
+  try { localStorage.setItem(LS_MOVED, new Date().toISOString()); } catch (e) {}
+}
+async function pbRefreshUsage() {
+  try {
+    const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    let legacy = 0;
+    try { [LS_STATE, LS_SNAPSHOTS].forEach(k => { const v = localStorage.getItem(k); if (v) legacy += v.length * 2; }); } catch (e) {}
+    pb.usage = { used: est ? est.usage : null, quota: est ? est.quota : null, legacy: legacy };
+    if (modal && modal.kind === "settings" && modal.tab === "data") renderModal();
+  } catch (e) {}
+}
+
+/* ---------- 快照：每日最多 3 份（沒變不建）＋操作前備份 1 份 ---------- */
+function snapKind(s) { return s.kind === "daily" || s.kind === "safety" ? s.kind : (s.reason === "每日自動" ? "daily" : "safety"); }
+function pbPruneSnapshots(list) {
+  const sorted = list.slice().sort((a, b) => b.at - a.at), keep = [], drop = [];
+  let daily = 0, safety = 0;
+  sorted.forEach(s => {
+    const k = snapKind(s);
+    if (k === "daily" ? daily++ < SNAP_DAILY_MAX : safety++ < SNAP_SAFETY_MAX) keep.push(Object.assign({}, s, { kind: k })); else drop.push(s);
+  });
+  return { keep, drop };
+}
+const pbOldReadSnapshots = readSnapshots;
+readSnapshots = function() { return pb.mode === "idb" ? pb.snaps.slice() : pbOldReadSnapshots(); };
+createSnapshot = function(reason, opts) {
+  if (readOnly) return false;
+  opts = opts || {};
+  const kind = reason === "每日自動" ? "daily" : "safety";
+  const body = clone(state), hash = opts.hash || pbStateHash(body);
+  const prevAt = pb.mode === "idb" ? (pb.snaps[0] || {}).at || 0 : 0;
+  const meta = { at: Math.max(Date.now(), prevAt + 1), reason: reason, kind: kind, hash: hash, taskCount: body.tasks.length };
+  if (pb.mode !== "idb") {
+    const list = pbOldReadSnapshots();
+    list.unshift(Object.assign({}, meta, { state: body }));
+    const keepAt = new Set(pbPruneSnapshots(list).keep.map(s => s.at));
+    let next = list.filter(s => keepAt.has(s.at)).map(s => Object.assign({}, s, { kind: snapKind(s) }));
+    while (next.length) {
+      try { localStorage.setItem(LS_SNAPSHOTS, JSON.stringify(next)); return true; }
+      catch (e) {
+        if (!isQuotaError(e) || next.length === 1) { toast("無法建立備份快照：" + (isQuotaError(e) ? "儲存空間不足" : e.message) + "，建議先匯出 JSON。", { type: "error" }); return false; }
+        next.pop();
+      }
+    }
+    return false;
+  }
+  const res = pbPruneSnapshots([meta].concat(pb.snaps));
+  pb.snaps = res.keep;
+  pbTx(["snapshots", "kv"], "readwrite", tx => {
+    tx.objectStore("snapshots").put(Object.assign({}, meta, { state: body }), meta.at);
+    res.drop.forEach(s => tx.objectStore("snapshots").delete(s.at));
+    tx.objectStore("kv").put(res.keep, "snapIndex");
+  }).catch(e => {
+    pb.snaps = pb.snaps.filter(s => s.at !== meta.at);
+    toast("無法建立備份快照：" + (isQuotaError(e) ? "儲存空間不足" : e.message) + "，建議先匯出 JSON。", { type: "error" });
+  });
+  return true;
+};
+ensureDailySnapshot = function() {
+  if (readOnly || !state.tasks.length) return;
+  const tk = todayKey(), list = readSnapshots();
+  if (list.some(s => snapKind(s) === "daily" && dateKey(new Date(s.at)) === tk)) return;
+  const hash = pbStateHash(state), latest = list.slice().sort((a, b) => b.at - a.at)[0];
+  if (latest && latest.hash && latest.hash === hash) return; // 資料沒變，不重複建立
+  createSnapshot("每日自動", { hash: hash });
+};
+restoreSnapshotAt = async function(at) {
+  let snap = null;
+  try { snap = pb.mode === "idb" ? await pbGet("snapshots", at) : pbOldReadSnapshots().find(s => s.at === at); } catch (e) {}
+  if (!snap || !snap.state) { toast("找不到這份快照", { type: "error" }); return; }
+  createSnapshot("還原快照前備份");
+  pushUndo("還原快照");
+  readOnly = false; corruptRaw = null; loadNotice = null;
+  state = normalizeState(snap.state);
+  recovery.skipCapture = true; recovery.allowRestore = true;
+  resetRecoveryHistory();
+  drawerId = null; selectedIds.clear(); modal = null;
+  applyDisplaySettings(); saveState();
+  await pbReconcileArchive();
+  renderAll();
+  toast("已還原至 " + fmtDateTime(snap.at) + " 的快照（操作歷史已重設，還原前資料已另存為操作前備份）");
+};
+
+/* ---------- 封存：完成超過保留期間的工作搬到封存區 ---------- */
+function archiveMonths() { const m = Number(state.settings.archiveMonths); return ARCHIVE_MONTH_OPTIONS.includes(m) ? m : 12; }
+function archiveCutoff(now, months) { const d = new Date(now); d.setMonth(d.getMonth() - months); return d.getTime(); }
+/* 規則是確定性的：同一份資料不論在哪台電腦算，結果都一樣，多台電腦同步才會收斂 */
+function archivableTasks(tasks, now, months) {
+  const cut = archiveCutoff(now, months), keepIds = new Set();
+  tasks.forEach(t => {
+    const old = t.done && t.completedAt && t.completedAt < cut && !(t.keepUntil && t.keepUntil > now);
+    if (old) return;
+    if (t.splitFrom) keepIds.add(t.splitFrom.taskId);
+    (t.splitChildren || []).forEach(r => keepIds.add(r.taskId));
+  });
+  return tasks.filter(t => t.done && t.completedAt && t.completedAt < cut && !(t.keepUntil && t.keepUntil > now) && !keepIds.has(t.id));
+}
+function archiveYearOf(c) { return new Date(c || 0).getFullYear(); }
+function pbArchiveYears() {
+  const m = new Map();
+  pb.archive.forEach(v => { const y = archiveYearOf(v.c); m.set(y, (m.get(y) || 0) + 1); });
+  return Array.from(m.entries()).sort((a, b) => b[0] - a[0]);
+}
+/* 寫入（或刪除）封存，並在同一交易更新索引與「待同步年份」 */
+async function pbArchiveWrite(tasks, removeKeys) {
+  const years = new Set();
+  tasks.forEach(t => { const k = recordKey("task", t); pb.archive.set(k, { u: t.updatedAt || 0, c: t.completedAt || 0 }); years.add(archiveYearOf(t.completedAt)); });
+  removeKeys.forEach(k => { const v = pb.archive.get(k); if (v) years.add(archiveYearOf(v.c)); pb.archive.delete(k); });
+  years.forEach(y => { pb.archiveDirty.add(y); pb.yearCache.delete(y); });
+  const index = Array.from(pb.archive.entries()).map(([k, v]) => [k, v.u, v.c]);
+  await pbTx(["archive", "kv"], "readwrite", tx => {
+    const st = tx.objectStore("archive");
+    tasks.forEach(t => st.put(t, recordKey("task", t)));
+    removeKeys.forEach(k => st.delete(k));
+    tx.objectStore("kv").put(index, "archiveIndex");
+    tx.objectStore("kv").put(Array.from(pb.archiveDirty), "archiveDirty");
+  });
+  scheduleFileSync();
+}
+async function runArchive(manual) {
+  if (pb.mode !== "idb") { if (manual) toast("相容模式下無法封存，請改用 Chrome 或 Edge 的一般視窗", { type: "error" }); return 0; }
+  if (readOnly || recovery.conflicts || recovery.external) { if (manual) toast("請先處理儲存問題或頁面差異，再進行封存", { type: "error" }); return 0; }
+  await flushRecoveryWrites();
+  const now = Date.now(), moving = archivableTasks(state.tasks, now, archiveMonths());
+  if (!moving.length) { if (manual) toast("沒有需要封存的工作（完成超過 " + archiveMonths() + " 個月才會封存）"); return 0; }
+  await pbArchiveWrite(clone(moving), []);
+  const keys = new Set(moving.map(t => recordKey("task", t)));
+  const drop = s => { s.tasks = s.tasks.filter(t => !keys.has(recordKey("task", t))); };
+  drop(state); pbPatchHistory(drop);
+  recovery.skipCapture = true;
+  saveState();
+  if (manual) { renderAll(); toast("已封存 " + moving.length + " 件完成超過 " + archiveMonths() + " 個月的工作"); }
+  else renderAll();
+  return moving.length;
+}
+/* 同一件工作同時在清單與封存：較新的贏；一樣新就以封存為準。已刪除的工作也從封存移除 */
+async function pbReconcileArchive() {
+  if (pb.mode !== "idb" || !pb.archive.size) return;
+  const dropActive = new Set(), dropArchive = [];
+  state.tasks.forEach(t => {
+    const k = recordKey("task", t), a = pb.archive.get(k);
+    if (!a) return;
+    if ((t.updatedAt || 0) > (a.u || 0)) dropArchive.push(k); else dropActive.add(k);
+  });
+  (state.deletionMarks || []).forEach(m => { if (m.kind === "task" && m.op === "deleted") { const k = recordKey("task", m); if (pb.archive.has(k)) dropArchive.push(k); } });
+  if (dropArchive.length) await pbArchiveWrite([], dropArchive);
+  if (dropActive.size) {
+    const drop = s => { s.tasks = s.tasks.filter(t => !dropActive.has(recordKey("task", t))); };
+    drop(state); pbPatchHistory(drop);
+    recovery.skipCapture = true; saveState(); renderAll();
+  }
+}
+async function pbArchiveLoad(year) {
+  if (pb.mode !== "idb") return [];
+  const out = await pbTx(["archive"], "readonly", tx => {
+    const st = tx.objectStore("archive");
+    if (year == null || year === "all") return st.getAll();
+    return st.index("byCompleted").getAll(IDBKeyRange.bound(new Date(year, 0, 1).getTime(), new Date(year + 1, 0, 1).getTime(), false, true));
+  });
+  return (out || []).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+}
+async function pbArchiveYearJson(year) {
+  if (pb.yearCache.has(year)) return pb.yearCache.get(year);
+  const list = await pbArchiveLoad(year);
+  const json = list.map(t => JSON.stringify(t)).join(",");
+  pb.yearCache.set(year, json);
+  return json;
+}
+async function restoreArchived(key) {
+  const t = await pbGet("archive", key);
+  if (!t) { toast("找不到這件封存的工作", { type: "error" }); return null; }
+  if (state.tasks.some(x => recordKey("task", x) === key)) { await pbArchiveWrite([], [key]); return t; }
+  const now = Date.now(), task = normalizeTask(t);
+  const until = new Date(now); until.setMonth(until.getMonth() + archiveMonths());
+  task.keepUntil = until.getTime();
+  task.updatedAt = nextRecoveryTime();
+  state.tasks.push(task);
+  pbPatchHistory(s => { if (!s.tasks.some(x => recordKey("task", x) === key)) s.tasks.push(clone(task)); });
+  saveState();
+  await pbArchiveWrite([], [key]);
+  renderAll();
+  toast("已還原「" + (task.title || "未命名工作") + "」到已完成清單", { actionLabel: "開啟", onAction: () => { closeModal(); openDrawer(task.id); } });
+  return task;
+}
+/* 匯入或同步檔帶來的封存：不必確認，逐件取較新者 */
+async function pbMergeIncomingArchive(list) {
+  if (pb.mode !== "idb" || !list || !list.length) return 0;
+  const put = [], activeDrop = new Set();
+  const active = new Map(state.tasks.map(t => [recordKey("task", t), t]));
+  list.forEach(t => {
+    if (!t || !t.done) return;
+    const k = recordKey("task", t), a = active.get(k), old = pb.archive.get(k);
+    if (a) { if ((a.updatedAt || 0) > (t.updatedAt || 0)) return; activeDrop.add(k); put.push(t); return; }
+    if (old && (old.u || 0) >= (t.updatedAt || 0)) return;
+    put.push(t);
+  });
+  if (put.length) await pbArchiveWrite(put, []);
+  if (activeDrop.size) {
+    const drop = s => { s.tasks = s.tasks.filter(t => !activeDrop.has(recordKey("task", t))); };
+    drop(state); pbPatchHistory(drop); recovery.skipCapture = true; saveState(); renderAll();
+  }
+  await pbReconcileArchive();
+  return put.length;
+}
+function pbFilterIncoming(parsed) {
+  if (!parsed || !parsed.tasks || !pb.archive.size) return parsed;
+  parsed.tasks = parsed.tasks.filter(t => { const a = pb.archive.get(recordKey("task", t)); return !a || (t.updatedAt || 0) > (a.u || 0); });
+  return parsed;
+}
+const pbOldParse = parseImportText;
+parseImportText = function(text) {
+  const clean = String(text).replace(/^﻿/, "");
+  if (pbIsEnvelope(clean)) throw new Error("這是加密的檔案，請輸入密碼後再讀取");
+  const p = pbOldParse(clean);
+  try {
+    const raw = JSON.parse(clean);
+    if (raw && Array.isArray(raw.archive)) p.archive = normalizeTaskList(raw.archive, false).tasks.filter(t => t.done);
+  } catch (e) {}
+  return pbFilterIncoming(p);
+};
+const pbOldExecuteImport = executeImport;
+executeImport = function() {
+  const p = modal && modal.kind === "import" ? modal.parsed : null, mode = modal && modal.mode;
+  pbOldExecuteImport();
+  if (p && p.archive && p.archive.length && mode !== "settingsOnly") pbMergeIncomingArchive(p.archive).then(n => { if (n) toast("已併入封存的工作 " + n + " 件"); });
+  else pbReconcileArchive();
+};
+
+/* ---------- 加密：PBKDF2 推導金鑰、AES-256-GCM；金鑰只放記憶體 ---------- */
+const pbEnc = { cfg: { enabled: false }, key: null, keySalt: "", supported: !!(window.crypto && crypto.subtle) };
+async function pbLoadEncConfig() { const c = await pbKvGet("enc"); pbEnc.cfg = c && typeof c === "object" ? c : { enabled: false }; }
+function pbEncLocked() { return !!(pbEnc.cfg.enabled && !pbEnc.key); }
+function b64FromBytes(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+function bytesFromB64(str) { const bin = atob(str), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function pbDeriveKey(password, saltB64, iter) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: bytesFromB64(saltB64), iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function pbEncryptWith(key, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(text)));
+  return { iv: b64FromBytes(iv), data: b64FromBytes(ct) };
+}
+async function pbDecryptWith(key, iv, data) {
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytesFromB64(iv) }, key, bytesFromB64(data));
+  return new TextDecoder().decode(pt);
+}
+function pbIsEnvelope(text) { return /^\s*\{[^]{0,200}"format"\s*:\s*"paperboard-encrypted"/.test(String(text).slice(0, 400)); }
+async function pbEncryptText(text) {
+  const c = await pbEncryptWith(pbEnc.key, text);
+  return JSON.stringify({ app: APP_ID, format: PB_ENC_FORMAT, v: 1, kdf: { name: "PBKDF2", hash: "SHA-256", iter: pbEnc.cfg.iter, salt: pbEnc.cfg.salt }, cipher: "AES-GCM", iv: c.iv, data: c.data });
+}
+async function pbSetPassword(password) {
+  const salt = b64FromBytes(crypto.getRandomValues(new Uint8Array(16)));
+  const key = await pbDeriveKey(password, salt, PB_ENC_ITER);
+  const check = await pbEncryptWith(key, "paperboard-ok");
+  pbEnc.cfg = { enabled: true, salt: salt, iter: PB_ENC_ITER, check: check, since: Date.now() };
+  pbEnc.key = key; pbEnc.keySalt = salt;
+  await pbKvSet("enc", pbEnc.cfg);
+}
+async function pbUnlockWith(password) {
+  const c = pbEnc.cfg;
+  const key = await pbDeriveKey(password, c.salt, c.iter || PB_ENC_ITER);
+  if (c.check) { try { if (await pbDecryptWith(key, c.check.iv, c.check.data) !== "paperboard-ok") return false; } catch (e) { return false; } }
+  pbEnc.key = key; pbEnc.keySalt = c.salt;
+  return true;
+}
+/* 讀檔：遇到加密檔就解密；金鑰不符時請使用者輸入這個檔案的密碼。adopt=true 表示同步檔，解開後本機改用該檔的密碼設定 */
+async function pbDecryptText(text, label, adopt) {
+  if (!pbIsEnvelope(text)) return text;
+  if (!pbEnc.supported) throw new Error("這個瀏覽器不支援解密，請改用 Chrome 或 Edge");
+  const env = JSON.parse(text);
+  if (env.format !== PB_ENC_FORMAT || !env.kdf || !env.iv || !env.data) throw new Error("加密檔格式不正確");
+  if (pbEnc.key && pbEnc.keySalt === env.kdf.salt) {
+    try { return await pbDecryptWith(pbEnc.key, env.iv, env.data); } catch (e) { /* 金鑰不對，改問密碼 */ }
+  }
+  let message = "";
+  for (;;) {
+    const pw = await pbAskPassword({ title: "輸入密碼以開啟加密檔", desc: "「" + label + "」已加密。" + (message ? "" : "請輸入設定加密時使用的密碼。"), error: message });
+    if (pw == null) throw new Error("已取消：沒有輸入密碼，無法讀取加密檔");
+    try {
+      const key = await pbDeriveKey(pw, env.kdf.salt, env.kdf.iter || PB_ENC_ITER);
+      const out = await pbDecryptWith(key, env.iv, env.data);
+      if (adopt) {
+        const check = await pbEncryptWith(key, "paperboard-ok");
+        pbEnc.cfg = { enabled: true, salt: env.kdf.salt, iter: env.kdf.iter || PB_ENC_ITER, check: check, since: Date.now() };
+        pbEnc.key = key; pbEnc.keySalt = env.kdf.salt;
+        await pbKvSet("enc", pbEnc.cfg);
+      }
+      return out;
+    } catch (e) { message = "密碼不正確，請再試一次。"; }
+  }
+}
+async function pbEnsureUnlocked(reason) {
+  if (!pbEncLocked()) return true;
+  let message = "";
+  for (;;) {
+    const pw = await pbAskPassword({ title: "輸入同步檔密碼", desc: reason || "同步檔已加密，本次開啟需要輸入一次密碼才能繼續同步。", error: message });
+    if (pw == null) return false;
+    if (await pbUnlockWith(pw)) { renderWorkStatus(); return true; }
+    message = "密碼不正確，請再試一次。";
+  }
+}
+/* 密碼對話框（自己的圖層，不影響其他彈窗） */
+function pbAskPassword(o) {
+  return new Promise(resolve => {
+    const prevFocus = document.activeElement;
+    const wrap = document.createElement("div");
+    wrap.className = "pwd-overlay";
+    wrap.innerHTML = '<form class="pwd-box" role="dialog" aria-modal="true" aria-labelledby="pwd-title">'
+      + '<h2 id="pwd-title">' + esc(o.title) + "</h2>"
+      + (o.desc ? '<p class="desc">' + esc(o.desc) + "</p>" : "")
+      + '<label class="pwd-field">密碼<input type="password" id="pwd-1" autocomplete="' + (o.confirm ? "new-password" : "current-password") + '" required minlength="' + (o.confirm ? 8 : 1) + '"></label>'
+      + (o.confirm ? '<label class="pwd-field">再輸入一次<input type="password" id="pwd-2" autocomplete="new-password" required></label>'
+        + '<p class="pwd-tip">建議至少 10 個字，可用一句好記的話。</p>'
+        + '<label class="checkline pwd-ack"><input type="checkbox" id="pwd-ack" required> 我了解：<b>忘記密碼就無法打開加密的同步檔</b>，沒有任何救回方式。</label>' : "")
+      + '<p class="pwd-error" id="pwd-error" role="alert">' + esc(o.error || "") + "</p>"
+      + '<div class="pwd-actions"><button type="button" class="btn" data-pwd="cancel">取消</button><button type="submit" class="btn primary">' + esc(o.okLabel || "確定") + "</button></div></form>";
+    document.body.appendChild(wrap);
+    const form = wrap.querySelector("form"), p1 = wrap.querySelector("#pwd-1"), err = wrap.querySelector("#pwd-error");
+    const done = v => { wrap.remove(); document.removeEventListener("keydown", onKey, true); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch (e) {} resolve(v); };
+    const onKey = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); }
+      else if (e.key === "Tab") {
+        const items = Array.from(form.querySelectorAll("input,button")), first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      } else e.stopPropagation();
+    };
+    document.addEventListener("keydown", onKey, true);
+    wrap.querySelector('[data-pwd="cancel"]').addEventListener("click", () => done(null));
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = p1.value;
+      if (o.confirm) {
+        if (v.length < 8) { err.textContent = "密碼至少需要 8 個字。"; p1.focus(); return; }
+        if (v !== wrap.querySelector("#pwd-2").value) { err.textContent = "兩次輸入的密碼不一樣。"; wrap.querySelector("#pwd-2").focus(); return; }
+        if (!wrap.querySelector("#pwd-ack").checked) { err.textContent = "請先勾選確認忘記密碼的風險。"; return; }
+      } else if (!v) { err.textContent = "請輸入密碼。"; return; }
+      done(v);
+    });
+    setTimeout(() => p1.focus(), 0);
+  });
+}
+function pbConfirm(title, desc, okLabel) {
+  return new Promise(resolve => {
+    const wrap = document.createElement("div");
+    wrap.className = "pwd-overlay";
+    wrap.innerHTML = '<div class="pwd-box" role="alertdialog" aria-modal="true" aria-labelledby="pwd-title"><h2 id="pwd-title">' + esc(title) + '</h2><p class="desc">' + esc(desc) + '</p><div class="pwd-actions"><button type="button" class="btn" data-pwd="no">取消</button><button type="button" class="btn primary" data-pwd="yes">' + esc(okLabel || "確定") + "</button></div></div>";
+    document.body.appendChild(wrap);
+    const done = v => { wrap.remove(); document.removeEventListener("keydown", onKey, true); resolve(v); };
+    const onKey = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } };
+    document.addEventListener("keydown", onKey, true);
+    wrap.querySelector('[data-pwd="no"]').addEventListener("click", () => done(false));
+    wrap.querySelector('[data-pwd="yes"]').addEventListener("click", () => done(true));
+    setTimeout(() => wrap.querySelector('[data-pwd="yes"]').focus(), 0);
+  });
+}
+async function pbEnableEncryption(change) {
+  if (!pbEnc.supported) { toast("這個瀏覽器不支援加密，請改用 Chrome 或 Edge", { type: "error" }); return; }
+  if (change && !(await pbEnsureUnlocked("變更密碼前，請先輸入目前的密碼。"))) return;
+  const pw = await pbAskPassword({ title: change ? "設定新密碼" : "設定同步檔密碼", desc: "之後同步檔與加密匯出的檔案都會用這組密碼加密；每次開啟看板，第一次同步前要輸入一次。瀏覽器裡的資料不受影響。", confirm: true, okLabel: change ? "變更密碼" : "開始加密" });
+  if (pw == null) return;
+  await pbSetPassword(pw);
+  pbMarkAllArchiveDirty();
+  if (modal && modal.kind === "settings") renderModal();
+  renderWorkStatus();
+  if (fileSync.handle && fileSync.ready) await writeSyncFileNow(true);
+  toast(change ? "已變更密碼，同步檔已用新密碼重新加密" : "已啟用加密" + (fileSync.handle ? "，同步檔已改為加密內容" : "；綁定同步檔或加密匯出時會使用這組密碼"));
+}
+async function pbDisableEncryption() {
+  if (!(await pbConfirm("關閉同步檔加密？", "之後同步檔會恢復成一般 JSON，任何拿到檔案的人都能直接讀取內容。", "關閉加密"))) return;
+  pbEnc.cfg = { enabled: false }; pbEnc.key = null; pbEnc.keySalt = "";
+  await pbKvSet("enc", pbEnc.cfg);
+  pbMarkAllArchiveDirty();
+  if (modal && modal.kind === "settings") renderModal();
+  renderWorkStatus();
+  if (fileSync.handle && fileSync.ready) await writeSyncFileNow(true);
+  toast("已關閉加密");
+}
+function pbMarkAllArchiveDirty() {
+  pbArchiveYears().forEach(([y]) => pb.archiveDirty.add(y));
+  if (pb.mode === "idb") pbPut("kv", "archiveDirty", Array.from(pb.archiveDirty)).catch(() => {});
+}
+
+/* ---------- 同步：單一檔案或資料夾 ---------- */
+function pbHandleGet(key) {
+  return openFsDb().then(db => new Promise((resolve, reject) => { const tx = db.transaction("handles", "readonly"), r = tx.objectStore("handles").get(key); r.onsuccess = () => resolve(r.result || null); r.onerror = () => reject(r.error); }));
+}
+function pbHandleSet(key, handle) {
+  return openFsDb().then(db => new Promise((resolve, reject) => { const tx = db.transaction("handles", "readwrite"), st = tx.objectStore("handles"); if (handle) st.put(handle, key); else st.delete(key); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); }));
+}
+fileSync.kind = "file";
+initFileSync = async function() {
+  if (typeof window.showSaveFilePicker !== "function") return;
+  let h = null, kind = "file";
+  try { h = await pbHandleGet("syncDir"); if (h) kind = "dir"; else h = await idbGetHandle(); } catch (e) { h = null; }
+  if (!h) return;
+  fileSync.handle = h; fileSync.kind = kind;
+  fileSync.name = kind === "dir" ? "資料夾「" + h.name + "」" : (h.name || "已綁定檔案");
+  try { fileSync.ready = (await h.queryPermission({ mode: "readwrite" })) === "granted"; } catch (e) { fileSync.ready = false; }
+  if (modal && modal.kind === "settings") renderModal();
+  renderWorkStatus();
+};
+async function pbMainText(includeArchive) {
+  const head = JSON.stringify(buildExport({ settings: true, data: true }));
+  const years = pbArchiveYears().map(x => x[0]);
+  if (!years.length) return head;
+  if (!includeArchive) return head.slice(0, -1) + ',"archiveYears":' + JSON.stringify(years) + "}";
+  const parts = [];
+  for (const y of years) { const j = await pbArchiveYearJson(y); if (j) parts.push(j); }
+  return head.slice(0, -1) + ',"archive":[' + parts.join(",") + "]}";
+}
+async function pbArchiveFileText(year) {
+  return '{"app":' + JSON.stringify(APP_ID) + ',"kind":"paperboard-archive","year":' + year + ',"tasks":[' + (await pbArchiveYearJson(year)) + "]}";
+}
+async function pbWriteHandle(fileHandle, text) {
+  const w = await fileHandle.createWritable();
+  await w.write(text); await w.close();
+}
+async function pbOut(text) { return pbEnc.cfg.enabled ? pbEncryptText(text) : text; }
+writeSyncFileNow = async function(silent) {
+  await flushRecoveryWrites();
+  if (recovery.conflicts || recovery.external || recovery.error) { if (!silent) toast("請先處理頁面差異或儲存錯誤，再更新同步檔"); return false; }
+  if (!fileSync.handle || !fileSync.ready) return false;
+  if (pbEncLocked()) { fileSync.locked = true; fileSync.pending = true; renderWorkStatus(); if (!silent) toast("同步檔已加密，請先輸入密碼"); return false; }
+  fileSync.locked = false;
+  try {
+    if (fileSync.kind === "dir") {
+      const main = await fileSync.handle.getFileHandle(SYNC_MAIN_FILE, { create: true });
+      await pbWriteHandle(main, await pbOut(await pbMainText(false)));
+      const years = new Set(pbArchiveYears().map(x => x[0]));
+      for (const y of Array.from(pb.archiveDirty)) {
+        const name = "paperboard-archive-" + y + ".json";
+        if (years.has(y)) await pbWriteHandle(await fileSync.handle.getFileHandle(name, { create: true }), await pbOut(await pbArchiveFileText(y)));
+        else { try { await fileSync.handle.removeEntry(name); } catch (e) {} }
+        pb.archiveDirty.delete(y);
+      }
+      if (pb.mode === "idb") pbPut("kv", "archiveDirty", Array.from(pb.archiveDirty)).catch(() => {});
+    } else {
+      await pbWriteHandle(fileSync.handle, await pbOut(await pbMainText(true)));
+    }
+    fileSync.lastSaved = Date.now(); fileSync.pending = false;
+    renderWorkStatus();
+    if (modal && modal.kind === "settings" && modal.tab === "data") renderModal();
+    if (!silent) toast("已寫入「" + fileSync.name + "」");
+    return true;
+  } catch (e) {
+    console.error("本機自動存檔失敗", e);
+    fileSync.ready = false; renderWorkStatus();
+    if (!silent) toast("寫入同步檔失敗，請重新授權或檢查檔案狀態", { type: "error" });
+    return false;
+  }
+};
+/* 讀同步來源：單檔，或資料夾裡的主檔＋各年份封存檔。回傳 parsed（含 archive）或 null（空的） */
+async function pbReadSyncSource() {
+  if (fileSync.kind === "dir") {
+    let mainText = "";
+    try { mainText = await (await (await fileSync.handle.getFileHandle(SYNC_MAIN_FILE)).getFile()).text(); } catch (e) { if (e && e.name !== "NotFoundError") throw e; }
+    if (!mainText.trim()) return null;
+    const parsed = parseImportText(await pbDecryptText(mainText, SYNC_MAIN_FILE, true));
+    const archive = [];
+    for await (const [name, entry] of fileSync.handle.entries()) {
+      if (entry.kind !== "file" || !/^paperboard-archive-\d{4}\.json$/.test(name)) continue;
+      try {
+        const raw = JSON.parse(await pbDecryptText(await (await entry.getFile()).text(), name, true));
+        if (raw && Array.isArray(raw.tasks)) archive.push(...normalizeTaskList(raw.tasks, false).tasks.filter(t => t.done));
+      } catch (e) { if (/已取消/.test(e.message || "")) throw e; console.warn("封存檔讀取失敗", name, e); }
+    }
+    parsed.archive = (parsed.archive || []).concat(archive);
+    return pbFilterIncoming(parsed);
+  }
+  const txt = await (await fileSync.handle.getFile()).text();
+  if (!txt.trim()) return null;
+  return parseImportText(await pbDecryptText(txt, fileSync.name, true));
+}
+function pbHasIncoming(parsed) {
+  const tDiff = parsed.tasks ? mergeTaskLists(state.tasks, parsed.tasks).stats : { added: 0, updated: 0 };
+  const nDiff = parsed.notes ? mergeNoteLists(state.notes, parsed.notes).stats : { added: 0, updated: 0 };
+  return tDiff.added + tDiff.updated + nDiff.added + nDiff.updated > 0 || recoveryImportHasChanges(parsed)
+    || (parsed.savedViews || []).some(v => { const old = state.savedViews.find(x => x.id === v.id); return !old || v.updatedAt > old.updatedAt; });
+}
+function pbImportModal(parsed, filename) {
+  modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes || parsed.savedViews || parsed.trash || parsed.deletionMarks) ? "merge" : "settingsOnly", filename: filename, error: "" };
+  renderModal();
+}
+bindSyncFile = async function(existing) {
+  if (typeof window.showSaveFilePicker !== "function") { toast("目前瀏覽器不支援本機檔案綁定", { type: "error" }); return; }
+  try {
+    let handle;
+    if (existing) handle = (await window.showOpenFilePicker({ types: [{ description: "工作看板 JSON", accept: { "application/json": [".json"] } }], multiple: false }))[0];
+    else handle = await window.showSaveFilePicker({ suggestedName: "工作看板同步檔.json", types: [{ description: "工作看板 JSON", accept: { "application/json": [".json"] } }] });
+    if ((await handle.requestPermission({ mode: "readwrite" })) !== "granted") { toast("未取得寫入權限", { type: "error" }); return; }
+    await pbHandleSet("syncDir", null);
+    fileSync.handle = handle; fileSync.kind = "file"; fileSync.name = handle.name; fileSync.ready = true;
+    await idbSetHandle(handle);
+    if (existing) {
+      const parsed = await pbReadSyncSource();
+      if (parsed) {
+        await pbMergeIncomingArchive(parsed.archive);
+        pbImportModal(parsed, handle.name);
+        toast("已綁定「" + handle.name + "」，請確認是否合併現有內容");
+        return;
+      }
+    }
+    await writeSyncFileNow(false);
+    if (modal) renderModal();
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    console.error(e); toast("綁定失敗：" + (e.message || e), { type: "error" });
+  }
+};
+async function bindSyncFolder() {
+  if (typeof window.showDirectoryPicker !== "function") { toast("目前瀏覽器不支援資料夾同步，請使用 Chrome 或 Edge", { type: "error" }); return; }
+  try {
+    const dir = await window.showDirectoryPicker({ id: "paperboard-sync", mode: "readwrite" });
+    if ((await dir.requestPermission({ mode: "readwrite" })) !== "granted") { toast("未取得資料夾寫入權限", { type: "error" }); return; }
+    const wasFile = fileSync.handle && fileSync.kind === "file" ? fileSync.handle : null;
+    fileSync.handle = dir; fileSync.kind = "dir"; fileSync.name = "資料夾「" + dir.name + "」"; fileSync.ready = true;
+    await pbHandleSet("syncDir", dir);
+    await idbSetHandle(null);
+    pbMarkAllArchiveDirty();
+    /* 從單檔升級：先把舊檔內容讀進來合併，舊檔保留不刪 */
+    if (wasFile) {
+      try {
+        const txt = await (await wasFile.getFile()).text();
+        if (txt.trim()) { const old = parseImportText(await pbDecryptText(txt, wasFile.name, true)); await pbMergeIncomingArchive(old.archive); if (pbHasIncoming(old)) { pbImportModal(old, wasFile.name); toast("已改為資料夾同步；舊同步檔有新內容，請確認合併"); return; } }
+      } catch (e) { console.warn("讀取舊同步檔略過", e); }
+    }
+    const parsed = await pbReadSyncSource();
+    if (parsed) {
+      await pbMergeIncomingArchive(parsed.archive);
+      if (pbHasIncoming(parsed)) { pbImportModal(parsed, SYNC_MAIN_FILE); toast("已綁定資料夾，偵測到裡面已有看板資料，請確認合併"); return; }
+    }
+    await writeSyncFileNow(false);
+    if (modal) renderModal();
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    console.error(e); toast("綁定資料夾失敗：" + (e.message || e), { type: "error" });
+  }
+}
+reauthSyncFile = async function() {
+  if (!fileSync.handle) return;
+  try {
+    const perm = await fileSync.handle.requestPermission({ mode: "readwrite" });
+    fileSync.ready = perm === "granted";
+    if (!fileSync.ready) { toast("未取得寫入權限", { type: "error" }); renderWorkStatus(); if (modal) renderModal(); return; }
+    if (!(await pbEnsureUnlocked())) { fileSync.locked = true; renderWorkStatus(); return; }
+    try {
+      const parsed = await pbReadSyncSource();
+      if (parsed) {
+        const n = await pbMergeIncomingArchive(parsed.archive);
+        if (n) toast("已併入同步檔中的封存工作 " + n + " 件");
+        if (pbHasIncoming(parsed)) { pbImportModal(parsed, fileSync.name); renderWorkStatus(); toast("偵測到同步檔有新內容，請確認合併"); return; }
+      }
+    } catch (e) { if (/已取消/.test(e.message || "")) { toast(e.message, { type: "error" }); return; } console.warn("同步檔預檢略過", e); }
+    await writeSyncFileNow(true);
+    toast("已恢復自動同步「" + fileSync.name + "」");
+    renderWorkStatus(); if (modal) renderModal();
+  } catch (e) { toast("重新授權失敗：" + e.message, { type: "error" }); }
+};
+reloadFromSyncFile = async function() {
+  if (!fileSync.handle) return;
+  try {
+    if ((await fileSync.handle.requestPermission({ mode: "read" })) !== "granted") { toast("未取得讀取權限", { type: "error" }); return; }
+    const parsed = await pbReadSyncSource();
+    if (!parsed) { toast("同步檔目前是空的"); return; }
+    const n = await pbMergeIncomingArchive(parsed.archive);
+    if (n) toast("已併入封存工作 " + n + " 件");
+    pbImportModal(parsed, fileSync.name);
+  } catch (e) { toast("讀取失敗：" + (e.message || e), { type: "error" }); }
+};
+unbindSyncFile = async function() {
+  fileSync.pending = false; clearTimeout(fileSync.timer);
+  fileSync.handle = null; fileSync.name = ""; fileSync.ready = false; fileSync.lastSaved = null; fileSync.kind = "file"; fileSync.locked = false;
+  await idbSetHandle(null); await pbHandleSet("syncDir", null);
+  if (modal) renderModal();
+  renderWorkStatus();
+  toast("已解除同步綁定（檔案本身保留）");
+};
+/* 匯入檔案：加密檔先解密 */
+handleImportFile = function(file) {
+  file.text().then(async raw => {
+    try {
+      const parsed = parseImportText(await pbDecryptText(raw, file.name, false));
+      const defaultMode = (parsed.tasks || parsed.notes || parsed.savedViews || parsed.trash || parsed.deletionMarks) ? "merge" : "settingsOnly";
+      modal = { kind: "import", parsed: parsed, mode: defaultMode, filename: file.name, error: "" };
+    } catch (e) { modal = { kind: "import", parsed: null, mode: "merge", filename: file.name, error: e.message || "無法解析檔案" }; }
+    renderModal();
+  }, () => toast("讀取檔案失敗，請重試", { type: "error" }));
+};
+/* 手動匯出：可選擇含封存、加密 */
+exportJson = async function(opts) {
+  if (!opts.settings && !opts.data) { toast("請至少勾選「設定」或「工作內容」其中一項", { type: "error" }); return; }
+  const withArchive = opts.data && opts.archive !== false && pb.archive.size > 0;
+  const encrypt = !!opts.encrypt && pbEnc.cfg.enabled;
+  if (encrypt && !(await pbEnsureUnlocked("加密匯出需要先輸入同步檔密碼。"))) return;
+  let text;
+  if (withArchive && opts.settings) text = await pbMainText(true);
+  else {
+    const payload = buildExport(opts);
+    text = JSON.stringify(payload, null, encrypt ? 0 : 2);
+    if (withArchive) { const parts = []; for (const [y] of pbArchiveYears()) parts.push(await pbArchiveYearJson(y)); text = text.replace(/\}\s*$/, ',"archive":[' + parts.filter(Boolean).join(",") + "]}"); }
+  }
+  if (encrypt) text = await pbEncryptText(text);
+  const suffix = opts.settings && opts.data ? "完整備份" : (opts.settings ? "設定檔" : "工作內容");
+  downloadBlob(new Blob([text], { type: "application/json;charset=utf-8" }), "工作看板-" + suffix + (encrypt ? "-加密" : "") + "-" + fileStamp() + ".json");
+  if (opts.data) { try { localStorage.setItem("work-kanban-last-export", String(Date.now())); } catch (e) {} renderWorkStatus(); }
+  toast("已匯出 JSON（" + suffix + (withArchive ? "，含封存 " + pb.archive.size + " 件" : "") + (encrypt ? "，已加密" : "") + "）");
+};
+
+/* ---------- 狀態列：加密未解鎖時改成「輸入密碼」 ---------- */
+const pbOldRenderWorkStatus = renderWorkStatus;
+renderWorkStatus = function() {
+  pbOldRenderWorkStatus();
+  const root = document.getElementById("work-status");
+  if (!root || readOnly || storageError || !fileSync.handle || !fileSync.ready || !pbEncLocked()) return;
+  root.innerHTML = '<button class="sync-resume" data-pb="unlock" title="同步檔已加密：本次開啟需要輸入一次密碼">🔒 已儲存於此瀏覽器 · 同步檔已加密，點此輸入密碼繼續同步</button>';
+};
+
+/* ---------- 封存瀏覽 ---------- */
+function openArchiveModal(o) {
+  o = o || {};
+  const years = pbArchiveYears();
+  modal = { kind: "archive", year: o.q ? "all" : (years[0] ? years[0][0] : "all"), q: o.q || "", items: null, limit: ARCHIVE_PAGE, open: null, loading: true };
+  renderModal(); pbArchiveFill();
+}
+async function pbArchiveFill() {
+  const m = modal; if (!m || m.kind !== "archive") return;
+  m.loading = true; renderModal();
+  try { m.items = await pbArchiveLoad(m.year); } catch (e) { m.items = []; toast("讀取封存失敗：" + e.message, { type: "error" }); }
+  if (modal === m) { m.loading = false; renderModal(); }
+}
+function archiveMatches(t, kw) {
+  if (!kw) return true;
+  kw = kw.toLowerCase();
+  return [t.title, t.detail, t.category, t.waitingFor, t.waitingItem, t.nextAction].concat((t.subtasks || []).map(s => s.text)).some(x => String(x || "").toLowerCase().includes(kw));
+}
+function archiveModalHTML() {
+  const m = modal, years = pbArchiveYears(), kw = m.q.trim();
+  const list = m.items ? m.items.filter(t => archiveMatches(t, kw)) : [];
+  let body = '<p class="desc">完成超過 ' + archiveMonths() + " 個月的工作會自動移到這裡，平常不載入，讓看板保持輕快。封存的內容只能查看；需要時可以還原回已完成清單。</p>"
+    + '<div class="arch-bar"><div class="chips" role="tablist" aria-label="封存年份">'
+    + '<button type="button" class="chip' + (m.year === "all" ? " active" : "") + '" data-arch-year="all" role="tab" aria-selected="' + (m.year === "all") + '">全部 · ' + pb.archive.size + "</button>"
+    + years.map(([y, n]) => '<button type="button" class="chip' + (m.year === y ? " active" : "") + '" data-arch-year="' + y + '" role="tab" aria-selected="' + (m.year === y) + '">' + y + " · " + n + "</button>").join("")
+    + '</div><input type="search" class="arch-search" id="arch-q" placeholder="搜尋封存（標題、內容、子任務）" value="' + esc(m.q) + '" aria-label="搜尋封存"></div>';
+  if (m.loading) body += '<p class="nomatch">讀取中…</p>';
+  else if (!list.length) body += '<p class="nomatch">' + (kw ? "封存中找不到「" + esc(kw) + "」。" : "這裡還沒有封存的工作。") + "</p>";
+  else {
+    body += '<p class="lite-muted">' + (kw ? "找到 " + list.length + " 件" : "共 " + list.length + " 件") + "，依完成時間排列。</p><ul class=\"rows arch-rows\">"
+      + list.slice(0, m.limit).map(t => {
+        const k = recordKey("task", t), d = new Date(t.completedAt || 0), q = quadrantOf(t.quadrant), open = m.open === k;
+        return '<li class="donerow arch-row"><div class="arch-main"><span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span>"
+          + '<span class="rowmeta"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>" + (t.category ? "<span>· " + esc(t.category) + "</span>" : "") + "<span>· 完成 " + d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + "</span></span>"
+          + (open ? '<div class="arch-detail">' + (t.detail ? '<p class="arch-text">' + highlight(t.detail, kw) + "</p>" : "") + (t.subtasks.length ? "<ul>" + t.subtasks.map(s => "<li>" + (s.done ? "☑ " : "☐ ") + highlight(s.text, kw) + "</li>").join("") + "</ul>" : "") + (!t.detail && !t.subtasks.length ? '<p class="lite-muted">沒有其他內容。</p>' : "") + "</div>" : "")
+          + '</div><div class="arch-actions"><button type="button" class="btn sm" data-arch-view="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? "收起" : "查看") + '</button><button type="button" class="btn sm" data-arch-restore="' + esc(k) + '">' + icon("undo", 12) + " 還原</button></div></li>";
+      }).join("") + "</ul>"
+      + (list.length > m.limit ? '<div class="more-row"><button type="button" class="btn sm" data-arch-more="1">載入更多（還有 ' + (list.length - m.limit) + " 件）</button></div>" : "");
+  }
+  return '<div class="overlay" data-modal-bg="1"><div class="modal arch-modal" role="dialog" aria-modal="true" aria-label="已封存的工作"><div class="mhead"><h2>已封存的工作</h2><button class="closebtn" data-modal="close" aria-label="關閉">' + icon("x", 16) + '</button></div><div class="mbody">' + body + "</div></div></div>";
+}
+const pbOldRenderModal = renderModal;
+renderModal = function() {
+  if (modal && modal.kind === "archive") {
+    const root = document.getElementById("modalroot"), focusId = document.activeElement && document.activeElement.id, caret = focusId === "arch-q" ? document.activeElement.selectionStart : null;
+    const scroller = root.querySelector(".mbody"), top = scroller ? scroller.scrollTop : 0;
+    root.innerHTML = archiveModalHTML();
+    const body = root.querySelector(".mbody"); if (body) body.scrollTop = top;
+    if (focusId === "arch-q") { const inp = document.getElementById("arch-q"); inp.focus(); if (caret != null) inp.setSelectionRange(caret, caret); }
+    return;
+  }
+  pbOldRenderModal();
+};
+document.addEventListener("input", e => { if (e.target.id === "arch-q" && modal && modal.kind === "archive") { modal.q = e.target.value; modal.limit = ARCHIVE_PAGE; if (modal.q.trim() && modal.year !== "all") { modal.year = "all"; pbArchiveFill(); } else renderModal(); } });
+document.addEventListener("click", e => {
+  let el;
+  if ((el = e.target.closest("[data-arch-year]"))) { const v = el.dataset.archYear; modal.year = v === "all" ? "all" : Number(v); modal.limit = ARCHIVE_PAGE; modal.open = null; pbArchiveFill(); return; }
+  if ((el = e.target.closest("[data-arch-view]"))) { modal.open = modal.open === el.dataset.archView ? null : el.dataset.archView; renderModal(); return; }
+  if ((el = e.target.closest("[data-arch-more]"))) { modal.limit += ARCHIVE_PAGE; renderModal(); return; }
+  if ((el = e.target.closest("[data-arch-restore]"))) {
+    const k = el.dataset.archRestore; el.disabled = true;
+    restoreArchived(k).then(t => { if (modal && modal.kind === "archive" && modal.items) { modal.items = modal.items.filter(x => recordKey("task", x) !== k); renderModal(); } });
+    return;
+  }
+  if (e.target.closest("[data-done-more]")) { doneLimit += DONE_PAGE; renderMain(); return; }
+  if (e.target.closest("[data-arch-open]")) { openArchiveModal(); return; }
+  if ((el = e.target.closest("[data-listchip]"))) { doneLimit = DONE_PAGE; }
+  if (!(el = e.target.closest("[data-pb]"))) return;
+  const a = el.dataset.pb;
+  if (a === "unlock") { pbEnsureUnlocked().then(ok => { if (ok && fileSync.handle && fileSync.ready) writeSyncFileNow(false); if (modal && modal.kind === "settings") renderModal(); }); }
+  else if (a === "enc-on") pbEnableEncryption(false);
+  else if (a === "enc-change") pbEnableEncryption(true);
+  else if (a === "enc-off") pbDisableEncryption();
+  else if (a === "enc-lock") { pbEnc.key = null; pbEnc.keySalt = ""; renderWorkStatus(); renderModal(); toast("已上鎖：同步會暫停，直到再次輸入密碼"); }
+  else if (a === "archive-now") runArchive(true).then(() => { if (modal && modal.kind === "settings") renderModal(); });
+  else if (a === "archive-open") openArchiveModal();
+  else if (a === "bind-folder") bindSyncFolder();
+  else if (a === "legacy-clear") {
+    pbConfirm("移除舊版瀏覽器資料？", "資料已搬到新的瀏覽器資料庫並核對過；這份舊副本只是保險。移除後會釋放 localStorage 空間，無法復原。", "移除").then(ok => {
+      if (!ok) return;
+      try { localStorage.removeItem(LS_STATE); localStorage.removeItem(LS_SNAPSHOTS); } catch (x) {}
+      pbRefreshUsage(); toast("已移除舊版瀏覽器資料");
+    });
+  } else if (a === "archive-months") {
+    state.settings.archiveMonths = Number(el.dataset.months); saveState(); renderModal();
+    toast("保留期間改為 " + el.dataset.months + " 個月；下次開啟或按「立即封存」時套用");
+  }
+});
+/* 搜尋建議：可以到封存裡找 */
+const pbOldSugItems = searchSugItems;
+searchSugItems = function(q) {
+  const items = pbOldSugItems(q), kw = q.trim();
+  if (kw && pb.archive.size) {
+    const it = { group: "封存", kind: "archive", label: "在封存中搜尋「" + kw + "」", hint: pb.archive.size + " 件", run: () => openArchiveModal({ q: kw }) };
+    const i = items.findIndex(x => x.kind === "cmd");
+    if (i < 0) items.push(it); else items.splice(i, 0, it);
+  }
+  return items;
+};
+
+/* ---------- 自我測試（非同步部分：加密） ---------- */
+async function pbAsyncSelfTest() {
+  const out = [];
+  try {
+    const salt = b64FromBytes(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await pbDeriveKey("測試密碼123", salt, 1000), c = await pbEncryptWith(key, "內容 ✓");
+    const back = await pbDecryptWith(key, c.iv, c.data);
+    let wrongFails = false;
+    try { await pbDecryptWith(await pbDeriveKey("錯的密碼", salt, 1000), c.iv, c.data); } catch (e) { wrongFails = true; }
+    out.push({ name: "加密：正確密碼解得開、錯誤密碼解不開", ok: back === "內容 ✓" && wrongFails });
+  } catch (e) { out.push({ name: "加密：正確密碼解得開、錯誤密碼解不開", ok: false, err: e.message }); }
+  const box = Array.from(document.body.children).find(d => d.tagName === "DIV" && /自我測試結果/.test(d.textContent || ""));
+  if (!box) return out;
+  const h = box.querySelector("h2"), m = h && h.textContent.match(/(\d+) \/ (\d+)/);
+  if (m) h.textContent = "自我測試結果：" + (Number(m[1]) + out.filter(r => r.ok).length) + " / " + (Number(m[2]) + out.length) + " 通過";
+  const btn = box.querySelector("button");
+  out.forEach(r => { const d = document.createElement("div"); d.style.cssText = "padding:4px 0;color:" + (r.ok ? "#047857" : "#dc2626"); d.textContent = (r.ok ? "✔ " : "✘ ") + r.name + (r.err ? " — " + r.err : ""); box.insertBefore(d, btn); });
+  console.log("[selftest async]", out);
+  return out;
+}
+/* ---------- 設定 → 資料與備份：封存、加密、空間 ---------- */
+function pbDataCardsHTML() {
+  const years = pbArchiveYears(), m = archiveMonths(), u = pb.usage;
+  let moved = false; try { moved = !!localStorage.getItem(LS_MOVED); } catch (e) {}
+  const enc = pbEnc.cfg.enabled;
+  let h = '<div class="card"><h3>同步檔加密</h3>';
+  if (!pbEnc.supported) h += '<p class="desc" style="font-style:italic">這個瀏覽器不支援加密（請使用 Chrome 或 Edge）。</p>';
+  else if (!enc) h += '<p class="desc">設定密碼後，同步檔與加密匯出的檔案會變成無法直接閱讀的亂碼；每次開啟看板，第一次同步前要輸入一次密碼。瀏覽器裡的資料維持原樣。<b>忘記密碼就無法打開加密的檔案。</b></p><div class="row"><button type="button" class="btn primary" data-pb="enc-on">設定密碼並加密</button></div>';
+  else h += '<p class="desc" style="color:var(--text)">已啟用 · ' + (pbEnc.key ? "本次開啟已解鎖，同步檔以加密方式寫入。" : "<b>尚未輸入密碼</b>，同步暫停中。") + "</p>"
+    + '<div class="row">' + (pbEnc.key ? '<button type="button" class="btn sm" data-pb="enc-change">變更密碼</button><button type="button" class="btn sm" data-pb="enc-lock">立即上鎖</button>' : '<button type="button" class="btn sm primary" data-pb="unlock">輸入密碼解鎖</button>')
+    + '<button type="button" class="btn sm danger" data-pb="enc-off">關閉加密</button></div>';
+  h += "</div>";
+  h += '<div class="card"><h3>封存</h3><p class="desc">完成超過保留期間的工作會在每天第一次開啟時移到封存區，平常不載入，讓看板保持輕快；隨時可以查看或還原。</p>'
+    + '<div class="row"><span class="desc" style="margin:0">保留在清單中：</span><div class="seg">' + ARCHIVE_MONTH_OPTIONS.map(x => '<button type="button" class="segbtn' + (x === m ? " sel" : "") + '" data-pb="archive-months" data-months="' + x + '">' + x + " 個月</button>").join("") + "</div></div>"
+    + '<p class="desc" style="color:var(--text)">' + (pb.archive.size ? "目前封存 " + pb.archive.size + " 件（" + years.map(([y, n]) => y + " 年 " + n + " 件").join("、") + "）" : "目前沒有封存的工作。") + "</p>"
+    + '<div class="row"><button type="button" class="btn sm" data-pb="archive-now"' + (pb.mode !== "idb" ? " disabled" : "") + '>立即封存</button>' + (pb.archive.size ? '<button type="button" class="btn sm" data-pb="archive-open">查看封存</button>' : "") + "</div></div>";
+  h += '<div class="card"><h3>儲存空間</h3>'
+    + (pb.mode === "idb" ? '<p class="desc">資料存在瀏覽器資料庫（IndexedDB）' + (u && u.used != null ? "，目前使用 " + fmtMB(u.used) + (u.quota ? "／可用約 " + fmtMB(u.quota) : "") : "") + "。</p>"
+      : '<p class="desc">' + esc(pb.bootNotice || "相容模式：資料存在 localStorage，容量約 5 MB。") + "</p>")
+    + (moved && u && u.legacy ? '<p class="desc">搬移前的舊版資料仍保留在 localStorage（約 ' + fmtMB(u.legacy) + "），確認新版運作正常後可以移除。</p><div class=\"row\"><button type=\"button\" class=\"btn sm\" data-pb=\"legacy-clear\">移除舊版瀏覽器資料</button></div>" : "")
+    + "</div>";
+  return h;
+}
+function pbSnapshotCardHTML() {
+  const snaps = readSnapshots().slice().sort((a, b) => b.at - a.at);
+  const daily = snaps.filter(s => snapKind(s) === "daily"), safety = snaps.filter(s => snapKind(s) === "safety");
+  const row = sn => '<li><span><b>' + fmtDateTime(sn.at) + "</b> · " + esc(sn.reason) + "（" + sn.taskCount + ' 件）</span><span class="spacer"></span><button type="button" class="btn sm" data-snap-restore="' + sn.at + '">還原</button></li>';
+  return '<div class="card"><h3>自動備份快照</h3>'
+    + '<p class="desc">每天第一次開啟時自動建立；資料沒有變動的日子不會建立新的每日備份。匯入、還原、清空前與手動建立的備份只保留最新一份。</p>'
+    + "<h4 class=\"snap-h\">每日備份（最近 " + SNAP_DAILY_MAX + " 個有變動的日子）</h4>"
+    + (daily.length ? '<ul class="snaplist">' + daily.map(row).join("") + "</ul>" : '<p class="desc" style="font-style:italic">尚無每日備份。</p>')
+    + '<h4 class="snap-h">最近一次操作前備份</h4>'
+    + (safety.length ? '<ul class="snaplist">' + safety.map(row).join("") + "</ul>" : '<p class="desc" style="font-style:italic">尚無操作前備份。</p>')
+    + '<div><button type="button" class="btn sm" data-settings="make-snap">立即建立快照</button></div></div>';
+}
+
 /* ===================== 啟動 ===================== */
 state = loadState();
 initRecovery();
 try { const previous = localStorage.getItem("work-kanban-view"); if (VIEWS.some(v => v.id === previous)) view = previous; else if (previous === "archive") { view = "list"; listFilter = "done"; } } catch (e) {}
 applyDisplaySettings();
-if (migratedFromLegacy) {
-  saveState();
-  toast("已將舊版工作資料升級至新版");
-} else if (!readOnly && !localStorage.getItem(LS_STATE)) {
-  saveState();
+function pbInitialSave() {
+  if (migratedFromLegacy) { saveState(); toast("已將舊版工作資料升級至新版"); }
+  else if (!readOnly && pb.mode === "ls" && !localStorage.getItem(LS_STATE)) saveState();
 }
 /* ===== 便利貼與日曆項目：單擊展開子任務、再單擊收合、雙擊開詳情 ===== */
 const expandedCards = new Set();
@@ -5766,13 +6836,15 @@ document.addEventListener("click", e => {
   const item = e.target.closest && e.target.closest(".calitem[data-open]");
   if (!item || e.target.closest("button,input,a")) return;
   e.stopPropagation(); e.preventDefault();
+  /* 月檢視：單擊或雙擊都直接開側邊編輯（雙擊的第二下不重複處理） */
+  if (calMode === "month") { if (e.detail < 2 || drawerId !== Number(item.dataset.open)) openDrawer(Number(item.dataset.open)); return; }
   cardClicked(e, Number(item.dataset.open));
 }, true);
 document.addEventListener("keydown", e => {
   const item = e.target.closest && e.target.closest(".calitem[data-open]");
   if (!item || e.target !== item) return;
   if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); openDrawer(Number(item.dataset.open)); }
-  else if (e.key === " ") { e.preventDefault(); e.stopPropagation(); toggleCardExpand(Number(item.dataset.open)); }
+  else if (e.key === " ") { e.preventDefault(); e.stopPropagation(); if (calMode === "month") openDrawer(Number(item.dataset.open)); else toggleCardExpand(Number(item.dataset.open)); }
 }, true);
 
 /* ===== 搜尋欄＝指令面板（合併原 Ctrl+K）=====
@@ -6140,14 +7212,24 @@ document.addEventListener('input',e=>{if(e.target.id==='trash-search'){const pos
 document.addEventListener('keydown',e=>{if(!modal||modal.kind!=='recovery'||e.key!=='Tab')return;const items=Array.from(document.querySelectorAll('#modalroot button,#modalroot input,#modalroot select')).filter(x=>!x.disabled&&x.getClientRects().length),first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
 renderRecoveryBanner();
 
-ensureDailySnapshot();
 loadPomo();
 pomo.focusTaskId = null;
-initFileSync();
-checkDailyDueNotification();
-setInterval(checkDailyDueNotification, 30 * 60 * 1000);
-renderAll();
-if (location.search.includes("selftest")) runSelfTest();
+pbBoot().catch(e => { console.error("啟動儲存層失敗", e); pb.bootNotice = "讀取瀏覽器資料庫時發生問題：" + (e.message || e) + "。"; }).then(() => {
+  initRecovery();
+  pb.booted = true;
+  applyDisplaySettings();
+  pbInitialSave();
+  if (pb.bootNotice && !loadNotice) loadNotice = pb.bootNotice;
+  ensureDailySnapshot();
+  initFileSync();
+  checkDailyDueNotification();
+  setInterval(checkDailyDueNotification, 30 * 60 * 1000);
+  renderBanner();
+  renderAll();
+  renderRecoveryBanner();
+  if (location.search.includes("selftest")) { runSelfTest(); pbAsyncSelfTest(); return; }
+  pbReconcileArchive().then(() => runArchive(false)).catch(e => console.warn("自動封存略過", e));
+});
 </script>
 </body>
 </html>
