@@ -45,7 +45,20 @@ header{border-bottom:1px solid var(--border);background:var(--bg);z-index:30}
 .htitle{font-family:var(--font-display);font-size:17px;font-weight:900;line-height:1.2}
 .hdate{font-size:11px;color:var(--dim)}
 nav.tabs{order:3;width:100%;display:flex;justify-content:center}
-@media(min-width:760px){nav.tabs{order:0;width:auto;flex:1}}
+@media(min-width:760px){nav.tabs{order:0;width:auto;flex:none}.hrow{justify-content:space-between;flex-wrap:nowrap}}
+/* 標頭番茄鐘：放在視圖切換與搜尋欄之間置中，吐司造型（膠囊） */
+.hpomo{display:flex;justify-content:center;margin-left:auto}
+@media(min-width:760px){.hpomo{flex:none;margin-left:0}}
+.pomopill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 9px;border-radius:999px;border:1px solid #fecaca;background:#fff1ee;color:#9f1239;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background-color .15s,box-shadow .15s}
+.pomopill:hover{background:#ffe4de;box-shadow:0 2px 8px rgba(220,38,38,.15)}
+.pomopill svg{flex-shrink:0}
+.pomopill .pp-state{font-size:11px;font-weight:700;opacity:.8}
+.pomopill.running{background:#dc2626;border-color:#b91c1c;color:#fff}
+.pomopill.running svg{background:#fff;border-radius:50%;padding:2px;box-sizing:content-box;width:16px;height:16px}
+.pomopill.running:hover{background:#c81e1e}
+.pomopill.brk{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.pomopill.brk.running{background:#059669;border-color:#047857;color:#fff}
+[data-theme=dark] .pomopill:not(.running){background:rgba(220,38,38,.14);border-color:rgba(248,113,113,.35);color:#fecaca}
 .tabbar{display:flex;background:var(--surface);padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--border)}
 .tabbar button{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;min-height:32px;font-size:13px;font-weight:700;color:var(--dim)}
 .tabbar button:hover{color:var(--text)}
@@ -63,8 +76,8 @@ nav.tabs{order:3;width:100%;display:flex;justify-content:center}
 .counts b{color:var(--text)}
 .searchwrap{position:relative;display:block}
 .searchwrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
-.searchwrap input{width:120px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:4px 12px 4px 30px;min-height:32px;font-size:13px;outline:none;transition:width .2s}
-.searchwrap input:focus{border-color:var(--accent);width:200px}
+.searchwrap input{width:150px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:4px 12px 4px 30px;min-height:32px;font-size:13px;outline:none;transition:width .2s}
+.searchwrap input:focus{border-color:var(--accent);width:220px}
 .hbtn{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:var(--surface);padding:4px 10px;min-height:32px;font-size:12px;font-weight:700;color:var(--dim);box-shadow:inset 0 0 0 1px var(--border)}
 .hbtn:hover{color:var(--text)}
 .hbtn.icon{width:32px;justify-content:center;padding:0}
@@ -178,9 +191,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .focusbtns{display:flex;align-items:center;gap:6px}
 .focusgo{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:6px 12px;min-height:32px;font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent)}
 .focusgo.on{background:var(--text);color:var(--bg)}
-.roundcheck{display:flex;flex-shrink:0;align-items:center;justify-content:center;border-radius:999px;border:2px solid rgba(168,162,158,.7);color:transparent;transition:.15s}
+.roundcheck{position:relative;display:flex;flex-shrink:0;align-items:center;justify-content:center;border-radius:5px;border:2px solid rgba(168,162,158,.7);color:transparent;transition:.15s}
 .roundcheck:hover{border-color:#047857;color:#047857}
 .roundcheck.done{border-color:#047857;background:#047857;color:#fff}
+/* 方形核取框：工作 18px、子任務 15～16px；外擴點擊範圍方便觸控 */
+.today-row>.roundcheck,.rows>li>.roundcheck{width:18px!important;height:18px!important}
+.today-row>.roundcheck svg,.rows>li>.roundcheck svg{width:11px;height:11px}
+.roundcheck::after{content:"";position:absolute;inset:-6px}
 .filterrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:6px 12px;min-height:32px;font-size:12px;font-weight:700;background:var(--surface);color:var(--dim);box-shadow:inset 0 0 0 1px var(--border)}
@@ -189,9 +206,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .selects{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 select.sel{border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:6px 10px;min-height:32px;font-size:12px;font-weight:600;outline:none}
 .rows{list-style:none;margin:12px 0 0;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:20px;background:var(--surface)}
-.rows li{display:flex;align-items:center;gap:12px;padding:9px 14px}
-.rows li+li{border-top:1px solid var(--border)}
-.rows li:hover{background:var(--surface-alt)}
+.rows>li{display:flex;align-items:center;gap:12px;padding:9px 14px}
+.rows>li+li{border-top:1px solid var(--border)}
+.rows>li:hover{background:var(--surface-alt)}
 .rowmain{min-width:0;flex:1;text-align:left}
 .rowtitle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}
 .rowmeta{margin-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
@@ -219,8 +236,11 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 @media(max-width:899px){.dhead{border-radius:22px 22px 0 0}}
 .dhead .qb{border-radius:999px;padding:3px 10px;color:#fff;font-size:12px;font-weight:700}
 .dhead .src{font-size:11px;color:#57534e}
-.dhead-hint{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#57534e;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.5);transition:background-color .15s}
-.dhead:hover .dhead-hint{background:rgba(255,255,255,.85);color:#1c1917}
+.dhead-spacer{margin-left:auto}
+.dhead-focus{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#57534e;padding:4px 11px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.6);cursor:pointer;transition:background-color .15s}
+.dhead-focus:hover{background:rgba(255,255,255,.95);color:#1c1917}
+.dhead-focus.on{background:#fbbf24;border-color:#d97706;color:#451a03}
+.dhead-focus.on:hover{background:#fcd34d}
 .dhead .closebtn{margin-left:0}
 .dhead-colors{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .dhead-colors span{font-size:12px;font-weight:700;color:#292524;white-space:nowrap}
@@ -243,20 +263,16 @@ select.sel{border-radius:999px;border:1px solid var(--border);background:var(--s
 .dcol.side .plan-date-actions .btn{min-height:26px;padding:2px 8px;font-size:11px}
 .dcol .sublist{gap:3px}
 .dcol .subitem{padding:2px 4px 2px 7px;border-radius:8px;gap:5px}
-.dcol .subitem .roundcheck{width:16px!important;height:16px!important}
 .dcol .subitem input{padding:2px;font-size:12.5px}
 .dcol .subitem .iconbtn{width:24px;height:24px}
 .dcol #d-newsub{min-height:30px;padding:5px 8px;font-size:12.5px}
 .dfoot{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
-.dfoot .btn,.dfoot .dsel,.dfoot details>summary{height:32px;min-height:32px;padding:0 10px;font-size:11.5px;box-sizing:border-box;white-space:nowrap;flex-shrink:0}
+.dfoot .btn,.dfoot .dsel{height:32px;min-height:32px;padding:0 10px;font-size:11.5px;box-sizing:border-box;white-space:nowrap;flex-shrink:0}
 .dfoot .dsel{appearance:none;-webkit-appearance:none;border-radius:999px;border:1px solid var(--border);
   background:var(--surface-alt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237d7266' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
   background-size:11px;color:var(--text);font-weight:700;padding:0 22px 0 10px;line-height:normal;text-align:center;text-align-last:center;outline:none;cursor:pointer}
 .dfoot .dsel:focus{border-color:var(--accent);background:var(--surface)}
-.dfoot details{margin-left:auto;position:relative;flex-shrink:0}
-.dfoot details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
-.dfoot details>summary::-webkit-details-marker{display:none}
-.dfoot details[open] .dmore-menu{position:absolute;right:0;bottom:38px;display:flex;gap:5px;padding:6px;border-radius:14px;border:1px solid var(--border);background:var(--surface);box-shadow:0 12px 28px rgba(0,0,0,.2);z-index:10}
+.dfoot-end{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
 @media(max-width:640px){.dfoot{flex-wrap:wrap}}
 .dautosave{font-size:11px;color:#57534e;opacity:.85}
 .dtitle{width:100%;resize:none;overflow:hidden;border:1px solid transparent;border-radius:10px;background:transparent;padding:6px 8px;margin:-6px -8px 0;font-family:var(--font-display);font-size:20px;font-weight:900;line-height:1.35;outline:none}
@@ -285,6 +301,9 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .subitem{display:flex;align-items:center;gap:6px;border-radius:10px;background:var(--surface-alt);padding:4px 6px 4px 8px;box-shadow:inset 0 0 0 1px var(--border)}
 .subitem input{flex:1;min-width:0;border:none;background:transparent;padding:4px 2px;font-size:13px;outline:none}
 .subitem input.done{text-decoration:line-through;color:var(--dim)}
+.subitem .subgrip{width:10px;height:18px;margin-right:-2px}
+.subitem.subdrag{position:relative;z-index:2;box-shadow:inset 0 0 0 1.5px var(--accent,#d9622b),0 4px 14px rgba(0,0,0,.12);background:var(--surface)}
+body.subsorting,body.subsorting *{cursor:grabbing!important;user-select:none}
 .iconbtn{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;color:var(--dim)}
 .iconbtn:hover{color:var(--danger);background:rgba(220,38,38,.08)}
 .dmeta{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--dim)}
@@ -357,6 +376,10 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 .plist li.sel{background:var(--surface-alt);box-shadow:inset 0 0 0 1px var(--border)}
 .plist .pk{margin-left:auto;font-size:11px;color:var(--dim)}
 .plist .pgroup{padding:8px 12px 2px;font-size:11px;font-weight:800;color:var(--dim);cursor:default}
+.plist .dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.searchsug{position:fixed;z-index:85;max-height:min(60vh,460px);border-radius:14px;border:1px solid var(--border);background:var(--surface);box-shadow:0 16px 36px rgba(0,0,0,.18)}
+.searchsug li{padding:6px 10px;font-size:12.5px}
+.searchsug .sughelp{font-weight:600}
 .dot{width:10px;height:10px;border-radius:999px;flex-shrink:0}
 
 /* ===== 批次操作列／提示／番茄鐘 ===== */
@@ -520,7 +543,7 @@ textarea.finput{resize:vertical;line-height:1.6;min-height:96px}
 body[data-density=row] .note-tl,body[data-density=row] .note-tr{top:-9px}
 .note .plan-next{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 body[data-density=row] .note .plan-next{display:none}
-@media(max-width:700px){.plan-row{flex-wrap:wrap}.plan-actions{max-width:none;width:100%;justify-content:flex-start;padding-left:0}.planning{margin:4px auto 20px}.plan-section{padding:12px}.plan-heading h2{font-size:21px}.tabbar button{padding:6px 9px;font-size:12px}.hrow{gap:8px}.hright{width:100%}.counts,#palettebtn{display:none}.plan-actions .btn{min-height:40px}.work-status{font-size:10px}.pomowrap{right:8px}.drawer .dfoot{gap:6px}}
+@media(max-width:700px){.plan-row{flex-wrap:wrap}.plan-actions{max-width:none;width:100%;justify-content:flex-start;padding-left:0}.planning{margin:4px auto 20px}.plan-section{padding:12px}.plan-heading h2{font-size:21px}.tabbar button{padding:6px 9px;font-size:12px}.hrow{gap:8px}.hright{width:100%}.counts{display:none}.plan-actions .btn{min-height:40px}.work-status{font-size:10px}.pomowrap{right:8px}.drawer .dfoot{gap:6px}}
 
 .inbox-capture-form{display:flex;gap:8px;margin:18px 0}.inbox-capture-form input{flex:1;min-width:0}
 .plan-number[draggable]{cursor:grab}.plan-number[draggable]:active{cursor:grabbing}
@@ -556,6 +579,34 @@ body[data-density=row] .note .plan-next{display:none}
 .today-row .plan-info{flex:1;min-width:0}
 .today-row .plan-title{font-size:13.5px;line-height:1.35}
 .today-row .plan-next{font-size:11.5px;margin:2px 0 0}
+.tsubs{list-style:none;margin:3px 0 1px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px}
+.tsubs li{display:inline-flex;align-items:center;gap:5px;max-width:16em;font-size:12px;line-height:1.4;color:var(--text);transition:opacity .16s,transform .16s}
+.tsubs li.leaving{opacity:0;transform:translateY(-3px)}
+/* 子任務核取框：今天、清單、詳情三處統一 14px，比工作本身（18px）小一級 */
+.tsubs .tsub-check,.subitem .roundcheck{width:14px!important;height:14px!important;flex-shrink:0;border-radius:3px!important;border-width:1.5px}
+.tsubs .tsub-check svg,.subitem .roundcheck svg{width:9px;height:9px}
+.tsubs .tsub-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsubs .tsub-more .tlink{font-size:11px;padding:0}
+.tsub-count{font-size:11px;color:var(--dim)}
+.tsub-all{color:#15803d;font-weight:600;font-size:11.5px}
+/* 便利貼／日曆項目展開：子任務垂直排列（最多 3 項） */
+.tsubs.vert{flex-direction:column;align-items:stretch;gap:3px}
+.tsubs.vert li{max-width:none}
+div.tsubs.vert{flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+.note-xsubs{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.15)}
+.note-xsubs .tsubs li{font-size:12px}
+.note-xsubs .tsub-text{white-space:normal;overflow-wrap:anywhere}
+.xsub-empty{margin:0;font-size:11px;color:#57534e;opacity:.85}
+.note.expanded{z-index:3}
+.note.expanded .plan-next{display:none}
+.calitem.expanded{flex-wrap:wrap;align-items:flex-start;cursor:pointer}
+.calitem .calsubs{flex-basis:100%;padding:3px 0 2px 19px}
+.calitem .calsubs .tsubs li{font-size:11px;gap:4px}
+.calitem .calsubs .tsub-text{white-space:normal}
+.rowbody{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;cursor:pointer}
+.rowbody .rowmain{flex:0 1 auto;max-width:100%}
+.rowbody .tsubs{margin:0;flex:0 1 auto;min-width:0;cursor:default}
+@media(max-width:700px){.rowbody{gap:3px 12px}.rowbody .tsubs{flex-basis:100%}}
 .today-row .plan-meta{margin-top:3px;gap:5px;font-size:10.5px}
 .today-row .plan-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex-shrink:0;max-width:none}
 .today-row .plan-actions button{min-height:28px;padding:3px 9px;font-size:11px}
@@ -587,6 +638,16 @@ body[data-density=row] .note .plan-next{display:none}
   background:radial-gradient(circle,currentColor 1.2px,transparent 1.7px) 0 0/6px 6px;color:var(--dim)}
 .grip:hover,.grip:focus-visible{opacity:1;outline:none;box-shadow:0 0 0 3px var(--surface-alt)}
 .dragsrc{opacity:.35}
+.assignmenu{position:fixed;z-index:80;min-width:168px;display:flex;flex-direction:column;gap:1px;padding:6px;border-radius:14px;border:1px solid var(--border);background:var(--surface);box-shadow:0 14px 32px rgba(0,0,0,.18)}
+.assignmenu .am-head{font-size:11px;font-weight:700;color:var(--dim);padding:3px 8px 6px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.assignmenu button{display:flex;align-items:center;gap:8px;text-align:left;border:none;background:none;border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer}
+.assignmenu button:hover,.assignmenu button:focus-visible,.assignmenu input:focus-visible{background:var(--surface-alt);outline:2px solid var(--accent,#d9622b);outline-offset:-2px}
+.assignmenu button.cur{background:color-mix(in srgb,#fde68a 55%,var(--surface))}
+.assignmenu .am-d{margin-left:auto;font-size:11px;font-weight:500;color:var(--dim)}
+.assignmenu .am-ck{color:#b45309;font-weight:800}
+.assignmenu .am-pick{display:flex;align-items:center;gap:6px;padding:5px 8px;margin-top:3px;border-top:1px solid var(--border);font-size:11.5px;color:var(--dim)}
+.assignmenu .am-pick input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:3px 6px;background:var(--surface-alt);color:var(--text);font-size:12px}
+.assignmenu .am-clear{color:#b91c1c}
 .rowghost{position:fixed!important;left:0;top:0;z-index:90;pointer-events:none;margin:0!important;list-style:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 18px 36px rgba(0,0,0,.25);opacity:.95;padding:8px 10px}
 .today-row.selected,.plan-row.selected,.rows li.selected{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
 .today-row .roundcheck{align-self:center}
@@ -602,6 +663,10 @@ body.is-dragging .tgroup[data-today-group=focus],body.is-dragging .tgroup[data-t
 .today-ph{border:2px dashed var(--accent);border-radius:8px;margin:3px 0;opacity:.6}
 .trayfab{position:fixed;left:12px;bottom:calc(var(--footer-h,36px) + 10px);z-index:44;display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 6px 18px -6px rgba(0,0,0,.3)}
 .trayfab:hover{border-color:var(--accent);color:var(--accent)}
+/* 分派按鈕位置（設定 → 一般與外觀） */
+body[data-traypos=center] .trayfab{left:50%;transform:translateX(-50%)}
+body[data-traypos=right] .trayfab{left:auto;right:12px}
+@media(min-width:900px){body.drawer-open[data-traypos=right] .trayfab{right:calc(var(--drawer-w) + 12px)}body.drawer-open[data-traypos=center] .trayfab{left:calc((100% - var(--drawer-w)) / 2)}}
 #trayroot .tray{position:fixed;left:0;right:0;bottom:var(--footer-h,0px);z-index:44;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -12px 30px -14px rgba(0,0,0,.3);padding:6px 12px 8px;animation:sheet-up .16s ease-out}
 @media(min-width:900px){body.drawer-open #trayroot .tray{right:var(--drawer-w)}}
 .trayhead{display:flex;align-items:center;gap:8px;font-size:12px;max-width:1100px;margin:0 auto 4px}
@@ -737,12 +802,12 @@ body.tray-open .pomowrap{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) + 1
         <div class="hdate" id="hdate"></div>
       </div>
       <nav class="tabs" aria-label="視圖切換"><div class="tabbar" role="tablist" id="tabbar"></div></nav>
+      <div class="hpomo"><button type="button" id="hpomo" class="pomopill" data-pomo="toggle-open" aria-haspopup="dialog"></button></div>
       <div class="hright">
         <span class="counts" id="counts"></span>
-        <label class="searchwrap"><span id="searchicon"></span><input id="search" type="search" aria-label="搜尋工作" placeholder="搜尋 ( / )" autocomplete="off" /></label>
+        <label class="searchwrap"><span id="searchicon"></span><input id="search" type="search" aria-label="搜尋工作或輸入指令" placeholder="搜尋・指令 ( / )" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchsug" /></label>
         <button type="button" class="hbtn" data-notes="open">筆記</button>
         <button type="button" class="hbtn" id="reportbtn" title="一鍵產出工作週報">週報</button>
-        <button type="button" class="hbtn" id="palettebtn" title="命令面板（Ctrl+K）">Ctrl K</button>
         <button type="button" class="hbtn icon" id="settingsbtn" title="設定、匯入匯出" aria-label="設定"></button>
         <button type="button" class="addbtn" id="addbtn" title="新增工作（N）"></button>
       </div>
@@ -802,6 +867,7 @@ const STATUSES = [
   { id: "waiting", label: "等待中" }, { id: "done", label: "完成" }
 ];
 const STATUS_IDS = STATUSES.map(s => s.id);
+const TRAY_POSITIONS = [{ id: "left", label: "靠左" }, { id: "center", label: "置中" }, { id: "right", label: "靠右" }];
 const UI_SCALES = [{ id: "normal", label: "標準", z: 1 }, { id: "small", label: "小", z: 0.92 }, { id: "smaller", label: "更小", z: 0.85 }];
 function uiZoom() { return parseFloat(getComputedStyle(document.documentElement).zoom) || 1; }
 const DENSITIES = [{ id: "comfortable", label: "舒適" }, { id: "compact", label: "緊湊" }];
@@ -983,7 +1049,7 @@ function defaultSettings() {
     quadrants: DEFAULT_QUADRANTS.map(q => Object.assign({}, q)),
     categories: [],
     pomodoro: { focus: 25, short: 5, long: 15 },
-    display: { density: "comfortable", layout: "grid2x2", theme: "auto", scale: "smaller" },
+    display: { density: "comfortable", layout: "grid2x2", theme: "auto", scale: "smaller", trayPos: "left" },
     notifications: false
   };
 }
@@ -1012,7 +1078,8 @@ function normalizeSettings(raw) {
       density: disp.density === "row" ? "compact" : DENSITIES.some(x => x.id === disp.density) ? disp.density : "comfortable",
       layout: LAYOUTS.some(x => x.id === disp.layout) ? disp.layout : "grid2x2",
       theme: THEMES.some(x => x.id === disp.theme) ? disp.theme : "auto",
-      scale: UI_SCALES.some(x => x.id === disp.scale) ? disp.scale : "smaller"
+      scale: UI_SCALES.some(x => x.id === disp.scale) ? disp.scale : "smaller",
+      trayPos: TRAY_POSITIONS.some(x => x.id === disp.trayPos) ? disp.trayPos : "left"
     },
     dailyCapacity: clampInt(s.dailyCapacity, 0, 1440, 240),
     notifications: !!s.notifications
@@ -1021,8 +1088,18 @@ function normalizeSettings(raw) {
 function normalizeRepeat(raw) {
   if (!raw) return null;
   if (typeof raw === "string" && REPEAT_IDS.includes(raw)) return { freq: raw, interval: 1 };
-  if (typeof raw === "object" && REPEAT_IDS.includes(raw.freq)) return { freq: raw.freq, interval: clampInt(raw.interval, 1, 30, 1) };
+  if (typeof raw === "object" && REPEAT_IDS.includes(raw.freq)) {
+    const rep = { freq: raw.freq, interval: clampInt(raw.interval, 1, 30, 1) };
+    const day = raw.freq === "monthly" ? clampInt(raw.day, 1, 31, null) : null;
+    if (day) rep.day = day; // 每月重複的「原定日」，例：31 號
+    return rep;
+  }
   return null;
+}
+/* 每月重複的基準日：若上一期因小月被壓到月底（如 2/28），沿用原定日（31）而非 28，避免越排越前 */
+function monthlyAnchorDay(base, rep) {
+  const d = base.getDate(), last = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+  return rep && rep.day && rep.day > d && d === last ? rep.day : d;
 }
 function repeatLabel(rep) {
   if (!rep || !rep.freq) return "";
@@ -1042,7 +1119,8 @@ function nextRepeatDate(dueDate, rep, now) {
     const targetMonth = new Date(base.getFullYear(), base.getMonth() + step + 1, 0);
     return dateKey(targetMonth);
   }
-  const y = base.getFullYear(), m = base.getMonth() + step, day = base.getDate();
+  // 每月：同一天；次月沒有這一天（29~31 號）就落在該月最後一天
+  const y = base.getFullYear(), m = base.getMonth() + step, day = monthlyAnchorDay(base, rep);
   const maxDay = new Date(y, m + 1, 0).getDate();
   return dateKey(new Date(y, m, Math.min(day, maxDay)));
 }
@@ -1738,6 +1816,7 @@ function applyDisplaySettings() {
   const disp = state.settings.display;
   document.documentElement.setAttribute("data-theme", disp.theme === "auto" ? "" : disp.theme);
   document.body.setAttribute("data-density", disp.density);
+  document.body.setAttribute("data-traypos", disp.trayPos || "left");
   /* 手機上最多縮到「小」，保留觸控按鈕的大小 */
   const z = (UI_SCALES.find(x => x.id === disp.scale) || UI_SCALES[0]).z;
   document.documentElement.style.setProperty("--uiz", String(window.matchMedia("(max-width: 700px)").matches ? Math.max(z, 0.92) : z));
@@ -1810,6 +1889,8 @@ function updateTask(id, patch, opts) {
   if (!opts.skipUndo) pushUndo(opts.undoLabel || "修改「" + t.title + "」");
   const prevQuad = t.quadrant;
   Object.keys(patch).forEach(k => { t[k] = patch[k]; });
+  // 手動改了截止日：以新日期為每月重複的原定日
+  if ("dueDate" in patch && !("repeat" in patch) && t.repeat && t.repeat.day) { t.repeat = { freq: t.repeat.freq, interval: t.repeat.interval }; }
   if (patch.status === "waiting") { t.focusDate = null; }
   if (patch.status !== undefined) {
     if (patch.status === "done" && !t.done) { t.done = true; t.completedAt = Date.now(); }
@@ -1856,10 +1937,15 @@ function spawnNextRepeat(t) {
   if (!t.repeatGroupId) t.repeatGroupId = "rg_" + t.id;
   const nextDue = nextRepeatDate(t.dueDate, t.repeat, new Date());
   const now = Date.now();
+  const nextRep = clone(t.repeat);
+  if (nextRep.freq === "monthly") {
+    const baseKey = isDateKey(t.dueDate) ? t.dueDate : isDateKey(t.plannedDate) ? t.plannedDate : null;
+    if (baseKey) nextRep.day = monthlyAnchorDay(keyToDate(baseKey), t.repeat);
+  }
   const next = normalizeTask({
     id: newTaskId(), title: t.title, detail: t.detail, nextAction: t.nextAction, quadrant: t.quadrant, color: t.color,
     done: false, status: "todo", dueDate: nextDue, plannedDate: nextPlannedForRepeat(t, nextDue), category: t.category, estMinutes: t.estMinutes,
-    repeat: clone(t.repeat), repeatGroupId: t.repeatGroupId,
+    repeat: nextRep, repeatGroupId: t.repeatGroupId,
     subtasks: t.subtasks.map((s, i) => ({ id: "s" + now.toString(36) + i, text: s.text, done: false })),
     source: "manual", createdAt: now, completedAt: null, updatedAt: now, order: nextOrderInQuad(t.quadrant)
   });
@@ -2665,7 +2751,11 @@ function renderDrawer() {
         + '</div><button type="button" class="dhead-done" data-drawer="color-done">完成</button></div>'
       : '<span class="qb" style="background:' + q.accent + '">' + esc(q.title) + "</span>"
         + '<span class="dautosave">已自動儲存</span>'
-        + '<span class="dhead-hint">' + icon("palette", 12) + " 換色</span>")
+        + (!t.inbox && !t.done && t.status !== "waiting"
+          ? (t.focusDate === tk
+            ? '<button type="button" class="dhead-focus on" data-plan="demote" data-id="' + t.id + '" title="今天的重點；點一下取消" aria-pressed="true">★ 重點</button>'
+            : '<button type="button" class="dhead-focus" data-plan="priority" data-id="' + t.id + '" title="列為今天的重點（最多 3 件）" aria-pressed="false">☆ 列為重點</button>')
+          : '<span class="dhead-spacer"></span>'))
     + '<button type="button" class="closebtn" data-drawer="close" aria-label="關閉面板">' + icon("x", 16) + "</button></div>"
     + '<div class="dbody">'
     + '<textarea id="drawer-title" class="dtitle' + (t.done ? " done" : "") + '" rows="1" data-dfield="title" placeholder="輸入工作標題⋯" maxlength="500">' + esc(t.title) + "</textarea>"
@@ -2679,7 +2769,15 @@ function renderDrawer() {
     + '</div></div></div>'
     + '<div><span class="flabel">重複週期</span><div class="seg">'
     + REPEAT_OPTIONS.map(r => '<button type="button" class="segbtn' + ((t.repeat ? t.repeat.freq : "") === r.id ? " sel" : "") + '" data-drepeat="' + r.id + '">' + r.label + "</button>").join("")
-    + "</div></div>"
+    + "</div>"
+    + (() => {
+      if (!t.repeat || t.repeat.freq !== "monthly") return "";
+      const bk = isDateKey(t.dueDate) ? t.dueDate : isDateKey(t.plannedDate) ? t.plannedDate : null;
+      if (!bk) return '<p class="dhint">完成後，下一期排在下個月的同一天。</p>';
+      const d = monthlyAnchorDay(keyToDate(bk), t.repeat);
+      return '<p class="dhint">每月 ' + d + ' 號' + (d >= 29 ? "；沒有這一天的月份會排在該月最後一天" : "") + "。</p>";
+    })()
+    + "</div>"
     + '<div><label class="flabel" for="d-detail">詳細內容</label>'
     + '<textarea id="d-detail" class="finput" data-dfield="detail" rows="4" placeholder="寫下背景、步驟、聯絡人、連結⋯">' + esc(t.detail) + "</textarea>"
     + (() => {
@@ -2689,7 +2787,7 @@ function renderDrawer() {
     + "</div>"
     + '<div><span class="flabel">子任務（' + t.subtasks.filter(s => s.done).length + "/" + t.subtasks.length + '）</span><div class="sublist">'
     + t.subtasks.map(s =>
-      '<div class="subitem"><button type="button" class="roundcheck' + (s.done ? " done" : "") + '" style="width:20px;height:20px" data-dsub-toggle="' + esc(s.id) + '" aria-label="切換子任務完成">' + icon("check", 11, 3.5) + "</button>"
+      '<div class="subitem" data-subid="' + esc(s.id) + '">' + (t.subtasks.length > 1 ? '<span class="grip subgrip" data-subgrip="' + esc(s.id) + '" role="button" tabindex="0" title="拖曳排序（或 Alt+↑↓）" aria-label="拖曳排序子任務「' + esc(s.text) + '」"></span>' : "") + '<button type="button" class="roundcheck' + (s.done ? " done" : "") + '" style="width:20px;height:20px" data-dsub-toggle="' + esc(s.id) + '" aria-label="切換子任務完成">' + icon("check", 11, 3.5) + "</button>"
       + '<input class="' + (s.done ? "done" : "") + '" data-dsub-text="' + esc(s.id) + '" value="' + esc(s.text) + '" maxlength="300" />'
       + '<button type="button" class="iconbtn" data-dsub-del="' + esc(s.id) + '" aria-label="移除子任務">' + icon("x", 14) + "</button></div>"
     ).join("")
@@ -2764,11 +2862,13 @@ function openSettings(tab) {
   modal = { kind: "settings", tab: tab || "general", exportSettings: true, exportData: true, confirmClear: false };
   renderModal();
 }
+/* 搜尋欄＝指令面板：Ctrl+K 或 / 都是把游標放進搜尋欄並展開建議 */
 function openPalette() {
-  modal = { kind: "palette", q: "", idx: 0 };
-  renderModal();
-  const inp = document.getElementById("palette-input");
-  if (inp) inp.focus();
+  if (modal) closeModal();
+  const inp = document.getElementById("search");
+  if (!inp) return;
+  inp.focus(); inp.select();
+  openSearchSug();
 }
 function closeModal() {
   const planning = modal && ['capture','schedule','promote','lite'].includes(modal.kind);
@@ -2789,6 +2889,9 @@ function settingsPaneHTML(tab) {
       + "</div></div>"
       + '<div class="card"><h3>文字大小</h3><p class="desc">整個畫面（文字與間距）一起縮放；選小一點可以看到更多內容。</p><div class="seg">'
       + UI_SCALES.map(d => '<button type="button" class="segbtn' + (s.display.scale === d.id ? " sel" : "") + '" data-sscale="' + d.id + '">' + d.label + "</button>").join("")
+      + "</div></div>"
+      + '<div class="card"><h3>「分派」按鈕位置</h3><p class="desc">收件匣、象限、清單底部的「分派」按鈕要放在哪一側，依你的使用習慣選擇。</p><div class="seg">'
+      + TRAY_POSITIONS.map(d => '<button type="button" class="segbtn' + ((s.display.trayPos || "left") === d.id ? " sel" : "") + '" data-straypos="' + d.id + '">' + d.label + "</button>").join("")
       + "</div></div>"
       + '<div class="card"><h3>外觀主題</h3><div class="seg">'
       + THEMES.map(t => '<button type="button" class="segbtn' + (s.display.theme === t.id ? " sel" : "") + '" data-stheme="' + t.id + '">' + t.label + "</button>").join("")
@@ -2901,9 +3004,8 @@ function settingsPaneHTML(tab) {
     + '<div class="card"><h3>鍵盤快捷鍵</h3><table class="keys">'
     + "<tr><td><kbd>B</kbd></td><td>開啟／關閉筆記板</td></tr>"
     + "<tr><td><kbd>N</kbd></td><td>象限內新增工作；其他頁面開啟快速記錄</td></tr>"
-    + "<tr><td><kbd>/</kbd></td><td>聚焦搜尋框</td></tr>"
-    + "<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>開啟命令面板（快速搜尋、切換密度／主題、匯入匯出）</td></tr>"
-    + "<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>切換視圖（象限／今天／清單／歸檔）</td></tr>"
+    + "<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd> 或 <kbd>/</kbd></td><td>搜尋欄：打字篩選目前畫面，也可直接開啟工作或執行指令（週報、匯出、主題、密度…）</td></tr>"
+    + "<tr><td><kbd>1</kbd> ~ <kbd>5</kbd></td><td>切換視圖（今天／日曆／收件匣／象限／清單）</td></tr>"
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>復原上一個動作</td></tr>"
     + "<tr><td><kbd>Shift</kbd> / <kbd>Ctrl</kbd> + 點擊便利貼</td><td>多選工作以批次移動、完成或刪除</td></tr>"
     + "<tr><td><kbd>Esc</kbd></td><td>關閉面板、對話框或取消放大</td></tr>"
@@ -2960,6 +3062,7 @@ function paletteItems(q) {
     { group: "常用動作", id: "cmd:keys", label: "查看快捷鍵與語法說明", hint: "?", run: () => openSettings("shortcuts") },
     ...VIEWS.map((v, i) => ({ group: "切換視圖", id: "view:" + v.id, label: "切換到「" + v.label + "」", hint: String(i + 1), run: () => { view = v.id; renderAll(); } })),
     ...LAYOUTS.map(l => ({ group: "顯示設定", id: "lay:" + l.id, label: "布局：" + l.label, hint: state.settings.display.layout === l.id ? "目前" : "", run: () => { state.settings.display.layout = l.id; saveState(); renderAll(); } })),
+    ...TRAY_POSITIONS.map(d => ({ group: "顯示設定", id: "traypos:" + d.id, label: "分派按鈕：" + d.label, hint: (state.settings.display.trayPos || "left") === d.id ? "目前" : "", run: () => { state.settings.display.trayPos = d.id; applyDisplaySettings(); saveState(); renderAll(); } })),
     ...UI_SCALES.map(d => ({ group: "顯示設定", id: "scale:" + d.id, label: "文字大小：" + d.label, hint: state.settings.display.scale === d.id ? "目前" : "", run: () => { state.settings.display.scale = d.id; applyDisplaySettings(); saveState(); renderAll(); } })),
     ...DENSITIES.map(d => ({ group: "顯示設定", id: "den:" + d.id, label: "密度：" + d.label, hint: state.settings.display.density === d.id ? "目前" : "", run: () => { state.settings.display.density = d.id; applyDisplaySettings(); saveState(); renderAll(); } })),
     ...THEMES.map(t => ({ group: "顯示設定", id: "thm:" + t.id, label: "主題：" + t.label, hint: state.settings.display.theme === t.id ? "目前" : "", run: () => { state.settings.display.theme = t.id; applyDisplaySettings(); saveState(); renderAll(); } }))
@@ -3348,7 +3451,6 @@ document.getElementById("addbtn").innerHTML = icon("plus", 15) + " 快記";
 
 document.getElementById("search").addEventListener("input", e => { search = e.target.value; renderMain(); });
 document.getElementById("reportbtn").addEventListener("click", openReportModal);
-document.getElementById("palettebtn").addEventListener("click", openPalette);
 document.getElementById("settingsbtn").addEventListener("click", () => openSettings("general"));
 document.getElementById("addbtn").addEventListener("click", openCapture);
 document.getElementById("importfile").addEventListener("change", e => {
@@ -3545,7 +3647,7 @@ document.addEventListener("click", e => {
       if (selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
       renderMain(); renderBatchBar();
     } else {
-      openDrawer(id);
+      cardClicked(e, id);
     }
     return;
   }
@@ -3580,7 +3682,8 @@ document.addEventListener("click", e => {
   }
   if ((el = e.target.closest("[data-dsub-toggle]"))) {
     const t = taskById(drawerId), sid = el.getAttribute("data-dsub-toggle");
-    if (t) updateTask(drawerId, { subtasks: t.subtasks.map(s => s.id === sid ? Object.assign({}, s, { done: !s.done }) : s) }, { undoLabel: "切換子任務" });
+    // 自動判斷：待辦中的工作只要有子任務完成，就視為已開始 → 進行中（等待中、已完成不動）
+    if (t) toggleSubtask(drawerId, sid);
     return;
   }
   if ((el = e.target.closest("[data-dsub-del]"))) {
@@ -3607,6 +3710,10 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-slayout]"))) {
     state.settings.display.layout = el.getAttribute("data-slayout");
     saveState(); renderAll(); return;
+  }
+  if ((el = e.target.closest("[data-straypos]"))) {
+    state.settings.display.trayPos = el.getAttribute("data-straypos");
+    applyDisplaySettings(); saveState(); renderAll(); return;
   }
   if ((el = e.target.closest("[data-sscale]"))) {
     state.settings.display.scale = el.getAttribute("data-sscale");
@@ -3868,7 +3975,8 @@ document.addEventListener("keydown", e => {
   /* 跨狀態全域快捷鍵 */
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
-    if (modal && modal.kind === "palette") closeModal(); else openPalette();
+    const sb = document.getElementById("search");
+    if (document.activeElement === sb) sb.blur(); else openPalette();
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey && !inInput) {
@@ -3913,7 +4021,7 @@ document.addEventListener("keydown", e => {
     else openCapture();
     return;
   }
-  if (e.key === "/") { e.preventDefault(); document.getElementById("search").focus(); return; }
+  if (e.key === "/") { e.preventDefault(); openPalette(); return; }
   if (e.key === "?") { e.preventDefault(); openSettings("shortcuts"); return; }
   if (/^[1-9]$/.test(e.key) && VIEWS[Number(e.key) - 1]) {
     view = VIEWS[Number(e.key) - 1].id;
@@ -4243,6 +4351,50 @@ function planRow(t,kind,index) {
   if (kind === "focus" && index > 0) actions += planButton("up",t.id,"↑ 上移");
   return '<article class="plan-row'+(selectedIds.has(t.id)?' selected':'')+'" '+(kind==='focus'?'data-focus-row="'+t.id+'" ':'')+'data-plan-row="'+t.id+'">'+(kind==='inbox'?gripHTML(t):'')+(kind === "focus"?'<span class="plan-number" draggable="true" data-focus-drag="'+t.id+'" title="拖曳調整順序，或使用上移按鈕">'+(index+1)+'</span>':'')+'<div class="plan-info"><button class="plan-title" data-open="'+t.id+'">'+(t.done?'✓ ':'')+highlight(t.title || "未命名工作",search)+'</button>'+(next?'<p class="plan-next">下一步：'+esc(next)+'</p>':'')+'<div class="plan-meta">'+(kind === "suggest"?'<span class="pill">'+esc(suggestionReason(t))+'</span>':'')+(t.dueDate?'<span class="pill'+(isOverdue(t)?' red':'')+'">截止 '+esc(fmtDue(t.dueDate))+'</span>':'')+(t.plannedDate && kind === "carry"?'<span>原安排 '+esc(fmtDue(t.plannedDate))+'</span>':'')+(t.followUpDate && kind === "waiting"?'<span>追蹤 '+esc(fmtDue(t.followUpDate))+'</span>':'')+(t.category?'<span>'+esc(t.category)+'</span>':'')+'</div></div><div class="plan-actions">'+actions+'</div></article>';
 }
+/* 今天列表：由上往下列出最多 3 個未完成子任務，可直接勾選 */
+function todaySubsHTML(t, vert) {
+  const open = t.subtasks.filter(s => !s.done), doneN = t.subtasks.length - open.length;
+  const head = '<span class="tsub-count">子任務 ' + doneN + "/" + t.subtasks.length + "</span>";
+  if (!open.length) return '<div class="tsubs' + (vert ? " vert" : "") + '">' + head + '<span class="tsub-all">✓ 全部完成，可以勾選這件工作了</span></div>';
+  return '<ul class="tsubs' + (vert ? " vert" : "") + '" aria-label="未完成的子任務（已完成 ' + doneN + " / " + t.subtasks.length + '）">'
+    + (vert ? "" : '<li class="tsub-count" aria-hidden="true">' + doneN + "/" + t.subtasks.length + "</li>")
+    + open.slice(0, 3).map(s => '<li><button type="button" class="roundcheck tsub-check" data-today-sub="' + t.id + '" data-sid="' + esc(s.id) + '" aria-label="完成子任務「' + esc(s.text) + '」">' + icon("check", 9, 3.5) + '</button><span class="tsub-text">' + esc(s.text) + "</span></li>").join("")
+    + (open.length > 3 ? '<li class="tsub-more"><button type="button" class="tlink" data-open="' + t.id + '">還有 ' + (open.length - 3) + " 項 →</button></li>" : "")
+    + "</ul>";
+}
+/* 切換子任務完成；待辦中的工作勾了第一個子任務 → 自動改為進行中 */
+function toggleSubtask(taskId, sid, opts) {
+  opts = opts || {};
+  const t = taskById(taskId);
+  if (!t) return;
+  const sub = t.subtasks.find(s => s.id === sid);
+  if (!sub) return;
+  const subs = t.subtasks.map(s => s.id === sid ? Object.assign({}, s, { done: !s.done }) : s);
+  const patch = { subtasks: subs };
+  const autoStart = t.status === "todo" && !t.done && subs.some(s => s.done);
+  if (autoStart) patch.status = "in_progress";
+  updateTask(taskId, patch, { undoLabel: "切換子任務" });
+  const nowDone = !sub.done;
+  if (opts.fromList && nowDone) {
+    toast("✓ 已完成「" + sub.text.slice(0, 20) + "」" + (autoStart ? "，工作改為進行中" : ""), { actionLabel: "復原", onAction: undo });
+  } else if (autoStart) {
+    toast("已有子任務完成，狀態改為「進行中」", { actionLabel: "改回待辦", onAction: () => updateTask(taskId, { status: "todo" }, { undoLabel: "變更狀態" }) });
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-today-sub]");
+  if (!b) return;
+  e.stopPropagation();
+  const id = Number(b.dataset.todaySub), sid = b.dataset.sid;
+  const li = b.closest("li");
+  if (li) { if (li.classList.contains("leaving")) return; li.classList.add("leaving"); }
+  setTimeout(() => {
+    toggleSubtask(id, sid, { fromList: true });
+    // 讓鍵盤焦點留在同一件工作的下一個子任務（或標題）
+    const next = document.querySelector('[data-today-sub="' + id + '"]') || document.querySelector('[data-plan-row="' + id + '"] .plan-title');
+    if (next && document.activeElement === document.body) next.focus();
+  }, 160);
+}, true);
 function todayRow(t, kind, index) {
   const next = t.nextAction || (t.subtasks.find(s => !s.done) || {}).text || "";
   const isFocus = kind === "focus";
@@ -4264,9 +4416,12 @@ function todayRow(t, kind, index) {
     + (isFocus ? 'data-focus-row="' + t.id + '" ' : "") + 'data-plan-row="' + t.id + '">'
     + (draggable ? gripHTML(t) : "") + check
     + (isFocus ? '<span class="plan-number">' + (index + 1) + "</span>" : "")
+    /* 標題 → 子任務（橫排，最多 3 個未完成）→ 標籤；緊貼標題、不另開欄位 */
     + '<div class="plan-info">'
     + '<button class="plan-title" data-open="' + t.id + '">' + highlight(t.title || "未命名工作", search) + "</button>"
-    + (next && !t.done ? '<p class="plan-next">下一步：' + esc(next) + "</p>" : "")
+    + (t.done ? "" : t.subtasks.length
+      ? (t.nextAction ? '<p class="plan-next">下一步：' + esc(t.nextAction) + "</p>" : "") + todaySubsHTML(t)
+      : (next ? '<p class="plan-next">下一步：' + esc(next) + "</p>" : ""))
     + '<div class="plan-meta">'
     + (carry && !t.done && t.status !== "waiting" ? startMarkHTML(t) : "")
     + (kind === "suggest" || kind === "important" ? '<span class="pill">' + esc(suggestionReason(t)) + "</span>" : "")
@@ -4391,7 +4546,7 @@ function renderWorkStatus() {
   let last='尚無匯出紀錄';try {const at=Number(localStorage.getItem('work-kanban-last-export'));if(at)last='最近發起匯出：'+fmtDateTime(at);}catch(e){}
   const task=taskById(pomo.focusTaskId);
   const leftAttr=needsReauth?'class="sync-resume" data-fs="reauth" title="點擊重新授權並自動檢查同步檔是否有更新"':'class="'+(error?'storage-error':'')+'" data-plan="storage" title="'+esc(last)+'；瀏覽器快照不等於獨立檔案備份"';
-  root.innerHTML='<button '+leftAttr+'>'+esc(text)+'</button><button id="work-status-pomo" data-pomo="toggle-open">'+pomoStatusHTML()+'</button>';
+  root.innerHTML='<button '+leftAttr+'>'+esc(text)+'</button>';renderHeaderPomo();
 }
 // Reuse all original drawer controls and event handlers, only reorganize their placement.
 const originalRenderDrawer=renderDrawer;
@@ -4429,8 +4584,7 @@ renderDrawer=function() {
     dates.innerHTML='<label class="flabel" for="d-start">啟動日（選填）</label><input id="d-start" aria-label="啟動日" class="finput" type="date" data-dfield="plannedDate" value="'+esc(t.plannedDate||'')+'" />'
       +'<div class="quickdates">'+quick.map(([l,d])=>'<button type="button" data-dstart="'+d+'">'+l+'</button>').join('')+(t.plannedDate?'<button type="button" data-dstart="">清除</button>':'')+'</div>'
       +(carry?'<p class="dhint">▸ 延續中 · 第 '+carry+' 天：每天都會出現在「今天」，直到勾選完成</p>':'')
-      +(t.inbox?'<p class="dhint">設定啟動日後會自動移出收件匣</p>':'')
-      +(!t.inbox&&!t.done?'<div class="plan-date-actions">'+planButton('priority',t.id,t.focusDate===tk?'★ 已是重點':'★列為重點')+'</div>':'');
+      +(t.inbox?'<p class="dhint">設定啟動日後會自動移出收件匣</p>':'');
     right.append(dates);
   }
   if(dueGrid) {
@@ -4446,9 +4600,9 @@ renderDrawer=function() {
   body.innerHTML='';
   body.append(cols);
 
-  const foot=document.querySelector('.dfoot'), more=document.createElement('details');more.innerHTML='<summary class="btn sm">更多</summary><div class="dmore-menu"></div>';
-  const menu=more.querySelector('.dmore-menu');
-  ['to-tpl','delete'].forEach(action=>{const el=foot.querySelector('[data-drawer="'+action+'"]');if(el)menu.append(el);});const tn=foot.querySelector('[data-drawer="to-note"]');if(tn)tn.remove();foot.append(more);
+  // 存範本、刪除直接放在底部右側（刪除最右），不再收進「更多」
+  const foot=document.querySelector('.dfoot'), endGrp=document.createElement('div');endGrp.className='dfoot-end';
+  ['to-tpl','delete'].forEach(action=>{const el=foot.querySelector('[data-drawer="'+action+'"]');if(el)endGrp.append(el);});const tn=foot.querySelector('[data-drawer="to-note"]');if(tn)tn.remove();foot.append(endGrp);
   if(t.inbox){const qs=foot.querySelector('[data-dquad-sel]');if(qs)qs.remove();const qb=document.querySelector('.dhead .qb');if(qb){qb.textContent='收件匣 · 未分類';qb.style.background='var(--dim)';}}
   if(t.done){const ss=foot.querySelector('[data-dstatus-sel]');if(ss)ss.remove();}
   autoGrowTextarea(document.getElementById('drawer-title'));
@@ -4566,7 +4720,7 @@ function liteModalHtml(){const m=modal,t=taskById(Number(m.id));let title='',bod
 const liteOldCloseModal=closeModal;closeModal=function(){const restore=modal&&modal.kind==='lite'?liteReturnFocus:null;liteOldCloseModal();if(restore&&restore.isConnected)restore.focus();};
 const liteOldModal=renderModal;renderModal=function(){if(modal&&modal.kind==='lite'){document.getElementById('modalroot').innerHTML=liteModalHtml();return;}liteOldModal();};
 const liteOldDrawer=renderDrawer;renderDrawer=function(){liteOldDrawer();const t=taskById(drawerId),left=document.querySelector('.dcol.main'),right=document.querySelector('.dcol.side');if(!t||!left)return;
- const section=document.createElement('section');section.className='lite-section';section.innerHTML='<h4>相關筆記</h4>'+t.noteIds.map(id=>{const n=noteById(id);return '<div class="lite-link">'+(n?'<button data-lite="note-open" data-id="'+id+'">'+esc(n.title||'未命名筆記')+'</button>':'<span class="lite-muted">未找到筆記，請匯入原筆記或解除關聯</span>')+'<button class="btn sm" data-lite="unlink" data-id="'+id+'" title="解除關聯，不刪筆記">解除</button></div>';}).join('')+'<details class="notemenu"><summary class="btn sm">＋ 關聯筆記</summary><div class="dmore-menu">'+liteButton('link-notes','選擇現有筆記',t.id)+liteButton('note-create','新增空白筆記',t.id)+liteButton('note-save-link','用這件工作的內容建立筆記',t.id)+'</div></details>';left.append(section);
+ const section=document.createElement('section');section.className='lite-section';section.innerHTML='<h4>相關筆記</h4>'+t.noteIds.map(id=>{const n=noteById(id);return '<div class="lite-link">'+(n?'<button data-lite="note-open" data-id="'+id+'">'+esc(n.title||'未命名筆記')+'</button>':'<span class="lite-muted">未找到筆記，請匯入原筆記或解除關聯</span>')+'<button class="btn sm" data-lite="unlink" data-id="'+id+'" title="解除關聯，不刪筆記">解除</button></div>';}).join('')+'<details class="notemenu"><summary class="btn sm">＋ 關聯筆記</summary><div class="dmore-menu">'+liteButton('link-notes','選擇現有筆記',t.id)+liteButton('note-create','新增空白筆記',t.id)+liteButton('note-save-link','用這件工作的內容建立筆記',t.id)+'</div></details>';(right||left).append(section);
  if(t.status==='waiting'&&right){const wait=document.createElement('section');wait.className='lite-section waitbox';wait.innerHTML='<h4>⏳ 等待中</h4><label class="flabel">等待對象</label><input class="finput" data-dfield="waitingFor" maxlength="200" value="'+esc(t.waitingFor)+'" placeholder="例如：總務處" /><label class="flabel">等待事項</label><textarea class="finput" data-dfield="waitingItem" maxlength="1000" rows="2">'+esc(t.waitingItem)+'</textarea><label class="flabel" for="d-follow">追蹤日（哪天去問）</label><input id="d-follow" aria-label="追蹤日" class="finput" type="date" data-dfield="followUpDate" value="'+esc(t.followUpDate||'')+'" /><div class="plan-date-actions">'+liteButton('track','記錄追蹤',t.id)+planButton('resume',t.id,'不用等了，恢復處理')+'</div>';right.prepend(wait);}
  if(t.followUpLog.length){const log=document.createElement('details');log.className='lite-section';log.innerHTML='<summary>追蹤紀錄 · '+t.followUpLog.length+' 筆</summary>'+trackingHtml(t);(right||left).append(log);}
 };
@@ -4576,8 +4730,27 @@ function deleteLinkedNote(id){pushUndo('刪除關聯筆記');state.tasks.forEach
 const liteOldNotesBoard=renderNotesBoard;renderNotesBoard=function(){liteOldNotesBoard();const id=noteModalId;const refs=state.tasks.filter(t=>t.noteIds.includes(id)),meta=document.querySelector('.nmodal-meta');if(meta&&refs.length){const div=document.createElement('div');div.className='lite-section';div.innerHTML='<span class="lite-muted">關聯工作</span>'+refs.map(t=>'<p>'+liteButton('task-open',esc(t.title),t.id)+'</p>').join('');meta.after(div);}};
 // Timer starts and pauses independently, without task status, task IDs or new work logs.
 pomoStartFocus=function(){pomo.focusTaskId=null;pomo.open=true;if(!pomo.running)pomoToggle();else renderPomo();};
-const liteOldUpdatePomo=updatePomoDisplay;updatePomoDisplay=function(){liteOldUpdatePomo();const el=document.getElementById('work-status-pomo');if(el)el.innerHTML=pomoStatusHTML();};
-function pomoStatusHTML(){return icon('tomato',12)+' 番茄鐘 · '+pomoMMSS()+(pomo.running?' 計時中':'');}
+const liteOldUpdatePomo=updatePomoDisplay;updatePomoDisplay=function(){liteOldUpdatePomo();renderHeaderPomo();};
+/* 標頭番茄鐘膠囊：左邊實心番茄、右邊時間；計時中變實心紅（休息時為綠） */
+function renderHeaderPomo(){
+  const el=document.getElementById('hpomo');if(!el)return;
+  const brk=pomo.mode!=='focus';
+  el.className='pomopill'+(pomo.running?' running':'')+(brk?' brk':'');
+  el.innerHTML=tomatoSvg(18)+'<span class="pp-time">'+pomoMMSS()+'</span>'+(brk?'<span class="pp-state">休息</span>':'');
+  el.title='番茄鐘'+(pomo.running?'（計時中）':'')+'：點一下開啟';
+  el.setAttribute('aria-label','番茄鐘 '+pomoMMSS()+(pomo.running?'，計時中':'')+(brk?'，休息':'')+'；開啟面板');
+  el.setAttribute('aria-expanded',pomo.open?'true':'false');
+}
+/* 面板改從標頭膠囊下方展開 */
+const hpomoOldRender=renderPomo;renderPomo=function(){hpomoOldRender();renderHeaderPomo();positionPomoPanel();};
+function positionPomoPanel(){
+  const wrap=document.querySelector('#pomoroot .pomowrap'),pill=document.getElementById('hpomo');if(!wrap)return;
+  if(!pomo.open||!pill||!pill.offsetParent){wrap.style.cssText='';return;}
+  const z=uiZoom(),r=pill.getBoundingClientRect(),w=wrap.getBoundingClientRect().width;
+  const left=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8));
+  wrap.style.cssText='top:'+(r.bottom+8)/z+'px;left:'+left/z+'px;right:auto;bottom:auto;align-items:stretch';
+}
+window.addEventListener('resize',()=>{if(pomo.open)positionPomoPanel();});
 function linkNewNote(t,copy){const now=Date.now();pushUndo('新增並關聯筆記');const n=normalizeNote({id:newTaskId(),title:t.title||'未命名筆記',content:copy?[t.detail,t.subtasks.map(s=>(s.done?'☑ ':'☐ ')+s.text).join('\n')].filter(Boolean).join('\n\n'):'',createdAt:now,updatedAt:now,color:nextNoteColor()});state.notes.push(n);t.noteIds.push(n.id);t.updatedAt=now;saveState();renderAll();openNotesBoard();openNoteModal(n.id);}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-lite]');if(!el)return;const a=el.dataset.lite,id=el.dataset.id,t=taskById(Number(id));
  if(a==='track'&&t)openTracking(t.id);
@@ -4727,8 +4900,80 @@ function startMarkHTML(t) {
   return '<span class="startmark ' + kind + '" title="' + esc(tip) + '">▸ ' + label + "</span>";
 }
 function gripHTML(t) {
-  return '<span class="grip" data-grip="' + t.id + '" role="button" tabindex="0" title="拖曳到日期格分派；點一下選取" aria-label="拖曳或選取「' + esc(t.title || "未命名工作") + '」"></span>';
+  return '<span class="grip" data-grip="' + t.id + '" role="button" tabindex="0" aria-haspopup="menu" title="拖曳到日期格；點一下選擇日期（Ctrl／Shift＋點可多選）" aria-label="分派「' + esc(t.title || "未命名工作") + '」的日期"></span>';
 }
+
+/* ----- 分派選單：點 ⋮⋮（或在 ⋮⋮ 上按 Enter／空白鍵）直接選日期；鍵盤、觸控、螢幕報讀都可用 ----- */
+let assignMenu = null; // { ids, grip }
+function closeAssignMenu(refocus) {
+  const root = document.getElementById("assignmenu");
+  if (root) root.remove();
+  const m = assignMenu; assignMenu = null;
+  if (refocus && m) { const g = document.querySelector('[data-grip="' + m.id + '"]'); if (g) g.focus(); }
+}
+function openAssignMenu(id, anchor) {
+  closeAssignMenu(false);
+  const t = taskById(id);
+  if (!t || anchor == null) return;
+  const ids = selectedIds.has(id) ? Array.from(selectedIds) : [id];
+  const tk = todayKey(), wd = ["日", "一", "二", "三", "四", "五", "六"];
+  const cur = ids.length === 1 ? t.plannedDate : null;
+  const days = [], nextMon = dateKey(addDays(mondayOf(tk), 7));
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(keyToDate(tk), i), k = dateKey(d);
+    days.push([k, (i === 0 ? "今天" : i === 1 ? "明天" : (k >= nextMon ? "下週" : "週") + wd[d.getDay()]) + '<span class="am-d">' + (d.getMonth() + 1) + "/" + d.getDate() + "</span>"]);
+  }
+  const el = document.createElement("div");
+  el.id = "assignmenu"; el.className = "assignmenu"; el.setAttribute("role", "menu");
+  const title = ids.length > 1 ? "分派 " + ids.length + " 件工作" : "分派「" + (t.title || "未命名工作") + "」";
+  el.setAttribute("aria-label", title);
+  el.innerHTML = '<div class="am-head">' + esc(title.length > 22 ? title.slice(0, 21) + "…」" : title) + "</div>"
+    + days.map(([k, label]) => '<button type="button" role="menuitem" data-am-day="' + k + '"' + (k === cur ? ' class="cur" aria-current="date"' : "") + ">" + label + (k === cur ? '<span class="am-ck">✓</span>' : "") + "</button>").join("")
+    + '<label class="am-pick" role="none"><span>其他日期</span><input type="date" role="menuitem" data-am-input="1" min="' + tk + '" aria-label="選擇其他日期" value="' + (cur && !days.some(x => x[0] === cur) ? cur : "") + '"></label>'
+    + (ids.some(x => (taskById(x) || {}).plannedDate) ? '<button type="button" role="menuitem" class="am-clear" data-am-day="none">清除啟動日</button>' : "");
+  document.body.appendChild(el);
+  assignMenu = { ids, id };
+  // 定位：⋮⋮ 右側，超出畫面就往內收（html 有縮放，style 值要除以 zoom）
+  const z = uiZoom(), r = anchor.getBoundingClientRect(), mr = el.getBoundingClientRect();
+  let left = r.right + 6, top = r.top - 8;
+  if (left + mr.width > innerWidth - 8) left = Math.max(8, r.left - mr.width - 6);
+  if (top + mr.height > innerHeight - 8) top = Math.max(8, innerHeight - mr.height - 8);
+  el.style.left = left / z + "px"; el.style.top = top / z + "px";
+  const first = el.querySelector(".cur") || el.querySelector("[data-am-day]");
+  if (first) first.focus();
+}
+function assignFromMenu(day) {
+  if (!assignMenu) return;
+  const { ids, id } = assignMenu;
+  closeAssignMenu(false);
+  if (ids.length > 1 || selectedIds.has(id)) selectedIds.clear();
+  assignDay(ids, day === "none" ? null : day);
+  renderBatchBar();
+  const g = document.querySelector('[data-grip="' + id + '"]'); if (g) g.focus();
+}
+document.addEventListener("click", e => {
+  if (!assignMenu) return;
+  const b = e.target.closest("[data-am-day]");
+  if (b) { assignFromMenu(b.dataset.amDay); return; }
+  if (!e.target.closest("#assignmenu") && !e.target.closest("[data-grip]")) closeAssignMenu(false);
+});
+document.addEventListener("change", e => {
+  if (assignMenu && e.target.matches && e.target.matches("[data-am-input]") && isDateKey(e.target.value)) assignFromMenu(e.target.value);
+});
+document.addEventListener("keydown", e => {
+  if (!assignMenu || !e.target.closest || !e.target.closest("#assignmenu")) return;
+  const items = Array.from(document.querySelectorAll("#assignmenu [role=menuitem]"));
+  const i = items.indexOf(e.target);
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeAssignMenu(true); }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (e.target.matches("input") && e.altKey) return;
+    e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+  }
+  else if (e.key === "Home" || e.key === "End") { e.preventDefault(); items[e.key === "Home" ? 0 : items.length - 1].focus(); }
+  else if (e.key === "Tab") { closeAssignMenu(true); e.preventDefault(); }
+}, true);
+window.addEventListener("resize", () => closeAssignMenu(false));
+document.addEventListener("scroll", e => { if (assignMenu && !(e.target.closest && e.target.closest("#assignmenu"))) closeAssignMenu(false); }, true);
 
 /* ----- 分派托盤 ----- */
 const TRAY_VIEWS = ["inbox", "board", "list"];
@@ -4772,7 +5017,7 @@ function renderTray() {
   }
   const tk = todayKey(), mon = mondayOf(tk);
   let h = '<div class="tray" role="region" aria-label="分派到日期"><div class="trayhead"><b>' + icon("calclock", 13) + " 分派</b>"
-    + '<span class="trayhint">' + (selectedIds.size ? "已選 " + selectedIds.size + " 件 · 點日期即可分派" : "拖曳工作到日期格；或先選取工作再點日期") + "</span>"
+    + '<span class="trayhint">' + (selectedIds.size ? "已選 " + selectedIds.size + " 件 · 點日期即可分派" : view === "board" ? "把便利貼拖到日期格" : "把工作拖到日期格，或點左側 ⋮⋮ 選日期") + "</span>"
     + (trayAuto ? "" : '<button type="button" class="btn sm" data-cal-goto="1" title="更遠的日期請到日曆排">開啟日曆 →</button>')
     + (trayAuto ? "" : '<button type="button" class="closebtn" data-tray="close" aria-label="收起分派托盤" title="收起（D）">' + icon("x", 14) + "</button>")
     + '</div><div class="traygrid"><span class="trow"></span>'
@@ -4816,7 +5061,7 @@ document.addEventListener("pointerdown", e => {
   e.preventDefault();
   const row = chip || grip.closest("[data-plan-row],[data-row]") || grip;
   const rect = row.getBoundingClientRect();
-  rdrag = { id: Number(chip ? chip.dataset.cal : grip.dataset.grip), cal: !!chip, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, offX: e.clientX - rect.left, offY: e.clientY - rect.top, row, rect, started: false, ghost: null, ph: null, target: null };
+  rdrag = { id: Number(chip ? chip.dataset.cal : grip.dataset.grip), cal: !!chip, grip, multi: e.ctrlKey || e.metaKey || e.shiftKey, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, offX: e.clientX - rect.left, offY: e.clientY - rect.top, row, rect, started: false, ghost: null, ph: null, target: null };
 });
 document.addEventListener("pointermove", e => {
   if (!rdrag || e.pointerId !== rdrag.pointerId) return;
@@ -4872,7 +5117,14 @@ function finishRowDrag(e) {
   document.body.classList.remove("is-dragging");
   clearDayHighlights();
   document.querySelectorAll(".calcell.dropping").forEach(c => c.classList.remove("dropping"));
-  if (!d.started) { if (!d.cal && e && e.type === "pointerup") toggleRowSelect(d.id); return; }
+  if (!d.started) {
+    if (!d.cal && e && e.type === "pointerup") {
+      if (d.multi) toggleRowSelect(d.id);
+      else if (assignMenu && assignMenu.id === d.id) closeAssignMenu(false);
+      else openAssignMenu(d.id, d.grip);
+    }
+    return;
+  }
   rowJustDragged = true; setTimeout(() => { rowJustDragged = false; }, 100);
   trayAutoHide();
   if (d.target && d.target.kind === "day") dropOnDay(d.id, d.target.day);
@@ -4884,7 +5136,7 @@ document.addEventListener("pointercancel", finishRowDrag);
 document.addEventListener("click", e => { if (rowJustDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener("keydown", e => {
   const grip = e.target.closest && e.target.closest("[data-grip]");
-  if (grip && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleRowSelect(Number(grip.dataset.grip)); return; }
+  if (grip && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openAssignMenu(Number(grip.dataset.grip), grip); return; }
   if ((e.key === "d" || e.key === "D") && !e.ctrlKey && !e.metaKey && !e.altKey && !modal && !notesOpen && TRAY_VIEWS.includes(view)) {
     const tag = (e.target.tagName || "").toLowerCase();
     if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) return;
@@ -4898,7 +5150,7 @@ document.addEventListener("click", e => {
   if (!cell) return;
   if (cell.classList.contains("past")) { toast("已過的日期不能分派；要補登請到詳情面板修改啟動日"); return; }
   const ids = Array.from(selectedIds);
-  if (!ids.length) { toast(view === "board" ? "把便利貼拖到日期格；或按 Ctrl／Shift 點選多張後再點日期" : "把 ⋮⋮ 拖到日期格；或點 ⋮⋮ 選取後再點日期"); return; }
+  if (!ids.length) { toast(view === "board" ? "把便利貼拖到這一格；也可以在工作詳情設定啟動日" : "把工作拖到這一格，或點工作左側 ⋮⋮ 直接選日期"); return; }
   selectedIds.clear();
   assignDay(ids, cell.dataset.day === "none" ? null : cell.dataset.day);
 });
@@ -4916,7 +5168,10 @@ document.addEventListener("click", e => {
 /* 每次重繪主畫面時一併更新托盤（件數、今天、視圖切換） */
 window.matchMedia("(max-width: 700px)").addEventListener("change", () => { applyDisplaySettings(); renderAll(); });
 const trayOldRenderMain = renderMain;
-renderMain = function() { trayOldRenderMain(); renderTray(); };
+renderMain = function() {
+  trayOldRenderMain(); renderTray();
+  if (assignMenu && !document.querySelector('[data-grip="' + assignMenu.id + '"]')) closeAssignMenu(false);
+};
 window.addEventListener("resize", () => { if (trayVisible()) renderTray(); });
 
 /* ===================== 日曆（週／月） =====================
@@ -4966,14 +5221,17 @@ function calItemHTML(t, day, tk, kw) {
   const done = t.done, carry = done ? 0 : carryDays(t, tk);
   const focus = !done && day === tk && t.focusDate === tk;
   const cls = ["calitem"];
+  const open = !done && expandedCards.has(t.id);
   if (done) cls.push("done");
+  if (open) cls.push("expanded");
   if (carry) cls.push(isOverdue(t) ? "carry over" : "carry");
-  const tip = (t.title || "未命名工作") + (carry ? "\n啟動日 " + fmtDueLong(t.plannedDate) + "，延續第 " + carry + " 天" : "") + (t.dueDate ? "\n截止 " + fmtDueLong(t.dueDate) : "") + (done ? "" : "\n拖曳可排序或改日期");
+  const tip = (t.title || "未命名工作") + (carry ? "\n啟動日 " + fmtDueLong(t.plannedDate) + "，延續第 " + carry + " 天" : "") + (t.dueDate ? "\n截止 " + fmtDueLong(t.dueDate) : "") + (done ? "" : "\n單擊展開子任務、雙擊編輯；拖曳可排序或改日期");
   return '<div class="' + cls.join(" ") + '"' + (done ? "" : ' data-cal="' + t.id + '"') + ' data-open="' + t.id + '" role="button" tabindex="0" style="--nc:' + colorBg(t.color) + '" title="' + esc(tip) + '">'
     + '<button type="button" class="calcheck' + (done ? " done" : "") + '" data-toggle-done="' + t.id + '" aria-label="' + (done ? "標為未完成" : "標為完成") + "「" + esc(t.title) + '」">' + icon("check", 9, 3.5) + "</button>"
     + '<span class="caltitle">' + (focus ? "★ " : "") + highlight(t.title || "未命名工作", kw) + "</span>"
     + (carry ? '<span class="calbadge">第' + carry + "天</span>" : "")
     + (!done && t.dueDate === day ? '<span class="calflag" title="這天截止">⚑</span>' : "")
+    + (open ? '<div class="calsubs">' + expandedSubsHTML(t) + "</div>" : "")
     + "</div>";
 }
 function calCellHTML(day, ctx) {
@@ -5121,14 +5379,17 @@ function listRowHTML(t, tk, kw) {
   const planBtn = t.status === "waiting" ? planButton("follow", t.id, "追蹤日") : displayDay(t, tk) === tk ? "" : planButton("today", t.id, "＋今天");
   return '<li data-row="' + t.id + '"' + (selectedIds.has(t.id) ? ' class="selected"' : "") + ">" + gripHTML(t)
     + '<button type="button" class="roundcheck" style="width:24px;height:24px" data-toggle-done="' + t.id + '" aria-label="標為完成">' + icon("check", 13, 3.5) + "</button>"
+    /* 標題區＋右側子任務（最多 3 個未完成，可直接勾選）；空白處點一下一樣開詳情 */
+    + '<div class="rowbody" data-open="' + t.id + '">'
     + '<button type="button" class="rowmain" data-open="' + t.id + '">'
     + '<span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span>"
     + '<span class="rowmeta"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
     + (t.status === "waiting" ? "<span>· 等待中" + (t.waitingFor ? "：" + esc(t.waitingFor) : "") + (t.followUpDate ? " · 追蹤 " + fmtDue(t.followUpDate) : "") + "</span>" : t.status === "in_progress" ? "<span>· 進行中</span>" : "")
     + (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
     + (t.repeat ? "<span>· " + repeatLabel(t.repeat) + "</span>" : "")
-    + (t.subtasks.length ? "<span>· 子任務 " + t.subtasks.filter(s => s.done).length + "/" + t.subtasks.length + "</span>" : "")
-    + '</span></button><div class="rowright">' + planBtn + startMarkHTML(t)
+    + '</span></button>'
+    + (t.subtasks.length ? todaySubsHTML(t) : "")
+    + '</div><div class="rowright">' + planBtn + startMarkHTML(t)
     + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '">' + icon("alarm", 11) + " " + (today ? "今天" : fmtDue(t.dueDate)) + (over ? " 逾期" : "") + "</span>" : "")
     + "</div></li>";
 }
@@ -5197,6 +5458,221 @@ if (migratedFromLegacy) {
 } else if (!readOnly && !localStorage.getItem(LS_STATE)) {
   saveState();
 }
+/* ===== 便利貼與日曆項目：單擊展開子任務、再單擊收合、雙擊開詳情 ===== */
+const expandedCards = new Set();
+function expandedSubsHTML(t) {
+  return t.subtasks.length ? todaySubsHTML(t, true) : '<p class="xsub-empty">沒有子任務 · 雙擊開啟編輯</p>';
+}
+let cardClick = { timer: null, id: null, toggledAt: 0 };
+function toggleCardExpand(id) {
+  if (expandedCards.has(id)) expandedCards.delete(id); else expandedCards.add(id);
+  cardClick.toggledAt = Date.now(); cardClick.id = id;
+  renderMain();
+  const el = document.querySelector('[data-note="' + id + '"],.calitem[data-open="' + id + '"]');
+  if (el) { el.setAttribute("aria-expanded", expandedCards.has(id) ? "true" : "false"); el.focus({ preventScroll: true }); }
+}
+/* 單擊延遲一下再展開，若接著第二下（雙擊）就改開詳情 */
+function cardClicked(e, id) {
+  if (e.detail >= 2) {
+    const pending = cardClick.timer != null;
+    clearTimeout(cardClick.timer); cardClick.timer = null;
+    // 慢一點的雙擊：第一下已經展開／收合了，先還原再開詳情
+    if (!pending && cardClick.id === id && Date.now() - cardClick.toggledAt < 500) {
+      if (expandedCards.has(id)) expandedCards.delete(id); else expandedCards.add(id);
+      cardClick.toggledAt = 0;
+    }
+    openDrawer(id);
+    return;
+  }
+  clearTimeout(cardClick.timer);
+  cardClick.timer = setTimeout(() => { cardClick.timer = null; toggleCardExpand(id); }, 220);
+}
+const xOldNoteCard = noteCardHTML;
+noteCardHTML = function(t, kw) {
+  let h = xOldNoteCard(t, kw);
+  const open = expandedCards.has(t.id) && !t.done;
+  h = h.replace('role="button" data-note="', 'role="button" aria-expanded="' + open + '" title="單擊展開子任務、雙擊編輯" data-note="');
+  if (!open) return h;
+  h = h.replace('class="note', 'class="note expanded');
+  const i = h.lastIndexOf("</article>");
+  return h.slice(0, i) + '<div class="note-xsubs">' + expandedSubsHTML(t) + "</div>" + h.slice(i);
+};
+/* 日曆項目：攔下原本「單擊就開詳情」 */
+document.addEventListener("click", e => {
+  if (view !== "calendar" || rowJustDragged) return;
+  const item = e.target.closest && e.target.closest(".calitem[data-open]");
+  if (!item || e.target.closest("button,input,a")) return;
+  e.stopPropagation(); e.preventDefault();
+  cardClicked(e, Number(item.dataset.open));
+}, true);
+document.addEventListener("keydown", e => {
+  const item = e.target.closest && e.target.closest(".calitem[data-open]");
+  if (!item || e.target !== item) return;
+  if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); openDrawer(Number(item.dataset.open)); }
+  else if (e.key === " ") { e.preventDefault(); e.stopPropagation(); toggleCardExpand(Number(item.dataset.open)); }
+}, true);
+
+/* ===== 搜尋欄＝指令面板（合併原 Ctrl+K）=====
+   打字：立即篩選目前畫面；下方建議依序為「篩選」、符合的工作、符合的指令。
+   ↑↓ 選擇、Enter 執行（沒選就只是篩選）、Esc 收起／再按清除。 */
+let searchSug = { open: false, idx: -1, items: [] };
+function searchSugItems(q) {
+  const kw = q.trim().toLowerCase();
+  const items = [];
+  if (kw) items.push({ group: "篩選", kind: "filter", label: "在目前畫面篩選「" + q.trim() + "」", hint: "Enter" });
+  if (kw) {
+    state.tasks.filter(t => (t.title + " " + t.detail + " " + t.category + " " + t.subtasks.map(s => s.text).join(" ")).toLowerCase().includes(kw))
+      .sort((a, b) => (a.done - b.done) || (b.updatedAt - a.updatedAt)).slice(0, 6)
+      .forEach(t => items.push({ group: "工作", kind: "task", label: t.title || "未命名工作", hint: quadrantOf(t.quadrant).title + (t.done ? " · 已完成" : ""), color: colorBg(t.color), run: () => openDrawer(t.id) }));
+  }
+  const cmds = paletteItems(q).filter(it => it.group !== "工作");
+  (kw ? cmds.slice(0, 8) : cmds.filter(c => c.group === "常用動作" || c.group === "切換視圖").slice(0, 10))
+    .forEach(c => items.push(Object.assign({ kind: "cmd" }, c)));
+  return items;
+}
+function renderSearchSug() {
+  const inp = document.getElementById("search");
+  let box = document.getElementById("searchsug");
+  if (!searchSug.open || !inp) {
+    if (box) box.remove();
+    if (inp) { inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); }
+    return;
+  }
+  const q = inp.value;
+  searchSug.items = searchSugItems(q);
+  if (searchSug.idx >= searchSug.items.length) searchSug.idx = searchSug.items.length - 1;
+  if (!box) {
+    box = document.createElement("ul");
+    box.id = "searchsug"; box.className = "searchsug plist"; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "搜尋建議");
+    box.addEventListener("mousedown", e => e.preventDefault()); // 點選時不讓搜尋欄失焦
+    document.body.appendChild(box);
+  }
+  let last = "", h = "";
+  searchSug.items.forEach((it, i) => {
+    if (it.group !== last) { last = it.group; h += '<li class="pgroup" role="presentation">' + esc(last) + "</li>"; }
+    h += '<li role="option" id="sug-' + i + '" data-sug="' + i + '"' + (i === searchSug.idx ? ' class="sel" aria-selected="true"' : ' aria-selected="false"') + ">"
+      + (it.color ? '<span class="dot" style="background:' + it.color + '"></span>' : "")
+      + "<span>" + (it.kind === "filter" ? esc(it.label) : highlight(it.label, q.trim())) + "</span>"
+      + (it.hint ? '<span class="pk">' + esc(it.hint) + "</span>" : "") + "</li>";
+  });
+  box.innerHTML = h || '<li class="pgroup">找不到符合的項目</li>';
+  if (!q.trim()) box.insertAdjacentHTML("afterbegin", '<li class="pgroup sughelp" role="presentation">輸入關鍵字篩選目前畫面，或找工作、找指令</li>');
+  inp.setAttribute("aria-expanded", "true");
+  if (searchSug.idx >= 0) inp.setAttribute("aria-activedescendant", "sug-" + searchSug.idx); else inp.removeAttribute("aria-activedescendant");
+  // 定位在搜尋欄下方，超出畫面就往內收（html 有縮放，style 值要除以 zoom）
+  const z = uiZoom(), r = inp.getBoundingClientRect(), w = Math.min(380, innerWidth - 16);
+  const left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+  box.style.left = left / z + "px"; box.style.top = (r.bottom + 6) / z + "px"; box.style.width = w / z + "px";
+  const sel = box.querySelector(".sel"); if (sel) sel.scrollIntoView({ block: "nearest" });
+}
+function openSearchSug() { searchSug.open = true; searchSug.idx = -1; renderSearchSug(); }
+function closeSearchSug() { if (!searchSug.open) return; searchSug.open = false; searchSug.idx = -1; renderSearchSug(); }
+function runSearchSug(i) {
+  const it = searchSug.items[i];
+  const inp = document.getElementById("search");
+  if (!it || it.kind === "filter") { closeSearchSug(); return; }
+  // 開工作或執行指令時清掉關鍵字，避免畫面殘留篩選
+  closeSearchSug();
+  if (inp) { inp.value = ""; inp.blur(); }
+  search = ""; renderMain();
+  it.run();
+}
+(() => {
+  const inp = document.getElementById("search");
+  inp.addEventListener("focus", () => { if (!searchSug.open) openSearchSug(); });
+  inp.addEventListener("input", () => { searchSug.open = true; searchSug.idx = -1; renderSearchSug(); });
+  inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== inp) closeSearchSug(); }, 120));
+  inp.addEventListener("keydown", e => {
+    if (e.isComposing) return;
+    const n = searchSug.items.length;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); e.stopPropagation();
+      if (!searchSug.open) { openSearchSug(); return; }
+      if (!n) return;
+      searchSug.idx = e.key === "ArrowDown" ? (searchSug.idx + 1) % n : (searchSug.idx <= 0 ? n - 1 : searchSug.idx - 1);
+      renderSearchSug();
+    } else if (e.key === "Enter") {
+      e.preventDefault(); e.stopPropagation();
+      if (searchSug.open && searchSug.idx >= 0) runSearchSug(searchSug.idx); else closeSearchSug();
+    } else if (e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation();
+      if (searchSug.open) closeSearchSug();
+      else if (inp.value) { inp.value = ""; search = ""; renderMain(); }
+      else inp.blur();
+    }
+  });
+  document.addEventListener("click", e => {
+    const li = e.target.closest && e.target.closest("#searchsug [data-sug]");
+    if (li) { runSearchSug(Number(li.dataset.sug)); return; }
+    if (searchSug.open && !e.target.closest("#searchsug") && e.target !== inp && !e.target.closest(".searchwrap")) closeSearchSug();
+  });
+  window.addEventListener("resize", () => { if (searchSug.open) renderSearchSug(); });
+})();
+
+/* 子任務拖曳排序：抓把手上下拖，放開後依畫面順序存檔；把手上 Alt+↑/↓ 也可移動 */
+let subSort = null;
+function commitSubOrder(ids) {
+  const t = taskById(drawerId);
+  if (!t) return;
+  const byId = new Map(t.subtasks.map(s => [s.id, s]));
+  const next = ids.map(id => byId.get(id)).filter(Boolean);
+  t.subtasks.forEach(s => { if (!ids.includes(s.id)) next.push(s); });
+  if (next.every((s, i) => s === t.subtasks[i])) return;
+  updateTask(drawerId, { subtasks: next }, { undoLabel: "排序子任務" });
+}
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest && e.target.closest("[data-subgrip]");
+  if (!g || e.button > 0) return;
+  const item = g.closest(".subitem"), list = item && item.parentElement;
+  if (!list) return;
+  e.preventDefault();
+  subSort = { item, list, startY: e.clientY, moved: false, pid: e.pointerId };
+  try { g.setPointerCapture(e.pointerId); } catch (_) {}
+});
+document.addEventListener("pointermove", e => {
+  if (!subSort || e.pointerId !== subSort.pid) return;
+  const s = subSort;
+  if (!s.moved) {
+    if (Math.abs(e.clientY - s.startY) < 4) return;
+    s.moved = true;
+    s.item.classList.add("subdrag");
+    s.list.classList.add("sorting");
+    document.body.classList.add("subsorting");
+  }
+  const items = Array.from(s.list.querySelectorAll(":scope > .subitem"));
+  // 依游標位置找出應插入的位置（以各列中線為界）；即時移動該列
+  let target = items[items.length - 1].nextElementSibling; // 預設放到最後（新增列之前）
+  for (const el of items) {
+    if (el === s.item) continue;
+    const r = el.getBoundingClientRect();
+    if (e.clientY < r.top + r.height / 2) { target = el; break; }
+  }
+  if (target !== s.item && s.item.nextElementSibling !== target) s.list.insertBefore(s.item, target);
+});
+function endSubSort(e, cancel) {
+  if (!subSort || (e && e.pointerId !== subSort.pid)) return;
+  const s = subSort; subSort = null;
+  document.body.classList.remove("subsorting");
+  s.list.classList.remove("sorting");
+  s.item.classList.remove("subdrag");
+  if (!s.moved) return;
+  if (cancel) { renderDrawer(); return; }
+  commitSubOrder(Array.from(s.list.querySelectorAll(":scope > .subitem")).map(el => el.dataset.subid));
+}
+document.addEventListener("pointerup", e => endSubSort(e, false));
+document.addEventListener("pointercancel", e => endSubSort(e, true));
+document.addEventListener("keydown", e => {
+  const g = e.target.closest && e.target.closest("[data-subgrip]");
+  if (!g || !e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault(); e.stopPropagation();
+  const t = taskById(drawerId); if (!t) return;
+  const ids = t.subtasks.map(x => x.id), sid = g.dataset.subgrip, i = ids.indexOf(sid), j = i + (e.key === "ArrowUp" ? -1 : 1);
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  ids.splice(i, 1); ids.splice(j, 0, sid);
+  commitSubOrder(ids);
+  const ng = document.querySelector('[data-subgrip="' + CSS.escape(sid) + '"]'); if (ng) ng.focus();
+}, true);
+
 ensureDailySnapshot();
 loadPomo();
 pomo.focusTaskId = null;
