@@ -790,6 +790,24 @@ body.tray-open .pomowrap{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) + 1
 .listmore .spacer{flex:1}
 .rows li.donerow .rowtitle{text-decoration:line-through;color:var(--dim)}
 @media(max-width:700px){.chip.donechip{margin-left:0}.listbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex-basis:100%}.listbar .chips .chip{flex-shrink:0}}
+
+/* 今天：日期安排與延續整理 */
+.carry-entry{margin-left:auto;font-weight:600}.carry-tools{padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-alt);position:sticky;top:0;z-index:3}.carry-toolhead,.carry-toolactions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.carry-toolhead{margin-bottom:8px;font-size:12px}.carry-toolactions{font-size:12px}.carry-toolactions .btn{min-height:30px}.carry-all,.carry-choice{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.carry-choice{flex-direction:column;flex-shrink:0;font-size:10px;color:var(--accent);min-width:30px}.carry-choice input,.carry-all input{accent-color:var(--accent);width:17px;height:17px;cursor:pointer}.carry-not-eligible{font-size:10px;color:var(--dim);max-width:30px;flex-shrink:0;line-height:1.4}.tgroup.important .tglabel small{letter-spacing:0;line-height:1.6}.am-current{margin:0;padding:4px 12px 8px;color:var(--dim);font-size:11px}.today-row .startmark.carry{color:var(--dim)}
+/* 追蹤是日期提示，與可執行的工作卡片分開 */
+.caltrack{display:block;width:100%;text-align:left;color:#0369a1;background:color-mix(in srgb,#0369a1 7%,var(--surface));border-left:2px solid #0369a1;border-radius:4px;padding:5px 6px;font-size:11px;line-height:1.5;margin-top:4px;white-space:normal;overflow-wrap:anywhere}.caltrack:hover{background:color-mix(in srgb,#0369a1 14%,var(--surface))}.caltrack-ghost{color:var(--dim)}.calcount{white-space:normal;line-height:1.35;min-width:0}.calhead{flex-wrap:wrap}.caltrack:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){.carry-tools{padding:10px;top:0}.carry-toolhead .lite-muted{width:100%}.carry-toolactions .btn{min-height:38px}.carry-toolactions .carry-all{width:100%}.carry-entry{font-size:11px}.caltrack{min-height:32px}.tprog{white-space:normal}.tglabel{flex-wrap:wrap}}
+
+
+/* 搜尋沿用標頭入口，維持單一主要點擊動作 */
+.sug-result{display:block;flex:1;min-width:0;overflow-wrap:anywhere}.sug-result small{display:block;font-size:11px;color:var(--dim);font-weight:400;line-height:1.5;margin-top:3px;white-space:normal}.sug-result .sug-reason{font-size:10px}.searchsug li[role=option]{align-items:flex-start}.search-status{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-alt);font-size:12px}.search-status span{overflow-wrap:anywhere}.search-status .btn{margin-left:auto}.search-status small{width:100%;color:var(--dim)}
+.sub-action-menu{position:relative;flex-shrink:0}.sub-action-menu summary{list-style:none;font-size:20px;width:30px;text-align:center;cursor:pointer}.sub-action-menu summary::-webkit-details-marker{display:none}.sub-action-menu[open]{z-index:5}.sub-action-items{position:absolute;right:0;top:100%;background:var(--surface);border:1px solid var(--border);box-shadow:0 8px 22px #0002;border-radius:10px;min-width:160px;padding:6px;display:grid;gap:4px}.sub-action-items button{font-size:12px;padding:9px 10px;text-align:left;border-radius:6px}.sub-action-items button:hover{background:var(--surface-alt)}.sub-action-items span{padding:8px}
+.split-links{border-top:1px solid var(--border);margin-top:12px;padding-top:12px;font-size:13px}.split-links h4{font-size:13px;margin:0 0 8px}.split-link-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}.split-link-row>button:first-child{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere;line-height:1.5}.split-link-row small{display:block;color:var(--dim);font-size:11px;margin-top:3px}.split-origin{border:1px solid var(--border);background:var(--surface-alt);padding:9px 12px;border-radius:10px;margin:8px 0 14px;font-size:12px;line-height:1.6}.split-origin button{text-decoration:underline;text-underline-offset:3px}.split-pending{color:var(--dim);font-size:12px;margin:8px 0;line-height:1.6}.split-form{display:grid;gap:12px}.split-form label{font-size:13px;display:grid;gap:6px}.split-form .checkline{display:flex;align-items:center}.split-form input[type=checkbox]{accent-color:var(--accent)}.split-form .grid2{align-items:start}.split-error{color:var(--danger);font-size:12px}.ss-all-results .rows{margin-top:10px}.ss-resulthead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 4px}
+@media(max-width:700px){.search-status{padding:8px 10px}.sub-action-items button{min-height:40px}.split-form .grid2{grid-template-columns:1fr}.split-link-row{flex-wrap:wrap}.split-link-row .btn{min-height:36px}.split-origin{font-size:12px}.sug-result small{font-size:11px}}
+
+
+.recovery-history{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.recovery-history button{min-height:26px;padding:3px 7px;border:1px solid var(--border);border-radius:8px;font-size:11px}.recovery-banner{background:var(--surface-alt);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}.recovery-banner[hidden]{display:none}.recovery-banner strong{flex:1;min-width:180px}.recovery-banner .btn{min-height:30px}.trash-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 16px}.trash-row{display:flex;gap:12px;padding:14px;border:1px solid var(--border);background:var(--surface);border-radius:12px;margin:8px 0;align-items:flex-start}.trash-info{flex:1;min-width:0;overflow-wrap:anywhere}.trash-info b{font-size:14px}.trash-info p{font-size:12px;color:var(--dim);line-height:1.6;margin:5px 0}.trash-actions{display:flex;gap:6px;flex-wrap:wrap}.recovery-form{display:grid;gap:12px;font-size:13px}.recovery-form label{display:grid;gap:6px}.recovery-form .checkline{display:flex}.recovery-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);padding:12px;font-size:12px}.conflict-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px}.conflict-card h4{font-size:13px;margin:0 0 10px}.conflict-values{display:grid;grid-template-columns:1fr 1fr;gap:10px}.conflict-values pre{font-family:inherit;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:var(--surface-alt);padding:9px;border-radius:8px}.conflict-choice{width:100%;margin-top:8px}.recovery-error{color:var(--danger);font-size:12px}.recovery-trash-entry{margin-left:auto}.trash-count{color:var(--dim);font-size:12px}.recovery-status-note{font-size:11px;color:var(--dim)}
+@media(max-width:700px){.trash-row{flex-wrap:wrap}.trash-actions{width:100%}.trash-actions .btn{min-height:38px}.conflict-values{grid-template-columns:1fr}.recovery-history button{min-height:30px}.recovery-banner{padding:8px 10px}.recovery-banner .btn{min-height:36px}}
+
 </style>
 </head>
 <body>
@@ -1162,6 +1180,8 @@ function normalizeTask(t) {
     waitingItem: cleanStr(t.waitingItem, "", 1000),
     followUpLog: normalizeTracking(t.followUpLog),
     noteIds: Array.isArray(t.noteIds) ? uniq(t.noteIds.filter(Number.isSafeInteger)) : [],
+    splitFrom: normalizeSplitRef(t.splitFrom),
+    splitChildren: normalizeSplitChildren(t.splitChildren),
     category: String(t.category == null ? "" : t.category).trim().slice(0, 30),
     estMinutes: normalizeEst(t.estMinutes),
     repeat: repeat,
@@ -1339,11 +1359,11 @@ function buildWeeklyReport(tasks, opts) {
   if (upcoming.length) sections.push("\n" + h("未來 7 天到期（" + upcoming.length + "）") + "\n" + upcoming.map(t => line(t, "截止 " + fmtKey(t.dueDate))).join("\n"));
   return sections.join("\n");
 }
-function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], notes: [], templates: [], savedViews: [], noteColorIdx: 0, pomodoroLog: [] }; }
+function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], notes: [], templates: [], savedViews: [], trash: [], deletionMarks: [], syncMeta: {}, noteColorIdx: 0, pomodoroLog: [] }; }
 /* 接受：v2 內部狀態 {settings,tasks,notes,templates}、v2 匯出檔 {settings,data:{tasks,notes,templates}}、v1 純陣列 */
 function normalizeState(raw) {
   if (Array.isArray(raw)) {
-    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, notes: [], savedViews: [], templates: [], noteColorIdx: 0, pomodoroLog: [] };
+    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, notes: [], savedViews: [], trash: [], deletionMarks: [], syncMeta: {}, templates: [], noteColorIdx: 0, pomodoroLog: [] };
   }
   if (!raw || typeof raw !== "object") throw new Error("資料格式不正確");
   const data = raw.data && typeof raw.data === "object" ? raw.data : raw;
@@ -1355,6 +1375,9 @@ function normalizeState(raw) {
     notes: notes,
     templates: normalizeTemplateList(data.templates),
     savedViews: normalizeViews(data.savedViews),
+    trash: normalizeTrash(data.trash),
+    deletionMarks: normalizeDeletionMarks(data.deletionMarks),
+    syncMeta: normalizeSyncMeta(raw.syncMeta || data.syncMeta),
     noteColorIdx: clampInt(data.noteColorIdx != null ? data.noteColorIdx : notes.length, 0, 1e9, notes.length),
     pomodoroLog: normalizePomoLog(data.pomodoroLog)
   };
@@ -1402,22 +1425,8 @@ function loadState() {
   }
   return stateFromSeed();
 }
-function saveState() {
-  if (readOnly) return false;
-  try {
-    localStorage.setItem(LS_STATE, JSON.stringify(state));
-    if (storageError) { storageError = null; renderBanner(); }
-    scheduleFileSync();
-    renderWorkStatus();
-    return true;
-  } catch (e) {
-    console.error("儲存失敗", e);
-    storageError = "無法儲存資料：" + (isQuotaError(e) ? "瀏覽器儲存空間已滿" : "瀏覽器拒絕寫入") + "。請立即到「設定 → 資料」匯出 JSON 備份。";
-    renderBanner();
-    renderWorkStatus();
-    return false;
-  }
-}
+function saveState() { return recoverySave(); }
+
 /* ---------- 本機檔案自動存檔（File System Access API + IndexedDB） ---------- */
 const fileSync = { handle: null, name: "", ready: false, lastSaved: null, timer: null };
 function openFsDb() {
@@ -1464,6 +1473,8 @@ async function initFileSync() {
   renderWorkStatus();
 }
 async function writeSyncFileNow(silent) {
+  await flushRecoveryWrites();
+  if(recovery.conflicts || recovery.external || recovery.error) { if(!silent)toast("請先處理頁面差異或儲存錯誤，再更新同步檔"); return false; }
   if (!fileSync.handle || !fileSync.ready) return false;
   try {
     const writable = await fileSync.handle.createWritable();
@@ -1508,7 +1519,7 @@ async function bindSyncFile(existing) {
       const txt = await file.text();
       if (txt.trim()) {
         const parsed = parseImportText(txt);
-        modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes || parsed.savedViews) ? "merge" : "settingsOnly", filename: handle.name, error: "" };
+        modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes || parsed.savedViews || parsed.trash || parsed.deletionMarks) ? "merge" : "settingsOnly", filename: handle.name, error: "" };
         renderModal();
         toast("已綁定「" + handle.name + "」，請確認是否合併現有內容");
         return;
@@ -1536,7 +1547,7 @@ async function reauthSyncFile() {
         const parsed = parseImportText(txt);
         const tDiff = parsed.tasks ? mergeTaskLists(state.tasks, parsed.tasks).stats : { added: 0, updated: 0 };
         const nDiff = parsed.notes ? mergeNoteLists(state.notes, parsed.notes).stats : { added: 0, updated: 0 };
-        if (tDiff.added + tDiff.updated + nDiff.added + nDiff.updated > 0 || (parsed.savedViews||[]).some(v=>{const old=state.savedViews.find(x=>x.id===v.id);return !old||v.updatedAt>old.updatedAt;})) {
+        if (tDiff.added + tDiff.updated + nDiff.added + nDiff.updated > 0 || recoveryImportHasChanges(parsed) || (parsed.savedViews||[]).some(v=>{const old=state.savedViews.find(x=>x.id===v.id);return !old||v.updatedAt>old.updatedAt;})) {
           modal = { kind: "import", parsed: parsed, mode: "merge", filename: fileSync.name, error: "" };
           renderWorkStatus(); renderModal();
           toast("偵測到同步檔有新內容，請確認合併");
@@ -1557,7 +1568,7 @@ async function reloadFromSyncFile() {
     if (perm !== "granted") { toast("未取得讀取權限", { type: "error" }); return; }
     const file = await fileSync.handle.getFile();
     const parsed = parseImportText(await file.text());
-    modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes || parsed.savedViews) ? "merge" : "settingsOnly", filename: fileSync.name, error: "" };
+    modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes || parsed.savedViews || parsed.trash || parsed.deletionMarks) ? "merge" : "settingsOnly", filename: fileSync.name, error: "" };
     renderModal();
   } catch (e) { toast("讀取失敗：" + (e.message || e), { type: "error" }); }
 }
@@ -1623,20 +1634,12 @@ function ensureDailySnapshot() {
 /* ---------- 復原 ---------- */
 const undoStack = [];
 function pushUndo(label) {
-  undoStack.push({ label: label, state: clone(state) });
-  if (undoStack.length > MAX_UNDO) undoStack.shift();
+  redoStack.length=0;
+  undoStack.push({label,state:clone(state)});
+  if(undoStack.length>MAX_UNDO)undoStack.shift();
 }
-function undo() {
-  const entry = undoStack.pop();
-  if (!entry) { toast("沒有可以復原的動作"); return; }
-  state = entry.state;
-  applyDisplaySettings();
-  saveState();
-  if (drawerId != null && !taskById(drawerId)) drawerId = null;
-  selectedIds.clear();
-  renderAll();
-  toast("已復原：" + entry.label);
-}
+function undo(){travelHistory(undoStack,redoStack,"復原");}
+function redo(){travelHistory(redoStack,undoStack,"重做");}
 
 /* ===================== 快速新增語法解析 ===================== */
 const WEEKDAY_TOKEN = { "日": 0, "天": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6 };
@@ -1699,7 +1702,7 @@ function parseQuickAdd(text, defaultQuadrant, now) {
 function buildExport(opts) {
   const out = { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString() };
   if (opts.settings) out.settings = clone(state.settings);
-  if (opts.data) out.data = { savedViews: clone(state.savedViews), tasks: clone(state.tasks), notes: clone(state.notes), templates: clone(state.templates), noteColorIdx: state.noteColorIdx, pomodoroLog: clone(state.pomodoroLog) };
+  if (opts.data) out.data = { trash: clone(state.trash), deletionMarks: clone(state.deletionMarks), savedViews: clone(state.savedViews), tasks: clone(state.tasks), notes: clone(state.notes), templates: clone(state.templates), noteColorIdx: state.noteColorIdx, pomodoroLog: clone(state.pomodoroLog) };
   return out;
 }
 function parseImportText(text) {
@@ -1713,10 +1716,11 @@ function parseImportText(text) {
   if (!raw || typeof raw !== "object") throw new Error("JSON 內容必須是物件或陣列");
   if (raw.app != null && raw.app !== APP_ID) throw new Error("這不是工作看板的檔案（app = " + String(raw.app).slice(0, 40) + "）");
   if (typeof raw.schemaVersion === "number" && raw.schemaVersion > SCHEMA_VERSION) throw new Error("這個檔案來自較新版本的工作看板，請先更新程式");
-  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) || Array.isArray(raw.notes) || Array.isArray(raw.templates) || Array.isArray(raw.savedViews) ? raw : null);
+  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) || Array.isArray(raw.notes) || Array.isArray(raw.templates) || Array.isArray(raw.savedViews) || Array.isArray(raw.trash) || Array.isArray(raw.deletionMarks) ? raw : null);
   if (data && data.tasks != null && !Array.isArray(data.tasks)) throw new Error("data.tasks 必須是陣列");
   if (data && data.notes != null && !Array.isArray(data.notes)) throw new Error("data.notes 必須是陣列");
   if (data && data.savedViews != null && !Array.isArray(data.savedViews)) throw new Error("data.savedViews 必須是陣列");
+  ["trash","deletionMarks"].forEach(k=>{if(data && data[k]!=null && !Array.isArray(data[k]))throw new Error("data."+k+" 必須是陣列");});
   const hasSettings = !!(raw.settings && typeof raw.settings === "object" && !Array.isArray(raw.settings));
   if (!hasSettings && !data) throw new Error("檔案裡找不到設定或工作內容");
   const r = data && data.tasks ? normalizeTaskList(data.tasks, false) : null;
@@ -1729,6 +1733,8 @@ function parseImportText(text) {
     notes: notes,
     templates: templates,
     savedViews: data && Array.isArray(data.savedViews) ? normalizeViews(data.savedViews) : null,
+    trash: data && Array.isArray(data.trash) ? normalizeTrash(data.trash) : null,
+    deletionMarks: data && Array.isArray(data.deletionMarks) ? normalizeDeletionMarks(data.deletionMarks) : null,
     pomodoroLog: data ? normalizePomoLog(data.pomodoroLog) : [],
     skipped: r ? r.skipped : 0
   };
@@ -1884,6 +1890,7 @@ function createTask(fields, undoLabel) {
 }
 function updateTask(id, patch, opts) {
   opts = opts || {};
+  redoStack.length=0;
   const t = taskById(id);
   if (!t) return;
   if (!opts.skipUndo) pushUndo(opts.undoLabel || "修改「" + t.title + "」");
@@ -2003,6 +2010,7 @@ function executeDeleteRepeat(id, scope) {
       ? "刪除「" + t.title + "」及後續重複（" + delIds.length + " 筆）"
       : "僅刪除此筆「" + t.title + "」";
   pushUndo(label);
+  rememberSplitDeletedNames(delIds);
   let spawned = null;
   /* 若只刪除未完成的當前這一期，且同系列尚無更晚的未完成期數，則自動跳到下一期 */
   if (scope === "one" && !t.done && t.repeat) {
@@ -2027,6 +2035,7 @@ function deleteTasks(ids) {
   if (!targets.length) return;
   const label = targets.length === 1 ? "刪除「" + targets[0].title + "」" : "刪除 " + targets.length + " 件工作";
   pushUndo(label);
+  rememberSplitDeletedNames(ids);
   state.tasks = state.tasks.filter(t => !idSet.has(t.id));
   if (drawerId != null && idSet.has(drawerId)) drawerId = null;
   ids.forEach(id => selectedIds.delete(id));
@@ -2104,7 +2113,7 @@ function closeDrawer() {
   drawerColorPick = false;
   const t = taskById(drawerId);
   /* 如果是按「＋新增」開出來卻完全沒填標題與內容的空白草稿，關閉時直接清掉 */
-  if (t && !t.title.trim() && !t.detail.trim() && !t.subtasks.length && !t.dueDate && !t.category) {
+  if (t && !t.title.trim() && !t.detail.trim() && !t.subtasks.length && !t.splitChildren.length && !t.splitFrom && !t.dueDate && !t.category) {
     state.tasks = state.tasks.filter(x => x.id !== drawerId);
     saveState();
   }
@@ -2228,7 +2237,7 @@ function handleImportFile(file) {
   reader.onload = () => {
     try {
       const parsed = parseImportText(String(reader.result));
-      const defaultMode = (parsed.tasks || parsed.notes || parsed.savedViews) ? "merge" : "settingsOnly";
+      const defaultMode = (parsed.tasks || parsed.notes || parsed.savedViews || parsed.trash || parsed.deletionMarks) ? "merge" : "settingsOnly";
       modal = { kind: "import", parsed: parsed, mode: defaultMode, filename: file.name, error: "" };
       renderModal();
     } catch (e) {
@@ -2241,6 +2250,7 @@ function handleImportFile(file) {
 function executeImport() {
   if (!modal || modal.kind !== "import" || !modal.parsed) return;
   const p = clone(modal.parsed), mode = modal.mode;
+  prepareRecoveryImport(p,mode);
   if(mode === "merge") remapNoteLinks(p);
   createSnapshot("匯入前自動備份");
   pushUndo("匯入 " + modal.filename);
@@ -2286,12 +2296,14 @@ function executeImport() {
     if(p.savedViews) { p.savedViews.forEach(v=>{ const i=state.savedViews.findIndex(x=>x.id===v.id); if(i<0) state.savedViews.push(v); else if(v.updatedAt>state.savedViews[i].updatedAt) state.savedViews[i]=v; }); }
     summary = parts.join("；") || "已套用設定與常用清單";
   }
+  finishRecoveryImport(p,mode);
   drawerId = null; selectedIds.clear();
   modal = null;
   applyDisplaySettings();
   saveState();
+  resetRecoveryHistory();
   renderAll();
-  toast("匯入完成：" + summary, { actionLabel: "復原", onAction: undo });
+  toast("匯入完成：" + summary + "（操作歷史已重設，可從匯入前快照找回）");
 }
 function restoreSnapshotAt(at) {
   const snap = readSnapshots().find(s => s.at === at);
@@ -2300,17 +2312,20 @@ function restoreSnapshotAt(at) {
   pushUndo("還原快照");
   readOnly = false; corruptRaw = null; loadNotice = null;
   state = normalizeState(snap.state);
+  recovery.skipCapture=true; recovery.allowRestore=true;
+  resetRecoveryHistory();
   drawerId = null; selectedIds.clear();
   modal = null;
   applyDisplaySettings();
   saveState();
   renderAll();
-  toast("已還原至 " + fmtDateTime(snap.at) + " 的快照", { actionLabel: "復原", onAction: undo });
+  toast("已還原至 " + fmtDateTime(snap.at) + " 的快照（操作歷史已重設，還原前資料已另存快照）");
 }
 function clearAllData() {
   createSnapshot("清空前自動備份");
   pushUndo("清空全部資料");
   state = emptyState();
+  recovery.skipCapture=true; recovery.allowRestore=true;
   drawerId = null; selectedIds.clear(); maxQuad = null;
   modal = null;
   applyDisplaySettings();
@@ -2459,7 +2474,7 @@ function renderBanner() {
 function searchedTasks() {
   const kw = search.trim().toLowerCase();
   if (!kw) return state.tasks;
-  return state.tasks.filter(t => (t.title + " " + t.detail + " " + t.category + " " + t.subtasks.map(s => s.text).join(" ")).toLowerCase().includes(kw));
+  return findWorkMatches(kw).map(x=>x.task);
 }
 function renderHeader() {
   rememberView();
@@ -2675,6 +2690,8 @@ function archiveHTML(searched, kw) {
   return h + "</div>";
 }
 function renderMain() {
+  if(view !== "list") searchAllWork=false;
+  syncCarrySelection();
   const kw = search.trim();
   const searched = searchedTasks();
   const visible = searched.filter(t => !t.done && !t.inbox);
@@ -2685,6 +2702,7 @@ function renderMain() {
   const oldScroll = main.scrollTop;
   const oldQuadScroll = Array.from(main.querySelectorAll("[data-qbody]")).map(el => [el.dataset.qbody, el.scrollTop]);
   main.innerHTML = h;
+  renderSearchStatus();
   main.scrollTop = oldScroll;
   oldQuadScroll.forEach(([id, top]) => { const el = main.querySelector('[data-qbody="' + id + '"]'); if (el) el.scrollTop = top; });
   if (inlineAddQuad) {
@@ -2789,7 +2807,9 @@ function renderDrawer() {
     + t.subtasks.map(s =>
       '<div class="subitem" data-subid="' + esc(s.id) + '">' + (t.subtasks.length > 1 ? '<span class="grip subgrip" data-subgrip="' + esc(s.id) + '" role="button" tabindex="0" title="拖曳排序（或 Alt+↑↓）" aria-label="拖曳排序子任務「' + esc(s.text) + '」"></span>' : "") + '<button type="button" class="roundcheck' + (s.done ? " done" : "") + '" style="width:20px;height:20px" data-dsub-toggle="' + esc(s.id) + '" aria-label="切換子任務完成">' + icon("check", 11, 3.5) + "</button>"
       + '<input class="' + (s.done ? "done" : "") + '" data-dsub-text="' + esc(s.id) + '" value="' + esc(s.text) + '" maxlength="300" />'
-      + '<button type="button" class="iconbtn" data-dsub-del="' + esc(s.id) + '" aria-label="移除子任務">' + icon("x", 14) + "</button></div>"
+      + '<details class="sub-action-menu"><summary class="iconbtn" aria-label="子任務操作：'+esc(s.text)+'">⋯</summary><div class="sub-action-items">'
+      + (!s.done ? '<button type="button" data-ss="split-open" data-id="'+t.id+'" data-sid="'+esc(s.id)+'">升為獨立工作</button>' : '<span class="lite-muted">已完成，還原後可拆分</span>')
+      + '<button type="button" data-dsub-del="'+esc(s.id)+'">刪除子任務</button></div></details></div>'
     ).join("")
     + '<div class="row" style="margin-top:4px"><input id="d-newsub" class="finput" style="flex:1" placeholder="輸入子任務，按 Enter 加入" maxlength="300" />'
     + '<button type="button" class="btn sm" data-drawer="addsub">加入</button></div></div></div>'
@@ -3007,6 +3027,7 @@ function settingsPaneHTML(tab) {
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd> 或 <kbd>/</kbd></td><td>搜尋欄：打字篩選目前畫面，也可直接開啟工作或執行指令（週報、匯出、主題、密度…）</td></tr>"
     + "<tr><td><kbd>1</kbd> ~ <kbd>5</kbd></td><td>切換視圖（今天／日曆／收件匣／象限／清單）</td></tr>"
     + "<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>復原上一個動作</td></tr>"
+    + "<tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd>／<kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>重做剛復原的動作（文字輸入中保留原生操作）</td></tr>"
     + "<tr><td><kbd>Shift</kbd> / <kbd>Ctrl</kbd> + 點擊便利貼</td><td>多選工作以批次移動、完成或刪除</td></tr>"
     + "<tr><td><kbd>Esc</kbd></td><td>關閉面板、對話框或取消放大</td></tr>"
     + "<tr><td><kbd>?</kbd></td><td>開啟此說明</td></tr>"
@@ -3021,7 +3042,7 @@ function importModalHTML() {
       + '<p class="desc" style="margin-top:12px">支援工作看板 v2 的 JSON 檔（含設定與內容）以及 v1 舊版備份檔。</p>';
   } else {
     const p = m.parsed;
-    const hasData = !!(p.tasks || p.notes || p.savedViews);
+    const hasData = !!(p.tasks || p.notes || p.savedViews || p.trash || p.deletionMarks);
     const previewMerge = p.tasks ? mergeTaskLists(state.tasks, p.tasks).stats : null;
     body = '<p class="desc" style="margin:0 0 12px">檔案：<b>' + esc(m.filename) + "</b>（" + (p.kind === "legacy" ? "舊版 v1 備份格式" : "v2 格式") + "）</p>"
       + '<div class="statgrid">'
@@ -3059,6 +3080,7 @@ function paletteItems(q) {
     { group: "常用動作", id: "cmd:import", label: "匯入 JSON⋯", hint: "", run: () => openImportPicker() },
     { group: "常用動作", id: "cmd:settings", label: "開啟設定中心", hint: "", run: () => openSettings("general") },
     { group: "常用動作", id: "cmd:undo", label: "復原上一個動作", hint: "Ctrl+Z", run: () => undo() },
+    { group: "常用動作", id: "cmd:redo", label: "重做剛復原的動作", hint: "Ctrl+Shift+Z / Ctrl+Y", run: () => redo() },
     { group: "常用動作", id: "cmd:keys", label: "查看快捷鍵與語法說明", hint: "?", run: () => openSettings("shortcuts") },
     ...VIEWS.map((v, i) => ({ group: "切換視圖", id: "view:" + v.id, label: "切換到「" + v.label + "」", hint: String(i + 1), run: () => { view = v.id; renderAll(); } })),
     ...LAYOUTS.map(l => ({ group: "顯示設定", id: "lay:" + l.id, label: "布局：" + l.label, hint: state.settings.display.layout === l.id ? "目前" : "", run: () => { state.settings.display.layout = l.id; saveState(); renderAll(); } })),
@@ -3233,6 +3255,7 @@ function closeNoteModal() {
 /* 編輯筆記：只更新欄位與 updatedAt，絕不影響 openCount / lastOpenedAt */
 function updateNote(id, patch, opts) {
   opts = opts || {};
+  if(Object.keys(patch).some(k=>!["openCount","lastOpenedAt"].includes(k)))redoStack.length=0;
   const n = noteById(id);
   if (!n) return;
   if (!opts.skipUndo) pushUndo(opts.undoLabel || "編輯筆記");
@@ -3513,7 +3536,7 @@ function addSettingsCategory() {
 /* 全域點擊委派 */
 document.addEventListener("click", e => {
   let el;
-  if (e.target.closest('[data-plan], [data-plan-date], [data-plan-replace], [data-lite]')) return;
+  if (e.target.closest('[data-plan], [data-plan-date], [data-plan-replace], [data-lite], [data-flow], [data-ss], [data-safe], [data-carry-select]')) return;
   /* 常駐筆記板 */
   if ((el = e.target.closest("[data-notes]"))) {
     const act = el.getAttribute("data-notes");
@@ -3972,6 +3995,7 @@ document.addEventListener("keydown", e => {
   if (e.target && e.target.id === "s-newcat" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); addSettingsCategory(); return; }
   if (e.target && e.target.id === "drawer-title" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.blur(); return; }
 
+  if(!inInput && (e.ctrlKey||e.metaKey) && ((e.key.toLowerCase()==="z"&&e.shiftKey)||e.key.toLowerCase()==="y")) { e.preventDefault();redo();return; }
   /* 跨狀態全域快捷鍵 */
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
@@ -4398,19 +4422,20 @@ document.addEventListener("click", e => {
 function todayRow(t, kind, index) {
   const next = t.nextAction || (t.subtasks.find(s => !s.done) || {}).text || "";
   const isFocus = kind === "focus";
-  const draggable = kind === "focus" || kind === "today" || kind === "important";
+  const draggable = !carryMode && (kind === "focus" || kind === "today" || kind === "important");
   const carry = carryDays(t);
   let actions = "";
   if (kind === "waiting") actions = planButton("followed", t.id, "已追蹤", true) + planButton("resume", t.id, "恢復") + planButton("done", t.id, "完成");
   else if (kind === "suggest") actions = planButton("today", t.id, "＋今天", true) + planButton("priority", t.id, "★重點");
-  else if (kind === "important") actions = planButton("today", t.id, "＋今天", true) + planButton("priority", t.id, "★重點") + planButton("schedule", t.id, "改日期");
+  else if (kind === "important") actions = planButton("today", t.id, "＋今天", true) + planButton("priority", t.id, "★重點") + planButton("schedule", t.id, "分派日期");
   else if (!t.done) {
     actions = planButton(isFocus ? "demote" : "priority", t.id, isFocus ? "取消重點" : "★重點")
-      + planButton("schedule", t.id, "改日期")
-      + planButton("unschedule", t.id, "移出今天");
+      + planButton("schedule", t.id, "分派日期");
     if (isFocus && index > 0) actions += planButton("up", t.id, "↑");
   }
-  const check = kind === "waiting" || kind === "suggest" ? ""
+  const cleaning = carryMode && (kind === "focus" || kind === "today");
+  if(cleaning) actions = "";
+  const check = cleaning ? (isCarryTask(t) ? '<label class="carry-choice"><input type="checkbox" data-carry-select="'+t.id+'"'+(carrySelected.has(t.id)?' checked':'')+' aria-label="選取整理「'+esc(t.title)+'」" /><span>選取</span></label>' : '<span class="carry-not-eligible" title="今天啟動，不參與延續整理">今日啟動</span>') : kind === "waiting" || kind === "suggest" ? ""
     : '<button type="button" class="roundcheck' + (t.done ? " done" : "") + '" style="width:22px;height:22px" data-toggle-done="' + t.id + '" aria-label="' + (t.done ? "標為未完成" : "標為完成") + '">' + icon("check", 12, 3.5) + "</button>";
   return '<article class="today-row' + (isFocus ? " is-focus" : "") + (t.done ? " is-done" : "") + (selectedIds.has(t.id) ? " selected" : "") + '" '
     + (isFocus ? 'data-focus-row="' + t.id + '" ' : "") + 'data-plan-row="' + t.id + '">'
@@ -4449,22 +4474,26 @@ focusHTML = function(visible, kw) {
   const suggestions = visible.filter(t => isActionable(t) && !t.plannedDate && !importantIds.has(t.id) && t.quadrant === "q2")
     .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order));
 
-  const totalToday = openCount + completed.length;
+  const arrangedDone=completed.filter(t=>!!t.plannedDate);
+  const arrangedOpen=focusOpen.length+todayOpen.length;
+  const totalToday=arrangedOpen+arrangedDone.length;
+  const carries=carryItems(kw);
+  const carryBar=carryMode ? carryToolbarHTML(carries) : "";
   let h = '<div class="today-wrap">';
   h += '<div class="today-grid"><div class="today-col">';
   h += '<section class="today-card"><div class="today-chead"><h3>今日清單</h3>'
-    + '<span class="tbadge">' + openCount + " 件待辦</span>"
+    + '<span class="tbadge">' + arrangedOpen + " 件已安排</span>"
     + '<span class="thint">拖曳左側握把調整順序</span>'
-    + (totalToday ? '<span class="tprog" title="今天完成 ' + completed.length + " / " + totalToday + ' 件"><i style="--p:' + Math.round(completed.length / totalToday * 100) + '%"></i>完成 ' + completed.length + "/" + totalToday + "</span>" : "")
-    + "</div>";
+    + (totalToday ? '<span class="tprog" title="只計算有啟動日的工作，不含重要未排或追蹤提醒"><i style="--p:' + Math.round(arrangedDone.length / totalToday * 100) + '%"></i>今日安排完成 ' + arrangedDone.length + "/" + totalToday + "</span>" : "")
+    + (carryMode ? '<button class="tlink" data-flow="cleanup-end">結束整理</button>' : "") + "</div>" + carryBar;
   h += '<div class="tgroup" data-today-group="focus"><div class="tglabel">★ 重點 <span>' + focus.length + "/3</span></div>"
     + (focusOpen.length ? focusOpen.map((t, i) => todayRow(t, "focus", i)).join("") : '<div class="tgempty">點「★重點」或把工作拖到這裡（最多 3 件）</div>')
     + "</div>";
-  h += '<div class="tgroup" data-today-group="today"><div class="tglabel">今天要做 <span>' + todayOpen.length + "</span></div>"
+  h += '<div class="tgroup" data-today-group="today"><div class="tglabel">今天要做 <span>' + todayOpen.length + "</span>" + (!carryMode && carries.length ? '<button class="tlink carry-entry" data-flow="cleanup-start">延續 ' + carries.length + " 件 · 整理</button>" : "") + "</div>"
     + (todayOpen.length ? todayOpen.map(t => todayRow(t, "today")).join("") : '<div class="tgempty">今天還沒有安排工作。從右側「建議安排」加入，或在象限、清單把工作拖到分派托盤的「今天」。<button type="button" class="tlink" data-plan="pick">到清單挑選 →</button></div>')
     + "</div>";
   if (important.length) {
-    h += '<div class="tgroup important" data-today-group="important"><div class="tglabel">! 重要未排 <span>' + important.length + "</span><small>第一象限、已逾期或今天到期</small></div>"
+    h += '<div class="tgroup important" data-today-group="important"><div class="tglabel">! 重要未排 <span>' + important.length + "</span><small>尚未排入今天，可直接處理或安排日期</small></div>"
       + important.map(t => todayRow(t, "important")).join("") + "</div>";
   }
   if (completed.length) {
@@ -4509,8 +4538,8 @@ function planningModalHTML() {
     title='快速記錄';body='<div class="capture-form"><label class="flabel" for="capture-text">記下一句話，或貼上多行工作</label><textarea class="finput" id="capture-text" placeholder="例如：準備會議資料 明天 #行政"></textarea><label class="checkline"><input type="checkbox" id="capture-parse" checked /> 辨識日期、分類與狀態（取消可保留原文）</label><div id="capture-preview" class="capture-preview" aria-live="polite">Enter 儲存；Shift＋Enter 換行；Esc 關閉。</div><button class="btn primary" data-plan="capture-save">存入收件匣</button><p id="capture-result" class="plan-sub" role="status"></p></div>';
   } else if(modal.kind==='schedule') {
     const t=taskById(modal.id); if(!t)return '';
-    title=modal.field==='followUpDate'?'改追蹤日':'改日期';
-    body='<p>'+esc(t.title)+'</p><p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改啟動日，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週',dateKey(addDays(new Date(),7))],['取消安排','']].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><button class="btn primary" data-plan="date-save">儲存日期</button>';
+    title=modal.field==='followUpDate'?'改追蹤日':'分派日期';
+    body='<p>'+esc(modal.ids ? '分派 '+modal.ids.length+' 件延續工作' : t.title)+'</p>'+(!modal.ids && modal.field==='plannedDate' && t.plannedDate ? '<p class="plan-sub">目前：'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?'，延續至今天':'')+'</p>':'')+'<p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改啟動日，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週',dateKey(addDays(new Date(),7))],[modal.field==='followUpDate'?'取消追蹤日期':'取消日期安排','']].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><button class="btn primary" data-plan="date-save">儲存日期</button>';
   } else {
     title='今日已有三件重點';body='<p class="plan-sub">選擇要替換的重點；原工作仍保留在今天。</p>'+focusTasks(state.tasks).map(t=>'<p><button class="btn" data-plan-replace="'+t.id+'">取代「'+esc(t.title)+'」</button></p>').join('')+'<button class="btn primary" data-plan="priority-other">放入其他今日安排</button>';
   }
@@ -4533,8 +4562,10 @@ function saveCapture() {
 function applyPlanDate(value) {
   if(!modal||modal.kind!=='schedule')return;
   if(value&&!isDateKey(value))return;
-  const {id,field}=modal;closeModal();
-  if(field==='plannedDate'){assignDay([id],value||null,{allowPast:true});return;}
+  const {id,field,ids}=modal;
+  if(ids && value && value<todayKey()){toast('延續工作請分派到今天或未來日期');return;}
+  closeModal();
+  if(field==='plannedDate'){assignDay(ids||[id],value||null,{allowPast:!ids});return;}
   updateTask(id,{[field]:value||null});
 }
 function renderWorkStatus() {
@@ -4697,7 +4728,7 @@ function normalizeTracking(raw){return (Array.isArray(raw)?raw:[]).filter(x=>x&&
 function liteId(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function normalizeViews(raw){const seen=new Set();return (Array.isArray(raw)?raw:[]).filter(x=>x&&typeof x==='object').map(x=>{let id=cleanStr(x.id,'',100)||liteId();if(seen.has(id))id=liteId();seen.add(id);return {id,name:cleanStr(x.name,'常用清單',80),criteria:normalizeLiteCriteria(x.criteria),updatedAt:toMs(x.updatedAt)||Date.now()};});}
 function normalizeLiteCriteria(c){c=c||{};return {filter:LIST_CHIPS.some(x=>x.id===c.filter)?c.filter:'all',category:cleanStr(c.category,'all',100),status:['all','todo','in_progress','waiting'].includes(c.status)?c.status:'all',sort:['due','start','quad','created'].includes(c.sort)?c.sort:'due',due:['all','today','week','next7','none'].includes(c.due)?c.due:'all',planned:['all','today','none'].includes(c.planned)?c.planned:'all',query:cleanStr(c.query,'',500)};}
-function remapNoteLinks(p){const map=new Map();(p.notes||[]).forEach(n=>{const old=state.notes.find(x=>x.id===n.id);if(old&&old.createdAt!==n.createdAt){const prior=n.id;n.id=newTaskId();map.set(prior,n.id);}});(p.tasks||[]).forEach(t=>{t.noteIds=t.noteIds.map(id=>map.get(id)||id);});}
+function remapNoteLinks(p){remapSplitTaskIds(p);const map=new Map();(p.notes||[]).forEach(n=>{const old=state.notes.find(x=>x.id===n.id);if(old&&old.createdAt!==n.createdAt){const prior=n.id;n.id=newTaskId();map.set(prior,n.id);}});(p.tasks||[]).forEach(t=>{t.noteIds=t.noteIds.map(id=>map.get(id)||id);});}
 let liteDue='all',litePlanned='all',activeLiteView=null,liteReturnFocus=null;
 function liteButton(action,label,id){return '<button type="button" class="btn sm" data-lite="'+action+'"'+(id!=null?' data-id="'+esc(id)+'"':'')+'>'+label+'</button>';}
 function liteSelect(id,value,options,label){return '<label>'+label+' <select class="sel" data-lite-select="'+id+'" aria-label="'+label+'">'+options.map(([v,l])=>'<option value="'+v+'"'+(v===value?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';}
@@ -4710,7 +4741,7 @@ function openLite(page,data){liteReturnFocus=document.activeElement;modal={kind:
 function openTracking(id){openLite('tracking',{id});}
 function trackingHtml(t){return '<ul class="lite-log">'+t.followUpLog.slice().reverse().map(x=>'<li><small>'+fmtDateTime(x.at)+' · '+({waiting:'仍在等待',received:'收到回覆',done:'完成'}[x.result])+'</small>'+esc(x.text||'未填紀錄')+'</li>').join('')+'</ul>';}
 function liteModalHtml(){const m=modal,t=taskById(Number(m.id));let title='',body='';
- if(m.page==='tracking'&&t){title='記錄追蹤';body='<div class="lite-form"><p>'+esc(t.title)+'</p><label>等待對象<input id="lite-who" class="finput" maxlength="200" value="'+esc(t.waitingFor)+'" /></label><label>等待事項<input id="lite-what" class="finput" maxlength="1000" value="'+esc(t.waitingItem)+'" /></label><label>結果<select id="lite-result" class="finput"><option value="waiting">仍在等待</option><option value="received">收到回覆，恢復處理</option><option value="done">已完成</option></select></label><label>紀錄（選填）<textarea id="lite-log" class="finput" maxlength="2000"></textarea></label><label>下次追蹤日（仍在等待時使用）<input id="lite-follow" type="date" class="finput" value="'+esc(t.followUpDate||'')+'" /></label>'+liteButton('tracking-save','儲存追蹤',t.id)+'</div>';}
+ if(m.page==='tracking'&&t){title='記錄追蹤';body='<div class="lite-form"><p>'+esc(t.title)+'</p><p class="lite-muted">'+(t.followUpDate?'原追蹤日：'+t.followUpDate+(t.followUpDate<todayKey()?'（待追蹤）':''):'尚未安排追蹤日期')+'</p><label>等待對象<input id="lite-who" class="finput" maxlength="200" value="'+esc(t.waitingFor)+'" /></label><label>等待事項<input id="lite-what" class="finput" maxlength="1000" value="'+esc(t.waitingItem)+'" /></label><label>結果<select id="lite-result" class="finput"><option value="waiting">仍在等待</option><option value="received">收到回覆，恢復處理</option><option value="done">已完成</option></select></label><label>紀錄（選填）<textarea id="lite-log" class="finput" maxlength="2000"></textarea></label><label>下次追蹤日（仍在等待時使用）<input id="lite-follow" type="date" class="finput" value="'+esc(t.followUpDate||'')+'" /></label>'+'<div class="lite-actions">'+liteButton('tracking-save','儲存追蹤',t.id)+'<button type="button" class="btn sm" data-flow="track-date-only" data-id="'+t.id+'">只改追蹤日</button>'+liteButton('task-open','查看工作',t.id)+'</div></div>';}
  else if(m.page==='link-notes'&&t){title='關聯筆記';body='<input id="lite-note-search" class="finput" placeholder="搜尋筆記" aria-label="搜尋可關聯筆記" /><div id="lite-note-options">'+state.notes.map(n=>'<label class="lite-check" data-note-option="'+esc((n.title+' '+n.content).toLowerCase())+'"><input type="checkbox" data-lite-note="'+n.id+'"'+(t.noteIds.includes(n.id)?' checked':'')+' /><span>'+esc(n.title||'未命名筆記')+'</span></label>').join('')+'</div>'+(!state.notes.length?'<p class="lite-muted">筆記板尚無筆記，可先建立再關聯。</p>':'')+'<div class="lite-actions">'+liteButton('links-save','儲存關聯',t.id)+'</div>';}
  else if(m.page==='note-preview'){const n=noteById(Number(m.id));if(n){title=n.title||'未命名筆記';const refs=state.tasks.filter(t=>t.noteIds.includes(n.id));body='<div class="lite-note-preview">'+esc(n.content)+'</div><div class="lite-actions">'+liteButton('note-edit','開啟筆記編輯',n.id)+liteButton('note-copy','複製筆記',n.id)+'</div><p class="lite-muted">關聯工作（'+refs.length+'）</p>'+refs.map(t=>'<p>'+liteButton('task-open',esc(t.title||'未命名工作'),t.id)+'</p>').join('');}}
  else if(m.page==='note-delete'){const n=noteById(Number(m.id));title='刪除有關聯的筆記';body='<p>「'+esc(n?n.title:'')+'」正在被以下工作使用。刪除後會一併解除關聯，工作仍保留。</p>'+state.tasks.filter(t=>t.noteIds.includes(Number(m.id))).map(t=>'<p>'+esc(t.title)+'</p>').join('')+liteButton('note-delete-confirm','確認刪除筆記',m.id);}
@@ -4828,7 +4859,7 @@ function assignDay(ids, day, opts) {
   const skipped = tasks.filter(t => !canSchedule(t));
   /* 拖到「今天」時，延續中的工作已經在今天，不改寫啟動日；詳情面板明確指定日期（allowPast）則照設定 */
   const changes = t => {
-    if (!day) return !!t.plannedDate;
+    if (!day) return !!t.plannedDate || !!t.focusDate;
     if (t.inbox) return true;
     if (t.plannedDate === day) return false;
     return opts.allowPast || displayDay(t, tk) !== day;
@@ -4846,18 +4877,23 @@ function assignDay(ids, day, opts) {
     if (day) {
       t.plannedDate = day; t.planOrder = order++; t.planOrderDay = day;
       if (t.inbox) { t.inbox = false; fromInbox.push(t); }
-    } else t.plannedDate = null;
+    } else { t.plannedDate = null; t.planOrderDay = null; t.focusDate = null; }
     if (t.focusDate && day !== tk) t.focusDate = null;
     t.updatedAt = now;
   });
+  targets.forEach(t=>carrySelected.delete(t.id));
   saveState();
   renderAll();
-  let msg = day ? "已排到 " + (day === tk ? "今天" : fmtDayShort(day)) : "已清除啟動日";
+  let msg = day ? "已分派到 " + (day === tk ? "今天" : fmtDayShort(day)) : "已取消日期安排";
   if (targets.length > 1) msg += "（" + targets.length + " 件）";
   const late = day ? targets.filter(t => t.dueDate && t.dueDate < day) : [];
   if (late.length) msg += " · 晚於截止日" + (targets.length === 1 ? " " + fmtDue(late[0].dueDate) : " " + late.length + " 件");
   if (fromInbox.length) msg += " · 已移出收件匣";
   if (skipped.length) msg += " · 略過 " + skipped.length + " 件（等待中或已完成）";
+  if(!day) {
+    const stillImportant=targets.filter(isImportantUnplanned);
+    if(stillImportant.length) msg += targets.length===1 ? "；因重要或已到期，仍列於重要未排" : "；其中 "+stillImportant.length+" 件仍列於重要未排";
+  } else msg += " · 截止日保持不變";
   const one = fromInbox.length === 1 && targets.length === 1;
   toast(msg, one ? { actionLabel: "改象限", onAction: () => openDrawer(fromInbox[0].id) } : { actionLabel: "復原", onAction: undo });
 }
@@ -4928,9 +4964,10 @@ function openAssignMenu(id, anchor) {
   const title = ids.length > 1 ? "分派 " + ids.length + " 件工作" : "分派「" + (t.title || "未命名工作") + "」";
   el.setAttribute("aria-label", title);
   el.innerHTML = '<div class="am-head">' + esc(title.length > 22 ? title.slice(0, 21) + "…」" : title) + "</div>"
+    + (ids.length===1 && t.plannedDate ? '<p class="am-current">'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?' · 延續至今天':'')+'</p>' : '')
     + days.map(([k, label]) => '<button type="button" role="menuitem" data-am-day="' + k + '"' + (k === cur ? ' class="cur" aria-current="date"' : "") + ">" + label + (k === cur ? '<span class="am-ck">✓</span>' : "") + "</button>").join("")
     + '<label class="am-pick" role="none"><span>其他日期</span><input type="date" role="menuitem" data-am-input="1" min="' + tk + '" aria-label="選擇其他日期" value="' + (cur && !days.some(x => x[0] === cur) ? cur : "") + '"></label>'
-    + (ids.some(x => (taskById(x) || {}).plannedDate) ? '<button type="button" role="menuitem" class="am-clear" data-am-day="none">清除啟動日</button>' : "");
+    + (ids.some(x => (taskById(x) || {}).plannedDate) ? '<button type="button" role="menuitem" class="am-clear" data-am-day="none">取消日期安排</button>' : "");
   document.body.appendChild(el);
   assignMenu = { ids, id };
   // 定位：⋮⋮ 右側，超出畫面就往內收（html 有縮放，style 值要除以 zoom）
@@ -5053,7 +5090,7 @@ function toggleRowSelect(id) {
   renderMain(); renderBatchBar();
 }
 document.addEventListener("pointerdown", e => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || (view === "focus" && carryMode)) return;
   const grip = e.target.closest && e.target.closest("[data-grip]");
   /* 日曆項目：整張可拖（勾選框除外）；觸控時保留捲動，改用詳情面板改日期 */
   const chip = !grip && view === "calendar" && e.pointerType !== "touch" && e.target.closest && !e.target.closest("button,input") ? e.target.closest("[data-cal]") : null;
@@ -5239,7 +5276,10 @@ function calCellHTML(day, ctx) {
   const open = past ? [] : calOpenList(day, tk).filter(ctx.matches);
   const done = (ctx.doneBy.get(day) || []).filter(ctx.matches);
   const ghosts = (ctx.ghostBy.get(day) || []).filter(ctx.matches);
-  const dues = (ctx.dueBy.get(day) || []).filter(ctx.matches);
+  const tracking = (ctx.trackingBy.get(day) || []).filter(ctx.matches);
+  const trackingGhosts = (ctx.trackingGhostBy.get(day) || []).filter(ctx.matches);
+  const mergedDueIds = new Set(tracking.concat(trackingGhosts).filter(t=>t.dueDate===day).map(t=>t.id));
+  const dues = (ctx.dueBy.get(day) || []).filter(ctx.matches).filter(t=>!mergedDueIds.has(t.id));
   const cls = ["calcell"];
   if (past) cls.push("past");
   if (day === tk) cls.push("today");
@@ -5250,26 +5290,30 @@ function calCellHTML(day, ctx) {
   const items = open.map(t => calItemHTML(t, day, tk, ctx.kw)).concat(done.map(t => calItemHTML(t, day, tk, ctx.kw)));
   const extras = ghosts.map(t => '<button type="button" class="calghost" data-open="' + t.id + '" title="啟動日在這天，尚未完成，已延續到今天">↪ ' + esc(t.title || "未命名工作") + "（延續中）</button>")
     .concat(dues.map(t => '<button type="button" class="caldue" data-open="' + t.id + '" title="這天截止">⚑ 截止：' + esc(t.title || "未命名工作") + "</button>"));
-  const all = items.concat(extras);
+  const all = items.concat(tracking.map(t=>calendarTrackingHTML(t,day,tk)), extras, trackingGhosts.map(t=>'<button type="button" class="calghost caltrack-ghost" data-flow="calendar-track" data-id="'+t.id+'" title="追蹤尚未處理，已提示於今天">↪ '+esc(t.title||"未命名工作")+'（追蹤待處理）'+(t.dueDate===day?' · ⚑ 截止':'')+'</button>'));
   const limit = ctx.month && !expanded ? CAL_MONTH_LIMIT : Infinity;
   const addRow = calAddDay === day ? '<input id="cal-add-input" class="calinput" data-cal-add="' + day + '" maxlength="500" placeholder="新增工作，Enter 儲存" autocomplete="off" />' : "";
   const head = '<div class="calhead"><span class="calwd">' + WEEK_LABELS[wd] + '</span><span class="caldate">' + (ctx.month ? d.getDate() : fmtDue(day)) + "</span>"
-    + (open.length ? '<span class="calcount">' + open.length + " 件</span>" : '<span class="calcount"></span>')
+    + '<span class="calcount">'+calendarDayCount(open.length,tracking.length)+"</span>"
     + (past ? "" : '<button type="button" class="caladd" data-cal-addbtn="' + day + '" title="在這天新增工作" aria-label="在 ' + fmtDayShort(day) + ' 新增工作">' + icon("plus", 13) + "</button>") + "</div>";
   const list = '<div class="callist">' + all.slice(0, limit).join("") + addRow
     + (all.length > limit ? '<button type="button" class="calmore" data-cal-more="' + day + '">＋' + (all.length - limit) + " 件</button>" : "") + "</div>";
-  const pop = expanded && ctx.month ? '<div class="calpop" role="dialog" aria-label="' + fmtDayShort(day) + ' 的工作"><div class="calhead"><span class="calwd">' + WEEK_LABELS[wd] + '</span><span class="caldate">' + fmtDue(day) + '</span><span class="calcount">' + open.length + " 件</span>"
+  const pop = expanded && ctx.month ? '<div class="calpop" role="dialog" aria-label="' + fmtDayShort(day) + ' 的工作"><div class="calhead"><span class="calwd">' + WEEK_LABELS[wd] + '</span><span class="caldate">' + fmtDue(day) + '</span><span class="calcount">' + calendarDayCount(open.length,tracking.length) + "</span>"
     + '<button type="button" class="caladd" data-cal-close="1" aria-label="收起">' + icon("x", 13) + '</button></div><div class="callist">' + all.join("") + addRow + "</div></div>" : "";
   return '<div class="' + cls.join(" ") + '" data-cal-day="' + day + '">' + head + (pop ? '<div class="callist"></div>' + pop : list) + "</div>";
 }
 function calendarHTML(kw) {
   const tk = todayKey(), anchor = keyToDate(calAnchor), month = calMode === "month";
   const matchIds = kw ? new Set(searchedTasks().map(x => x.id)) : null;
-  const ctx = { tk, kw, month, monthKey: calAnchor.slice(0, 7), matches: t => !matchIds || matchIds.has(t.id), doneBy: new Map(), ghostBy: new Map(), dueBy: new Map() };
+  const ctx = { tk, kw, month, monthKey: calAnchor.slice(0, 7), matches: t => !matchIds || matchIds.has(t.id), doneBy: new Map(), ghostBy: new Map(), dueBy: new Map(), trackingBy: new Map(), trackingGhostBy: new Map() };
   const push = (m, k, t) => { if (!m.has(k)) m.set(k, []); m.get(k).push(t); };
   state.tasks.forEach(t => {
     if (t.inbox) return;
     if (t.done) { const dd = displayDay(t, tk); if (dd) push(ctx.doneBy, dd, t); return; }
+    if (t.status === "waiting" && t.followUpDate) {
+      push(ctx.trackingBy, t.followUpDate < tk ? tk : t.followUpDate, t);
+      if(t.followUpDate < tk) push(ctx.trackingGhostBy, t.followUpDate, t);
+    }
     if (canSchedule(t) && t.plannedDate && t.plannedDate < tk) push(ctx.ghostBy, t.plannedDate, t);
     if (t.dueDate && (!canSchedule(t) || displayDay(t, tk) !== t.dueDate)) push(ctx.dueBy, t.dueDate, t);
   });
@@ -5448,8 +5492,227 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-goto-overdue]")) { view = "list"; listFilter = "overdue"; activeLiteView = null; listCategory = "all"; liteDue = "all"; litePlanned = "all"; listStatus = "all"; selectedIds.clear(); rememberView(); renderAll(); return; }
 });
 
+/* ===== 今天語意、延續整理及日曆追蹤 ===== */
+// Cleanup is temporary UI state. It never creates copies or writes a "reviewed" flag.
+let carryMode=false;
+const carrySelected=new Set();
+function isCarryTask(t){return !!t&&!t.inbox&&isActionable(t)&&!!t.plannedDate&&t.plannedDate<todayKey();}
+function carryItems(kw){const list=kw?searchedTasks():state.tasks;return list.filter(isCarryTask);}
+function isImportantUnplanned(t){return isActionable(t)&&!t.plannedDate&&(t.quadrant==='q1'||!!t.dueDate&&t.dueDate<=todayKey());}
+function syncCarrySelection(){
+  if(view!=='focus'){carryMode=false;carrySelected.clear();return;}
+  const ids=new Set(carryItems(search.trim()).map(t=>t.id));
+  carrySelected.forEach(id=>{if(!ids.has(id))carrySelected.delete(id);});
+  if(!ids.size)carryMode=false;
+}
+function carryToolbarHTML(items){
+  return '<div class="carry-tools" role="region" aria-label="延續工作整理"><div class="carry-toolhead"><b>整理延續工作</b><span class="lite-muted">選取框只用於整理，不代表完成</span></div><div class="carry-toolactions"><label class="carry-all"><input type="checkbox" data-flow="cleanup-all"'+(items.length&&carrySelected.size===items.length?' checked':'')+' />選取'+(search.trim()?'搜尋結果中的':'全部')+'延續工作（'+items.length+'）</label><span aria-live="polite">已選 '+carrySelected.size+' 件</span><button type="button" class="btn sm" data-flow="cleanup-keep"'+(!carrySelected.size?' disabled':'')+'>保留今天</button><button type="button" class="btn sm" data-flow="cleanup-schedule"'+(!carrySelected.size?' disabled':'')+'>分派日期 ▾</button><button type="button" class="btn sm" data-flow="cleanup-cancel"'+(!carrySelected.size?' disabled':'')+'>取消日期安排</button></div></div>';
+}
+function calendarDayCount(work,tracking){return (work?work+' 件工作':'')+(work&&tracking?' · ':'')+(tracking?tracking+' 項追蹤':'');}
+function calendarTrackingHTML(t,day,tk){
+  const late=t.followUpDate<tk,detail=[t.waitingFor,t.waitingItem||t.title].filter(Boolean).join(' · ')||'未命名工作';
+  const label=(late?'↩ 待追蹤':'↩ 追蹤')+(t.dueDate===day?' · ⚑ 截止':'')+'：'+detail+(late?' · 原定 '+fmtDue(t.followUpDate):'');
+  return '<button type="button" class="caltrack" data-flow="calendar-track" data-id="'+t.id+'" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+esc(label)+'</button>';
+}
+function openCarrySchedule(){
+  const ids=Array.from(carrySelected).filter(id=>isCarryTask(taskById(id)));if(!ids.length)return;
+  scheduleTask(ids[0],'plannedDate');modal.ids=ids;renderModal();
+  const date=document.getElementById('plan-date');if(date){date.value='';date.min=todayKey();date.focus();}
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('[data-flow]');if(!el)return;
+  const action=el.dataset.flow;
+  if(action==='cleanup-all')return; // native checkbox state is read in change
+  if(action==='cleanup-start'){carryMode=true;carrySelected.clear();selectedIds.clear();closeAssignMenu(false);renderMain();renderBatchBar();const first=document.querySelector('[data-carry-select]');if(first)first.focus();}
+  else if(action==='cleanup-end'){carryMode=false;carrySelected.clear();renderMain();}
+  else if(action==='cleanup-keep'){const count=carrySelected.size;carryMode=false;carrySelected.clear();renderMain();toast('已保留 '+count+' 件在今天，原啟動日與重點保持不變');}
+  else if(action==='cleanup-schedule')openCarrySchedule();
+  else if(action==='cleanup-cancel'){const ids=Array.from(carrySelected).filter(id=>isCarryTask(taskById(id)));if(ids.length)assignDay(ids,null);}
+  else if(action==='calendar-track'){const t=taskById(Number(el.dataset.id));if(t&&!t.done&&t.status==='waiting')openTracking(t.id);}
+  else if(action==='track-date-only'){
+    const t=taskById(Number(el.dataset.id)),input=document.getElementById('lite-follow');if(!t||!input)return;
+    if(input.value&&!isDateKey(input.value)){toast('請選擇有效的追蹤日期');return;}
+    const date=input.value||null;closeModal();updateTask(t.id,{followUpDate:date},{undoLabel:'只改追蹤日'});toast(date?'已更改追蹤日，未新增聯繫紀錄':'已取消追蹤日期，工作仍保留於等待中',{actionLabel:'復原',onAction:undo});
+  }
+});
+document.addEventListener('change',e=>{
+  const input=e.target;
+  if(input.dataset.flow==='cleanup-all'){
+    carrySelected.clear();if(input.checked)carryItems(search.trim()).forEach(t=>carrySelected.add(t.id));renderMain();
+  }else if(input.hasAttribute('data-carry-select')){
+    const id=Number(input.dataset.carrySelect);if(!isCarryTask(taskById(id)))return;
+    if(input.checked)carrySelected.add(id);else carrySelected.delete(id);
+    renderMain();const restored=document.querySelector('[data-carry-select="'+id+'"]');if(restored)restored.focus();
+  }
+});
+// Read-only tracking controls are buttons, never draggable work cards or completion boxes.
+document.addEventListener('keydown',e=>{
+  if(carryMode&&view==='focus'&&e.key==='Escape'&&!modal&&drawerId==null&&!notesOpen){carryMode=false;carrySelected.clear();renderMain();}
+},true);
+
+/* ===== 操作歷史、刪除救援與同來源多頁協調 ===== */
+function normalizeSyncMeta(raw){const r=raw&&typeof raw==='object'?raw:{};return {revision:cleanStr(r.revision,'',100),writer:cleanStr(r.writer,'',100),at:toMs(r.at)||0};}
+function recordKey(kind,item){return kind+':'+item.id+':'+item.createdAt;}
+function normalizeDeletionMarks(raw){const out=new Map();(Array.isArray(raw)?raw:[]).forEach(x=>{if(!x||!['task','note'].includes(x.kind)||!Number.isSafeInteger(x.id)||!toMs(x.createdAt)||!toMs(x.at))return;const r={kind:x.kind,id:x.id,createdAt:toMs(x.createdAt),at:toMs(x.at),op:x.op==='restored'?'restored':'deleted',purged:!!x.purged};const key=recordKey(r.kind,r),old=out.get(key);if(!old||r.at>old.at)out.set(key,r);});return Array.from(out.values());}
+function normalizeTrash(raw){const out=new Map();(Array.isArray(raw)?raw:[]).forEach(x=>{if(!x||!['task','note'].includes(x.kind)||!x.payload)return;const payload=x.kind==='task'?normalizeTask(x.payload):normalizeNote(x.payload);if(!payload)return;const r={kind:x.kind,payload,deletedAt:toMs(x.deletedAt)||Date.now(),batch:cleanStr(x.batch,'',100),label:cleanStr(x.label,'刪除',500),noteRefs:Array.isArray(x.noteRefs)?x.noteRefs.filter(y=>y&&Number.isSafeInteger(y.id)&&toMs(y.createdAt)).map(y=>({id:y.id,createdAt:toMs(y.createdAt)})):[]};const key=recordKey(r.kind,payload),old=out.get(key);if(!old||r.deletedAt>old.deletedAt)out.set(key,r);});return Array.from(out.values());}
+function mergeMarks(a,b){return normalizeDeletionMarks((a||[]).concat(b||[]));}
+function mergeTrash(a,b){return normalizeTrash((a||[]).concat(b||[]));}
+function applyDeletionMarks(target){
+  const marks=new Map((target.deletionMarks||[]).map(x=>[recordKey(x.kind,x),x]));
+  target.tasks=target.tasks.filter(x=>{const m=marks.get(recordKey('task',x));return !m||m.op!=='deleted';});
+  target.notes=target.notes.filter(x=>{const m=marks.get(recordKey('note',x));return !m||m.op!=='deleted';});
+  target.trash=(target.trash||[]).filter(x=>{const m=marks.get(recordKey(x.kind,x.payload));return !m||m.op==='deleted'&&!m.purged;});
+  return target;
+}
+const redoStack=[];
+const recovery={base:null,previous:null,writer:liteId(),latest:null,running:false,promise:Promise.resolve(),seq:0,clock:0,error:null,conflicts:null,remote:null,skipCapture:false,allowRestore:false,travel:false,external:false,needsRender:false,draftKey:'',savedDraft:null,replaying:false};
+function nextRecoveryTime(){recovery.clock=(state.deletionMarks||[]).reduce((n,m)=>Math.max(n,m.at+1),Math.max(Date.now(),recovery.clock+1));return recovery.clock;}
+function initRecovery(){recovery.base=clone(state);recovery.previous=clone(state);recovery.draftKey='paperboard-protected-draft:'+recovery.writer;try{const key=sessionStorage.getItem('paperboard-last-draft');const raw=key&&localStorage.getItem(key);if(raw)recovery.savedDraft={key,...JSON.parse(raw)};}catch(e){} }
+function resetRecoveryHistory(){undoStack.length=0;redoStack.length=0;}
+function setDeletionMark(target,kind,item,op,purged){const key=recordKey(kind,item);const at=(target.deletionMarks||[]).reduce((n,m)=>Math.max(n,m.at+1),nextRecoveryTime());recovery.clock=at;target.deletionMarks=(target.deletionMarks||[]).filter(x=>recordKey(x.kind,x)!==key);target.deletionMarks.push({kind,id:item.id,createdAt:item.createdAt,op,at,purged:!!purged});}
+function collectRecoveryChanges(){
+  const prev=recovery.previous;if(!prev)return;
+  const wantedTrash=clone(state.trash||[]);
+  state.deletionMarks=mergeMarks(prev.deletionMarks,state.deletionMarks);
+  if(recovery.travel){
+    state.trash=wantedTrash;
+    [['task','tasks'],['note','notes']].forEach(([kind,key])=>{
+      const active=new Set(state[key].map(x=>recordKey(kind,x))),before=new Set(prev[key].map(x=>recordKey(kind,x)));
+      prev[key].filter(x=>!active.has(recordKey(kind,x))).forEach(x=>setDeletionMark(state,kind,x,'deleted',!wantedTrash.some(e=>recordKey(e.kind,e.payload)===recordKey(kind,x))));
+      state[key].filter(x=>!before.has(recordKey(kind,x))).forEach(x=>{setDeletionMark(state,kind,x,'restored');x.updatedAt=nextRecoveryTime();});
+    });
+    wantedTrash.forEach(e=>setDeletionMark(state,e.kind,e.payload,'deleted',false));
+    (prev.trash||[]).filter(e=>!wantedTrash.some(x=>recordKey(x.kind,x.payload)===recordKey(e.kind,e.payload))&&!(e.kind==='task'?state.tasks:state.notes).some(x=>recordKey(e.kind,x)===recordKey(e.kind,e.payload))).forEach(e=>setDeletionMark(state,e.kind,e.payload,'deleted',true));
+  }else state.trash=mergeTrash(prev.trash,state.trash);
+  if(!recovery.skipCapture&&!recovery.travel){
+    const batch=liteId(),label=(undoStack[undoStack.length-1]||{}).label||'刪除';
+    [['task','tasks'],['note','notes']].forEach(([kind,key])=>{
+      const active=new Set(state[key].map(x=>recordKey(kind,x)));
+      prev[key].filter(x=>!active.has(recordKey(kind,x))).forEach(item=>{
+        if(kind==='task'&&!item.title.trim()&&!item.detail.trim()&&!item.subtasks.length&&!item.splitChildren.length)return;
+        if(kind==='note'&&!item.title.trim()&&!item.content.trim()&&!prev.tasks.some(t=>t.noteIds.includes(item.id)))return;
+        const deletedAt=nextRecoveryTime(),entry={kind,payload:clone(item),deletedAt,batch,label,noteRefs:kind==='note'?prev.tasks.filter(t=>t.noteIds.includes(item.id)).map(t=>({id:t.id,createdAt:t.createdAt})):[]};
+        state.trash=state.trash.filter(x=>recordKey(x.kind,x.payload)!==recordKey(kind,item));state.trash.push(entry);setDeletionMark(state,kind,item,'deleted');
+      });
+    });
+  }
+  if(recovery.allowRestore||recovery.travel){
+    [['task','tasks'],['note','notes']].forEach(([kind,key])=>{const old=new Set(prev[key].map(x=>recordKey(kind,x)));state[key].forEach(item=>{const mark=state.deletionMarks.find(m=>recordKey(m.kind,m)===recordKey(kind,item));if(!old.has(recordKey(kind,item))&&mark&&mark.op==='deleted'){setDeletionMark(state,kind,item,'restored');item.updatedAt=nextRecoveryTime();}});});
+  }
+  applyDeletionMarks(state);recovery.skipCapture=false;recovery.allowRestore=false;recovery.travel=false;
+}
+function travelHistory(from,to,verb){
+  if(recovery.conflicts||recovery.external){toast('請先處理另一頁的更新，再使用復原或重做');return;}
+  const entry=from.pop();if(!entry){toast('沒有可以'+verb+'的動作');return;}
+  to.push({label:entry.label,state:clone(state)});if(to.length>MAX_UNDO)to.shift();
+  state=clone(entry.state);recovery.travel=true;applyDisplaySettings();saveState();if(drawerId!=null&&!taskById(drawerId))drawerId=null;selectedIds.clear();renderAll();toast('已'+verb+'：'+entry.label,{actionLabel:verb==='復原'?'重做':'復原',onAction:verb==='復原'?redo:undo});
+}
+function safeEqual(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function safetyRead(){const raw=localStorage.getItem(LS_STATE);return raw?normalizeState(JSON.parse(raw)):null;}
+function recoverySave(){
+  if(readOnly)return false;
+  collectRecoveryChanges();recovery.previous=clone(state);
+  recovery.latest={seq:++recovery.seq,local:clone(state),base:clone(recovery.base||state)};
+  if(recovery.conflicts){protectRecoveryDraft();renderRecoveryBanner();return true;}
+  if(!recovery.running){recovery.running=true;recovery.promise=Promise.resolve().then(drainRecoveryWrites);}
+  renderWorkStatus();return true;
+}
+function entityIdentity(kind,item){return (kind==='tasks'||kind==='notes')?String(item.id)+'@'+item.createdAt:String(item.id);}
+function mergeThreeStates(base,local,remote){
+  local=remapConcurrentCreations(base,local,remote);
+  const result=clone(remote),conflicts=[];
+  function conflict(path,b,l,r){const item={index:conflicts.length,path,base:cloneValue(b),local:cloneValue(l),remote:cloneValue(r)};conflicts.push(item);return cloneValue(r);}
+  function mergeValue(b,l,r,path){if(safeEqual(l,b))return cloneValue(r);if(safeEqual(r,b)||safeEqual(l,r))return cloneValue(l);if(l&&r&&b&&typeof l==='object'&&typeof r==='object'&&typeof b==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&!Array.isArray(b)){const out={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=mergeValue(b[k],l[k],r[k],path.concat(k));if(v!==undefined)out[k]=v;});return out;}return conflict(path,b,l,r);}
+  ['tasks','notes','templates','savedViews'].forEach(key=>{
+    const b=new Map((base[key]||[]).map(x=>[entityIdentity(key,x),x])),l=new Map((local[key]||[]).map(x=>[entityIdentity(key,x),x])),r=new Map((remote[key]||[]).map(x=>[entityIdentity(key,x),x])),out=[];
+    new Set([...b.keys(),...l.keys(),...r.keys()]).forEach(id=>{const before=b.get(id),mine=l.get(id),other=r.get(id);let value;
+      if(before&&mine&&other){value={};new Set([...Object.keys(before),...Object.keys(mine),...Object.keys(other)]).forEach(field=>{if(['updatedAt','openCount','lastOpenedAt'].includes(field)){value[field]=Math.max(mine[field]||0,other[field]||0);return;}const v=mergeValue(before[field],mine[field],other[field],[key,id,field]);if(v!==undefined)value[field]=v;});}
+      else value=mergeValue(before,mine,other,[key,id]);
+      if(value)out.push(value);
+    });result[key]=out;
+  });
+  result.settings=mergeValue(base.settings,local.settings,remote.settings,['settings']);
+  result.pomodoroLog=mergePomoLogs(remote.pomodoroLog||[],local.pomodoroLog||[]);
+  result.noteColorIdx=Math.max(remote.noteColorIdx||0,local.noteColorIdx||0);
+  result.trash=mergeTrash(remote.trash,local.trash);result.deletionMarks=mergeMarks(remote.deletionMarks,local.deletionMarks);
+  return {state:result,conflicts};
+}
+function remapConcurrentCreations(base,local,remote){
+  const copy=clone(local),taskMap=new Map(),noteMap=new Map();
+  [['tasks',taskMap],['notes',noteMap]].forEach(([key,map])=>{copy[key].forEach(item=>{const existed=base[key].some(x=>x.id===item.id&&x.createdAt===item.createdAt),collision=remote[key].some(x=>x.id===item.id&&x.createdAt!==item.createdAt);if(!existed&&collision){const old=item.id;item.id=newTaskId();map.set(old,item.id);}});});
+  copy.tasks.forEach(t=>{t.noteIds=t.noteIds.map(id=>noteMap.get(id)||id);if(t.splitFrom&&taskMap.has(t.splitFrom.taskId))t.splitFrom.taskId=taskMap.get(t.splitFrom.taskId);t.splitChildren.forEach(ref=>{if(taskMap.has(ref.taskId))ref.taskId=taskMap.get(ref.taskId);});});
+  return copy;
+}
+function cloneValue(value){return value===undefined?undefined:clone(value);}
+async function drainRecoveryWrites(){
+  try{
+    while(recovery.latest&&!recovery.conflicts){
+      const commit=(shared)=>{
+        const candidate=recovery.latest;if(!candidate)return;
+        let remote=safetyRead()||clone(candidate.base);
+        if(shared&&(shared.syncMeta.at||0)>(remote.syncMeta.at||0))remote=shared;
+        const changed=!safeEqual(remote,recovery.base);
+        const proposal=mergeThreeStates(candidate.base,candidate.local,remote);
+        if(proposal.conflicts.length){recovery.conflicts={...proposal,candidate,remote};recovery.remote=remote;protectRecoveryDraft();return;}
+        const merged=applyDeletionMarks(proposal.state);merged.syncMeta={revision:liteId(),writer:recovery.writer,at:Math.max(Date.now(),(remote.syncMeta.at||0)+1)};
+        localStorage.setItem(LS_STATE,JSON.stringify(merged));
+        if(recovery.latest&&recovery.latest.seq===candidate.seq){state=merged;recovery.latest=null;recovery.previous=clone(state);}
+        recovery.base=clone(merged);recovery.error=null;const hadStorageError=!!storageError;storageError=null;if(hadStorageError)renderBanner();recovery.external=false;recovery.remote=null;
+        if(changed)resetRecoveryHistory();
+        if(recovery.savedDraft&&recovery.resolvingDraft){localStorage.removeItem(recovery.savedDraft.key);recovery.savedDraft=null;recovery.resolvingDraft=false;}
+        localStorage.removeItem(recovery.draftKey);try{if(!recovery.savedDraft)sessionStorage.removeItem('paperboard-last-draft');}catch(e){}
+        scheduleFileSync();
+        if(changed)refreshRecoveryUI();
+        return merged;
+      };
+      if(navigator.locks&&navigator.locks.request)await navigator.locks.request('paperboard-state-write',()=>recoveryFallbackCommit(commit));
+      else await recoveryFallbackCommit(commit);
+      if(recovery.conflicts)break;
+    }
+  }catch(e){recovery.error=e;storageError='無法儲存最新變更：'+(isQuotaError(e)?'瀏覽器空間不足':e.message)+'。請匯出本頁資料備份。';protectRecoveryDraft();renderBanner();}
+  finally{recovery.running=false;renderRecoveryBanner();renderWorkStatus();}
+}
+async function recoveryFallbackCommit(commit){
+  // The shared transaction stores the committed version as well as serializing writes.
+  // This avoids relying on per-renderer localStorage cache coherence for file:// pages.
+  const db=await new Promise((resolve,reject)=>{const request=indexedDB.open('paperboard-write-coordination',1);request.onupgradeneeded=()=>request.result.createObjectStore('mutex');request.onerror=()=>reject(request.error);request.onsuccess=()=>resolve(request.result);});
+  try{await new Promise((resolve,reject)=>{const tx=db.transaction('mutex','readwrite'),req=tx.objectStore('mutex').get('state');req.onsuccess=()=>{try{const shared=req.result?normalizeState(req.result):null;const written=commit(shared);if(written)tx.objectStore('mutex').put(written,'state');}catch(e){tx.abort();reject(e);}};tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('協調儲存失敗'));});}finally{db.close();}
+}
+async function flushRecoveryWrites(){if(recovery.running)await recovery.promise;return !recovery.conflicts&&!recovery.error&&!recovery.latest;}
+function protectRecoveryDraft(){try{const candidate=recovery.latest||{local:state,base:recovery.base};localStorage.setItem(recovery.draftKey,JSON.stringify({state:candidate.local,base:candidate.base,at:Date.now()}));sessionStorage.setItem('paperboard-last-draft',recovery.draftKey);}catch(e){/* Current data remains exportable even if draft storage is full. */}}
+function activeRecoveryEditor(){const el=document.activeElement;return el&&el.matches('textarea,input:not([type=checkbox]):not([type=radio]),select,[contenteditable=true]')&&el.id!=='search'&&el.id!=='note-search';}
+function refreshRecoveryUI(){if(drawerId!=null&&!taskById(drawerId))drawerId=null;if(noteModalId!=null&&!noteById(noteModalId))noteModalId=null;if(activeRecoveryEditor()){recovery.needsRender=true;renderRecoveryBanner();renderRecoveryStatus();return;}recovery.needsRender=false;const main=document.getElementById('main'),top=main.scrollTop;applyDisplaySettings();renderAll();main.scrollTop=top;}
+function checkRecoveryRemote(incoming){
+  if(readOnly||recovery.running||recovery.latest||recovery.conflicts)return;
+  try{const remote=incoming||safetyRead();if(!remote||safeEqual(remote,recovery.base)||(remote.syncMeta.at||0)<(recovery.base.syncMeta.at||0))return;
+    if(activeRecoveryEditor()){recovery.remote=remote;recovery.external=true;protectRecoveryDraft();renderRecoveryBanner();return;}
+    acceptRecoveryRemote(remote);
+  }catch(e){recovery.error=e;renderRecoveryBanner();}
+}
+function acceptRecoveryRemote(remote){state=applyDeletionMarks(remote);recovery.base=clone(state);recovery.previous=clone(state);recovery.remote=null;recovery.external=false;resetRecoveryHistory();if(drawerId!=null&&!taskById(drawerId)){drawerId=null;toast('這件工作已在另一頁刪除，可到最近刪除查看');}if(noteModalId!=null&&!noteById(noteModalId))noteModalId=null;refreshRecoveryUI();renderRecoveryBanner();toast('已載入另一頁更新，復原與重做紀錄已重設');}
+function prepareRecoveryImport(p,mode){
+  recovery.skipCapture=true;recovery.allowRestore=mode==='replace';
+  if(mode!=='merge')return;
+  p.deletionMarks=mergeMarks(state.deletionMarks,p.deletionMarks);
+  const filtered=applyDeletionMarks({tasks:p.tasks||[],notes:p.notes||[],trash:p.trash||[],deletionMarks:p.deletionMarks});
+  if(p.tasks)p.tasks=filtered.tasks;if(p.notes)p.notes=filtered.notes;if(p.trash)p.trash=filtered.trash;
+}
+function finishRecoveryImport(p,mode){
+  if(mode==='settingsOnly')return;
+  state.trash=mode==='replace'&&p.trash?clone(p.trash):mergeTrash(state.trash,p.trash);
+  state.deletionMarks=mode==='replace'&&p.deletionMarks?clone(p.deletionMarks):mergeMarks(state.deletionMarks,p.deletionMarks);
+  if(mode==='merge')applyDeletionMarks(state);
+}
+function recoveryImportHasChanges(parsed){return (parsed.deletionMarks||[]).some(m=>{const old=state.deletionMarks.find(x=>recordKey(x.kind,x)===recordKey(m.kind,m));return !old||m.at>old.at;})||(parsed.trash||[]).some(x=>!state.trash.some(y=>recordKey(y.kind,y.payload)===recordKey(x.kind,x.payload)));}
+window.addEventListener('storage',e=>{if(e.key===LS_STATE&&e.newValue){try{checkRecoveryRemote(normalizeState(JSON.parse(e.newValue)));}catch(error){recovery.error=error;renderRecoveryBanner();}}});
+window.addEventListener('focus',()=>checkRecoveryRemote());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRecoveryRemote();});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(recovery.needsRender&&!activeRecoveryEditor())refreshRecoveryUI();},0));
+window.addEventListener('beforeunload',e=>{if(recovery.latest||recovery.conflicts){protectRecoveryDraft();e.preventDefault();e.returnValue='';}});
+
 /* ===================== 啟動 ===================== */
 state = loadState();
+initRecovery();
 try { const previous = localStorage.getItem("work-kanban-view"); if (VIEWS.some(v => v.id === previous)) view = previous; else if (previous === "archive") { view = "list"; listFilter = "done"; } } catch (e) {}
 applyDisplaySettings();
 if (migratedFromLegacy) {
@@ -5517,19 +5780,21 @@ document.addEventListener("keydown", e => {
    ↑↓ 選擇、Enter 執行（沒選就只是篩選）、Esc 收起／再按清除。 */
 let searchSug = { open: false, idx: -1, items: [] };
 function searchSugItems(q) {
-  const kw = q.trim().toLowerCase();
-  const items = [];
-  if (kw) items.push({ group: "篩選", kind: "filter", label: "在目前畫面篩選「" + q.trim() + "」", hint: "Enter" });
-  if (kw) {
-    state.tasks.filter(t => (t.title + " " + t.detail + " " + t.category + " " + t.subtasks.map(s => s.text).join(" ")).toLowerCase().includes(kw))
-      .sort((a, b) => (a.done - b.done) || (b.updatedAt - a.updatedAt)).slice(0, 6)
-      .forEach(t => items.push({ group: "工作", kind: "task", label: t.title || "未命名工作", hint: quadrantOf(t.quadrant).title + (t.done ? " · 已完成" : ""), color: colorBg(t.color), run: () => openDrawer(t.id) }));
+  const kw=q.trim().toLowerCase(),items=[];
+  if(kw){
+    items.push({group:'篩選',kind:'filter',label:'在目前畫面篩選「'+q.trim()+'」',hint:'Enter'});
+    const work=findWorkMatches(kw).sort((a,b)=>(a.task.done-b.task.done)||((b.fields.includes('標題')?1:0)-(a.fields.includes('標題')?1:0))||(b.task.updatedAt-a.task.updatedAt));
+    work.slice(0,5).forEach(({task:t,fields,snippet})=>items.push({group:'工作',groupCount:work.length,kind:'task',label:t.title||'未命名工作',meta:searchTaskMeta(t),reason:fields.join('、'),snippet,color:colorBg(t.color),run:()=>openSearchTask(t.id)}));
+    if(work.length>5)items.push({group:'工作',groupCount:work.length,kind:'more-work',label:'查看全部工作結果（'+work.length+'）',run:()=>showAllWorkResults(q.trim())});
+    const notes=findNoteMatches(kw).sort((a,b)=>((b.fields.includes('標題')?1:0)-(a.fields.includes('標題')?1:0))||(b.note.updatedAt-a.note.updatedAt));
+    notes.slice(0,3).forEach(({note:n,fields,snippet})=>items.push({group:'筆記',groupCount:notes.length,kind:'note',label:n.title||'未命名筆記',reason:fields.join('、'),snippet,run:()=>openSearchNote(n.id)}));
+    if(notes.length>3)items.push({group:'筆記',groupCount:notes.length,kind:'more-notes',label:'查看全部筆記結果（'+notes.length+'）',run:()=>showAllNoteResults(q.trim())});
   }
-  const cmds = paletteItems(q).filter(it => it.group !== "工作");
-  (kw ? cmds.slice(0, 8) : cmds.filter(c => c.group === "常用動作" || c.group === "切換視圖").slice(0, 10))
-    .forEach(c => items.push(Object.assign({ kind: "cmd" }, c)));
+  const cmds=paletteItems(q).filter(it=>it.group!=='工作');
+  (kw?cmds.slice(0,5):cmds.filter(c=>c.group==='常用動作'||c.group==='切換視圖').slice(0,10)).forEach(c=>items.push(Object.assign({kind:'cmd'},c)));
   return items;
 }
+
 function renderSearchSug() {
   const inp = document.getElementById("search");
   let box = document.getElementById("searchsug");
@@ -5549,14 +5814,14 @@ function renderSearchSug() {
   }
   let last = "", h = "";
   searchSug.items.forEach((it, i) => {
-    if (it.group !== last) { last = it.group; h += '<li class="pgroup" role="presentation">' + esc(last) + "</li>"; }
+    if (it.group !== last) { last = it.group; h += '<li class="pgroup" role="presentation">' + esc(last) + (it.groupCount!=null ? " · "+it.groupCount : "") + "</li>"; }
     h += '<li role="option" id="sug-' + i + '" data-sug="' + i + '"' + (i === searchSug.idx ? ' class="sel" aria-selected="true"' : ' aria-selected="false"') + ">"
       + (it.color ? '<span class="dot" style="background:' + it.color + '"></span>' : "")
-      + "<span>" + (it.kind === "filter" ? esc(it.label) : highlight(it.label, q.trim())) + "</span>"
+      + '<span class="sug-result">' + (it.kind === "filter" ? esc(it.label) : highlight(it.label, q.trim())) + (it.meta ? '<small>'+esc(it.meta)+"</small>" : "") + (it.snippet ? '<small class="sug-snippet">'+highlight(it.snippet,q.trim())+"</small>" : "") + (it.reason ? '<small class="sug-reason">符合：'+esc(it.reason)+"</small>" : "") + "</span>"
       + (it.hint ? '<span class="pk">' + esc(it.hint) + "</span>" : "") + "</li>";
   });
   box.innerHTML = h || '<li class="pgroup">找不到符合的項目</li>';
-  if (!q.trim()) box.insertAdjacentHTML("afterbegin", '<li class="pgroup sughelp" role="presentation">輸入關鍵字篩選目前畫面，或找工作、找指令</li>');
+  if (!q.trim()) box.insertAdjacentHTML("afterbegin", '<li class="pgroup sughelp" role="presentation">輸入關鍵字篩選目前畫面，或找工作、筆記、指令</li>');
   inp.setAttribute("aria-expanded", "true");
   if (searchSug.idx >= 0) inp.setAttribute("aria-activedescendant", "sug-" + searchSug.idx); else inp.removeAttribute("aria-activedescendant");
   // 定位在搜尋欄下方，超出畫面就往內收（html 有縮放，style 值要除以 zoom）
@@ -5672,6 +5937,208 @@ document.addEventListener("keydown", e => {
   commitSubOrder(ids);
   const ng = document.querySelector('[data-subgrip="' + CSS.escape(sid) + '"]'); if (ng) ng.focus();
 }, true);
+
+/* ===== 搜尋與子任務拆分：所有關聯指向原任務／筆記，不複製實體 ===== */
+function normalizeSplitRef(raw){if(!raw||typeof raw!=='object'||!Number.isSafeInteger(raw.taskId)||raw.taskId<=0)return null;return {taskId:raw.taskId,title:cleanStr(raw.title,'未命名工作',500),subtaskId:cleanStr(raw.subtaskId,'',300)};}
+function normalizeSplitChildren(raw){const seen=new Set();return (Array.isArray(raw)?raw:[]).map(normalizeSplitRef).filter(x=>{if(!x||seen.has(x.taskId))return false;seen.add(x.taskId);return true;});}
+function remapSplitTaskIds(p){
+  const map=new Map();(p.tasks||[]).forEach(t=>{const old=state.tasks.find(x=>x.id===t.id);if(old&&old.createdAt!==t.createdAt){const prior=t.id;t.id=newTaskId();map.set(prior,t.id);}});
+  (p.tasks||[]).forEach(t=>{if(t.splitFrom&&map.has(t.splitFrom.taskId))t.splitFrom.taskId=map.get(t.splitFrom.taskId);t.splitChildren.forEach(x=>{if(map.has(x.taskId))x.taskId=map.get(x.taskId);});});
+  (p.pomodoroLog||[]).forEach(x=>{if(map.has(x.taskId))x.taskId=map.get(x.taskId);});
+}
+function searchSnippet(text,q){const value=String(text||'').replace(/\s+/g,' '),index=value.toLowerCase().indexOf(q);const from=Math.max(0,index-18);return (from?'…':'')+value.slice(from,from+90)+(value.length>from+90?'…':'');}
+function findWorkMatches(query){
+  const q=String(query||'').trim().toLowerCase();if(!q)return state.tasks.map(task=>({task,fields:[],snippet:''}));
+  const notes=new Map(state.notes.map(n=>[n.id,n.title]));
+  return state.tasks.map(task=>{
+    const candidates=[['標題',task.title],['詳細內容',task.detail],['分類',task.category],['子任務',task.subtasks.map(s=>s.text).join(' ')],['等待對象',task.waitingFor],['等待事項',task.waitingItem],['關聯筆記',task.noteIds.map(id=>notes.get(id)||'').join(' ')]];
+    const matches=candidates.filter(([,value])=>String(value||'').toLowerCase().includes(q));return {task,fields:matches.map(([key])=>key),snippet:matches.length?searchSnippet((matches.find(([key])=>key!=='標題')||matches[0])[1],q):''};
+  }).filter(x=>x.fields.length);
+}
+function findNoteMatches(query){const q=String(query||'').trim().toLowerCase();if(!q)return [];return state.notes.map(note=>{const matches=[['標題',note.title],['內文',note.content]].filter(([,v])=>String(v||'').toLowerCase().includes(q));return {note,fields:matches.map(([k])=>k),snippet:matches.length?searchSnippet((matches.find(([k])=>k==='內文')||matches[0])[1],q):''};}).filter(x=>x.fields.length);}
+function searchTaskMeta(t){return (t.done?'已完成':t.inbox?'收件匣':statusLabel(t.status))+(t.status==='waiting'&&t.waitingFor?' · 對象：'+t.waitingFor:'')+(t.status==='waiting'&&t.followUpDate?' · '+fmtDue(t.followUpDate)+'追蹤':'');}
+let searchAllWork=false,searchHomeScroll=null,ssReturnFocus=null;
+function openSearchTask(id){openDrawer(id);const t=taskById(id);if(t&&t.status==='waiting'){const box=document.querySelector('.waitbox');if(box)box.scrollIntoView({block:'nearest'});}}
+function openSearchNote(id){searchAllWork=false;openNotesBoard();openNoteModal(id);restoreSearchHome();}
+function restoreSearchHome(){if(!searchHomeScroll)return;const main=document.getElementById('main');main.scrollTop=searchHomeScroll.top;searchHomeScroll.quads.forEach(([id,top])=>{const el=main.querySelector('[data-qbody="'+id+'"]');if(el)el.scrollTop=top;});}
+function showAllNoteResults(q){searchAllWork=false;openNotesBoard();noteSearch=q;renderNotesBoard();const input=document.getElementById('note-search');if(input)input.focus();}
+function showAllWorkResults(q){view='list';searchAllWork=true;applyLiteCriteria({query:q});activeLiteView=null;selectedIds.clear();rememberView();renderAll();}
+function renderSearchStatus(){
+  let bar=document.getElementById('search-status'),q=search.trim();if(!q){if(bar)bar.remove();return;}
+  const main=document.getElementById('main');if(!bar){bar=document.createElement('div');bar.id='search-status';bar.className='search-status';main.before(bar);}
+  const ids=new Set();main.querySelectorAll('[data-plan-row],[data-row],[data-note],[data-cal]').forEach(el=>{const id=Number(el.dataset.planRow||el.dataset.row||el.dataset.note||el.dataset.cal);if(id)ids.add(id);});
+  main.querySelectorAll('[data-flow="calendar-track"],[data-open]').forEach(el=>{const id=Number(el.dataset.id||el.dataset.open);if(taskById(id))ids.add(id);});
+  const notes=findNoteMatches(q).length;
+  bar.innerHTML='<span>搜尋「'+esc(q)+'」 · '+(searchAllWork?'全部工作':'目前畫面')+' '+ids.size+' 件結果</span><button type="button" class="btn sm" data-ss="search-clear">清除</button>'+(ids.size===0&&notes?'<small>目前畫面沒有符合的工作；搜尋建議中另有 '+notes+' 則筆記。</small>':'');
+}
+document.getElementById('search').addEventListener('focus',()=>{if(!search.trim()){const main=document.getElementById('main');searchHomeScroll={top:main.scrollTop,quads:Array.from(main.querySelectorAll('[data-qbody]')).map(el=>[el.dataset.qbody,el.scrollTop])};}});
+const ssOldList=listHTML;listHTML=function(tasks,kw){
+  if(!searchAllWork||!kw)return ssOldList(tasks,kw);
+  const matches=searchedTasks().sort((a,b)=>(a.done-b.done)||(b.updatedAt-a.updatedAt)),open=matches.filter(t=>!t.done),done=matches.filter(t=>t.done);
+  return '<div class="wrap ss-all-results"><div class="ss-resulthead"><b>全部工作搜尋結果 · '+matches.length+'</b> <button class="btn sm" data-ss="search-normal-list">返回一般清單</button></div>'+(open.length?'<ul class="rows">'+open.map(t=>listRowHTML(t,todayKey(),kw)).join('')+'</ul>':'')+(done.length?'<h3>已完成</h3><ul class="rows">'+done.map(t=>listDoneRowHTML(t,kw)).join('')+'</ul>':'')+(!matches.length?'<p class="nomatch">沒有符合的工作。</p>':'')+'</div>';
+};
+function ssButton(action,label,id,extra){return '<button type="button" class="btn sm" data-ss="'+action+'"'+(id!=null?' data-id="'+id+'"':'')+(extra||'')+'>'+label+'</button>';}
+function openSS(page,data){ssReturnFocus=document.activeElement;modal={kind:'searchSplit',page,...data};renderModal();const first=document.querySelector('#modalroot input,#modalroot .mbody button');if(first)first.focus();}
+function openSplit(parentId,sid){const parent=taskById(parentId),sub=parent&&parent.subtasks.find(s=>s.id===sid);if(!parent||!sub||sub.done){toast('請先將子任務還原為未完成，再升為獨立工作');return;}document.querySelectorAll('.sub-action-menu[open]').forEach(el=>el.open=false);openSS('split',{id:parentId,sid});}
+function splitModalHTML(){
+  let title='',body='';const m=modal,parent=taskById(m.id);
+  if(m.page==='split'){
+    const sub=parent&&parent.subtasks.find(s=>s.id===m.sid);if(!sub)return '<div class="overlay"><div class="modal"><div class="mbody">原子任務已變更，請重新開啟。'+ssButton('modal-close','關閉')+'</div></div></div>';
+    title='升為獨立工作';body='<div class="split-form"><p>原工作：'+esc(parent.title||'未命名工作')+'</p><label>工作名稱<input id="ss-title" class="finput" maxlength="500" value="'+esc(sub.text)+'" /></label><div class="grid2"><label>啟動日<input id="ss-planned" type="date" class="finput" /></label><label>截止日<input id="ss-due" type="date" class="finput" value="'+esc(parent.dueDate||'')+'" /></label></div><label class="checkline"><input id="ss-notes" type="checkbox" checked'+(!parent.noteIds.length?' disabled':'')+' />關聯原工作的筆記（'+parent.noteIds.length+' 則）</label><p class="lite-muted">原子任務將改成工作連結，可獨立分派與完成。沿用象限、顏色及分類；狀態為待辦，不繼承重點、等待或重複設定。</p><p id="ss-error" class="split-error" role="status"></p>'+ssButton('split-save','建立並開啟')+'</div>';
+  }else if(m.page==='delete'){
+    title='刪除原工作';const ids=new Set(m.ids),children=state.tasks.filter(t=>!ids.has(t.id)&&t.splitFrom&&ids.has(t.splitFrom.taskId));
+    body='<p>以下拆分工作會保留，不會一併刪除：</p>'+children.map(t=>'<p>'+esc(t.title||'未命名工作')+'</p>').join('')+'<p class="lite-muted">拆分工作會保留原工作名稱作為來源紀錄。</p>'+ssButton('delete-confirm','確認刪除原工作');
+  }
+  return '<div class="overlay" data-modal-bg="1"><div class="modal" role="dialog" aria-modal="true" aria-label="'+title+'"><div class="mhead"><h2>'+title+'</h2><button class="closebtn" data-modal="close" aria-label="關閉">'+icon('x',16)+'</button></div><div class="mbody">'+body+'</div></div></div>';
+}
+const ssOldRenderModal=renderModal;renderModal=function(){if(modal&&modal.kind==='searchSplit'){document.getElementById('modalroot').innerHTML=splitModalHTML();return;}ssOldRenderModal();};
+const ssOldCloseModal=closeModal;closeModal=function(){const restore=modal&&modal.kind==='searchSplit'?ssReturnFocus:null;ssOldCloseModal();if(restore&&restore.isConnected)restore.focus();};
+function saveSplit(){
+  if(!modal||modal.kind!=='searchSplit'||modal.page!=='split')return;
+  const parent=taskById(modal.id),sub=parent&&parent.subtasks.find(s=>s.id===modal.sid);if(!parent||!sub||sub.done){toast('原子任務已變更，請重新選擇');return;}
+  const title=document.getElementById('ss-title').value.trim(),planned=document.getElementById('ss-planned').value||null,due=document.getElementById('ss-due').value||null;
+  if(!title){document.getElementById('ss-error').textContent='請填寫工作名稱';return;}
+  if(planned&&!isDateKey(planned)||due&&!isDateKey(due)){document.getElementById('ss-error').textContent='請填寫有效日期';return;}
+  pushUndo('子任務升為獨立工作');const now=Date.now();
+  const child=normalizeTask({id:newTaskId(),title,quadrant:parent.quadrant,color:parent.color,category:parent.category,plannedDate:planned,dueDate:due,planOrder:planned?nextPlanOrder(planned):0,planOrderDay:planned,noteIds:document.getElementById('ss-notes').checked?clone(parent.noteIds):[],splitFrom:{taskId:parent.id,title:parent.title,subtaskId:sub.id},createdAt:now,updatedAt:now,order:nextOrderInQuad(parent.quadrant)});
+  parent.subtasks=parent.subtasks.filter(s=>s.id!==sub.id);parent.splitChildren.push({taskId:child.id,title:child.title,subtaskId:sub.id});parent.updatedAt=now;state.tasks.push(child);
+  closeModal();saveState();openDrawer(child.id);toast('已升為獨立工作'+(planned&&due&&planned>due?' · 啟動日晚於截止日':''),{actionLabel:'復原',onAction:undo});
+}
+const ssOldDrawer=renderDrawer;renderDrawer=function(){
+  ssOldDrawer();const parent=taskById(drawerId),left=document.querySelector('.dcol.main');if(!parent||!left)return;
+  if(parent.splitFrom){const origin=taskById(parent.splitFrom.taskId),div=document.createElement('div');div.className='split-origin';div.innerHTML='拆分自：'+(origin?'<button type="button" data-ss="task-open" data-id="'+origin.id+'">'+esc(origin.title||'未命名工作')+'</button>':esc(parent.splitFrom.title||'未命名工作')+'（原工作已刪除或未匯入）');const title=left.querySelector('#drawer-title');if(title)title.after(div);else left.prepend(div);}
+  if(parent.splitChildren.length){const section=document.createElement('section');section.className='split-links';const open=parent.splitChildren.map(x=>taskById(x.taskId)).filter(t=>t&&!t.done);section.innerHTML='<h4>已拆分工作 · '+parent.splitChildren.length+' 件</h4>'+(open.length?'<p class="split-pending">尚有 '+open.length+' 件拆分工作未完成；完成原工作不會一併完成它們。</p>':'')+parent.splitChildren.map(ref=>{const t=taskById(ref.taskId);return '<div class="split-link-row">'+(t?'<button type="button" data-ss="task-open" data-id="'+t.id+'">↗ '+esc(t.title||'未命名工作')+'<small>'+esc(statusLabel(t.status))+' · '+(t.plannedDate?'啟動 '+fmtDue(t.plannedDate):'未安排')+'</small></button>':'<span>'+esc(ref.title)+'<small>工作已刪除或未匯入</small></span>'+ssButton('split-unlink','移除連結',ref.taskId))+'</div>';}).join('');const subs=left.querySelector('.sublist');if(subs)subs.parentElement.after(section);else left.append(section);}
+};
+function rememberSplitDeletedNames(ids){
+  const targets=new Map(state.tasks.filter(t=>ids.includes(t.id)).map(t=>[t.id,t.title]));
+  state.tasks.forEach(t=>{let changed=false;if(t.splitFrom&&targets.has(t.splitFrom.taskId)){t.splitFrom.title=targets.get(t.splitFrom.taskId);changed=true;}t.splitChildren.forEach(ref=>{if(targets.has(ref.taskId)){ref.title=targets.get(ref.taskId);changed=true;}});if(changed)t.updatedAt=Date.now();});
+}
+function remainingSplitChildren(ids){const set=new Set(ids);return state.tasks.filter(t=>!set.has(t.id)&&t.splitFrom&&set.has(t.splitFrom.taskId));}
+const ssOldDeleteTasks=deleteTasks;deleteTasks=function(ids){if(remainingSplitChildren(ids).length){openSS('delete',{ids:ids.slice()});return;}ssOldDeleteTasks(ids);};
+const ssOldDeleteRepeat=executeDeleteRepeat;executeDeleteRepeat=function(id,scope){const t=taskById(id),ids=t?selectRepeatDeleteIds(state.tasks,t,scope):[];if(remainingSplitChildren(ids).length){openSS('delete',{ids,repeatId:id,scope});return;}ssOldDeleteRepeat(id,scope);};
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('[data-ss]');if(!el)return;const action=el.dataset.ss,id=Number(el.dataset.id);
+  if(action==='search-clear'){search='';searchAllWork=false;document.getElementById('search').value='';closeSearchSug();renderMain();restoreSearchHome();}
+  else if(action==='search-normal-list'){searchAllWork=false;renderMain();}
+  else if(action==='split-open')openSplit(id,el.dataset.sid);
+  else if(action==='split-save')saveSplit();
+  else if(action==='task-open'){closeModal();openDrawer(id);}
+  else if(action==='modal-close')closeModal();
+  else if(action==='delete-confirm'&&modal&&modal.page==='delete'){const {ids,repeatId,scope}=modal;closeModal();if(repeatId)ssOldDeleteRepeat(repeatId,scope);else ssOldDeleteTasks(ids);}
+  else if(action==='split-unlink'){const t=taskById(drawerId);if(t)updateTask(t.id,{splitChildren:t.splitChildren.filter(x=>x.taskId!==id)});}
+});
+document.addEventListener('click',e=>{if(e.target.closest('[data-view],[data-listchip],[data-lite="view-use"],[data-lite="preset-all"],[data-listselect]'))searchAllWork=false;},true);
+document.addEventListener('change',e=>{if(e.target.matches('[data-listselect],[data-lite-select]'))searchAllWork=false;},true);
+document.addEventListener('keydown',e=>{
+  if(!modal||modal.kind!=='searchSplit'||e.key!=='Tab')return;const items=Array.from(document.querySelectorAll('#modalroot button,#modalroot input,#modalroot select')).filter(x=>!x.disabled&&x.getClientRects().length);const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+
+/* ===== 操作保護介面：沿用狀態列、清單與既有對話框 ===== */
+recovery.uiReady=true;
+let trashKind='all',trashSearch='',safeReturnFocus=null;
+const trashSelected=new Set();
+function safeButton(action,label,extra,disabled){return '<button type="button" class="btn sm" data-safe="'+action+'"'+(extra||'')+(disabled?' disabled':'')+'>'+label+'</button>';}
+function renderRecoveryStatus(){
+  const root=document.getElementById('work-status');if(!root||!recovery.uiReady)return;
+  const status=root.querySelector('[data-plan="storage"]');if(status){if(recovery.error)status.textContent='最新變更尚未儲存';else if(recovery.conflicts)status.textContent='本頁有尚未合併的修改';else if(recovery.running)status.textContent='正在儲存於此瀏覽器…';}
+  const autosave=document.querySelector('.dautosave');if(autosave)autosave.textContent=recovery.error?'尚未儲存':recovery.conflicts?'有未合併修改':recovery.running?'儲存中…':'已自動儲存';
+  let box=root.querySelector('.recovery-history');if(!box){box=document.createElement('span');box.className='recovery-history';root.append(box);}
+  box.innerHTML=(recovery.running?'<span class="recovery-status-note">儲存中…</span>':'')+safeButton('undo','↶ 復原',' title="'+esc(undoStack.length?'復原：'+undoStack[undoStack.length-1].label:'沒有可復原的動作')+'"',!undoStack.length||!!recovery.conflicts||recovery.external)+safeButton('redo','↷ 重做',' title="'+esc(redoStack.length?'重做：'+redoStack[redoStack.length-1].label:'沒有可重做的動作')+'"',!redoStack.length||!!recovery.conflicts||recovery.external);
+}
+function renderRecoveryBanner(){
+  let root=document.getElementById('recovery-banner');if(!root){root=document.createElement('div');root.id='recovery-banner';root.className='recovery-banner';root.setAttribute('role','status');document.querySelector('#app header').after(root);}
+  const pending=recovery.conflicts||recovery.external;root.hidden=!(pending||recovery.savedDraft||recovery.error);
+  root.innerHTML=pending?'<strong>另一頁已有更新，本頁編輯已保留。請檢視差異後再繼續同步。</strong>'+safeButton('review','檢視差異')+safeButton('export-draft','匯出本頁資料'):recovery.savedDraft?'<strong>找到尚未處理的編輯草稿，原資料仍保留。</strong>'+safeButton('open-draft','開啟草稿')+safeButton('export-saved-draft','匯出草稿'):recovery.error?'<strong>最新變更尚未存入瀏覽器，請重試或匯出本頁資料。</strong>'+safeButton('retry-save','重試儲存')+safeButton('export-draft','匯出本頁資料'):'';
+}
+const recoveryOldStatus=renderWorkStatus;renderWorkStatus=function(){recoveryOldStatus();renderRecoveryStatus();};
+function captureRecoveryForms(){const fields=[];document.querySelectorAll('#modalroot input[id],#modalroot textarea[id],#modalroot select[id],#inline-input,#cal-add-input,#inbox-capture,#d-newsub').forEach(el=>{if(el.type==='file'||el.type==='button')return;fields.push({id:el.id,value:el.value,checked:el.checked,type:el.type});});return {modal:modal&&modal.kind!=='recovery'?clone(modal):null,fields};}
+function restoreRecoveryForms(context){if(!context)return;if(context.modal){modal=context.modal;renderModal();}context.fields.forEach(field=>{const el=document.getElementById(field.id);if(el){el.value=field.value;if(field.type==='checkbox'||field.type==='radio')el.checked=field.checked;}});}
+const recoveryOriginalProtect=protectRecoveryDraft;protectRecoveryDraft=function(preserveForms){if(!preserveForms&&(!modal||modal.kind!=='recovery'))recovery.forms=captureRecoveryForms();try{const candidate=recovery.latest||{local:state,base:recovery.base};localStorage.setItem(recovery.draftKey,JSON.stringify({state:candidate.local,base:candidate.base,forms:recovery.forms,at:Date.now()}));sessionStorage.setItem('paperboard-last-draft',recovery.draftKey);}catch(e){/* Download stays available. */}};
+function recoveryTrashKey(entry){return recordKey(entry.kind,entry.payload);}
+function trashRows(){return state.trash.filter(x=>(trashKind==='all'||x.kind===trashKind)&&(!trashSearch||(x.payload.title+' '+(x.payload.detail||x.payload.content||'')).toLowerCase().includes(trashSearch.toLowerCase()))).sort((a,b)=>b.deletedAt-a.deletedAt);}
+function trashHTML(){
+  const rows=trashRows();trashSelected.forEach(key=>{if(!state.trash.some(x=>recoveryTrashKey(x)===key))trashSelected.delete(key);});
+  return '<div class="planning"><div class="viewhead"><h2>最近刪除</h2><span>'+state.trash.length+' 筆 · 不會自動永久刪除</span>'+safeButton('trash-back','返回工作清單')+'</div><div class="trash-toolbar"><select class="sel" id="trash-kind" aria-label="刪除項目類型">'+[['all','全部'],['task','工作'],['note','筆記']].map(([v,l])=>'<option value="'+v+'"'+(v===trashKind?' selected':'')+'>'+l+'</option>').join('')+'</select><input id="trash-search" class="finput" style="max-width:240px" placeholder="搜尋已刪除內容" aria-label="搜尋已刪除內容" value="'+esc(trashSearch)+'" />'+safeButton('trash-all','選取目前結果')+safeButton('restore-selected','還原選取（'+trashSelected.size+'）','',!trashSelected.size)+'<details><summary class="btn sm">更多</summary>'+safeButton('export-trash','匯出最近刪除')+safeButton('purge-selected','永久刪除選取','',!trashSelected.size)+safeButton('purge-all','清空最近刪除','',!state.trash.length)+'</details></div>'+rows.map(entry=>{const key=recoveryTrashKey(entry),p=entry.payload;return '<article class="trash-row"><input type="checkbox" data-trash-key="'+key+'" aria-label="選取'+esc(p.title||'未命名')+'"'+(trashSelected.has(key)?' checked':'')+' /><div class="trash-info"><b>'+esc(p.title||'未命名'+(entry.kind==='task'?'工作':'筆記'))+'</b><p>'+fmtDateTime(entry.deletedAt)+' 刪除 · '+(entry.kind==='task'?'原狀態：'+esc(statusLabel(p.status)):'筆記')+'</p><p>'+(entry.kind==='task'?p.subtasks.length+' 個子任務 · '+p.noteIds.length+' 則筆記關聯':entry.noteRefs.length+' 件原關聯工作')+'</p></div><div class="trash-actions">'+safeButton('trash-view','查看內容',' data-key="'+key+'"')+safeButton('trash-restore','還原',' data-key="'+key+'"')+'</div></article>';}).join('')+(!rows.length?'<div class="emptybox">目前沒有符合的刪除項目。</div>':'')+'</div>';
+}
+const recoveryOldMain=renderMain;renderMain=function(){if(view==='trash'){const main=document.getElementById('main'),top=main.scrollTop;main.className='scroll';main.innerHTML=trashHTML();main.scrollTop=top;return;}recoveryOldMain();};
+const recoveryOldList=listHTML;listHTML=function(tasks,kw){return '<div class="wrap"><div class="lite-actions" style="justify-content:flex-end">'+safeButton('trash-open','最近刪除'+(state.trash.length?' · '+state.trash.length:''))+'</div></div>'+recoveryOldList(tasks,kw);};
+const recoveryOldRenderAll=renderAll;renderAll=function(){recoveryOldRenderAll();renderRecoveryBanner();renderRecoveryStatus();};
+function openRecoveryModal(page,data){safeReturnFocus=document.activeElement;modal={kind:'recovery',page,...data};renderModal();const el=document.querySelector('#modalroot select,#modalroot input,#modalroot .mbody button');if(el)el.focus();}
+function fieldTitle(path){const names={tasks:'工作',notes:'筆記',templates:'範本',savedViews:'常用清單',settings:'設定',title:'標題',detail:'詳細內容',content:'筆記內容',subtasks:'子任務與順序',plannedDate:'啟動日',dueDate:'截止日',status:'狀態',done:'完成狀態',noteIds:'筆記關聯',splitChildren:'拆分工作',waitingFor:'等待對象',waitingItem:'等待事項',followUpDate:'追蹤日'};let name=names[path[0]]||path[0];if(path[0]!=='settings'){const current=state[path[0]].find(x=>entityIdentity(path[0],x)===path[1])||(recovery.remote&&recovery.remote[path[0]]||[]).find(x=>entityIdentity(path[0],x)===path[1]);if(current)name+='「'+(current.title||current.name||'未命名')+'」';}return name+' · '+(path.length===2?'整筆資料／刪除':names[path[path.length-1]]||path[path.length-1]);}
+function conflictValue(value,path){
+  if(value===undefined)return '（此版本已刪除）';if(value===null)return '（未設定）';
+  if(typeof value==='boolean')return value?'是':'否';if(typeof value==='string')return value||'（空白）';
+  if(Array.isArray(value))return value.length?value.map(item=>typeof item==='object'?item.text?((item.done?'☑ ':'□ ')+item.text):(item.title||item.name||item.result||'關聯項目'):((path||[]).at(-1)==='noteIds'?(noteById(item)||{}).title||'未找到的筆記':String(item))).join('\n'):'（沒有項目）';
+  if(value.title!=null)return ['名稱：'+(value.title||'未命名'),value.status?'狀態：'+statusLabel(value.status):'',value.detail||value.content||'',value.plannedDate?'啟動日：'+value.plannedDate:'',value.dueDate?'截止日：'+value.dueDate:'',value.subtasks&&value.subtasks.length?'子任務：\n'+value.subtasks.map(s=>(s.done?'☑ ':'□ ')+s.text).join('\n'):''].filter(Boolean).join('\n');
+  return Object.entries(value).map(([key,v])=>key+'：'+String(v)).join('\n');
+}
+function recoveryModalHTML(){
+  let title='',body='';const m=modal;
+  if(m.page==='conflicts'){
+    title='檢視另一頁的更新';const conflicts=recovery.conflicts?recovery.conflicts.conflicts:[];
+    body='<p class="lite-muted">不同工作及不同欄位會合併；以下相同欄位請選擇保留版本。採用整筆刪除時，內容仍可到最近刪除救援。</p>'+conflicts.map((c,i)=>'<section class="conflict-card"><h4>'+esc(fieldTitle(c.path))+'</h4><div class="conflict-values"><div><b>本頁編輯</b><pre>'+esc(conflictValue(c.local,c.path))+'</pre></div><div><b>另一頁已儲存</b><pre>'+esc(conflictValue(c.remote,c.path))+'</pre></div></div><select class="finput conflict-choice" data-conflict-choice="'+i+'" aria-label="'+esc(fieldTitle(c.path))+'"><option value="">請選擇保留版本</option><option value="local">保留本頁此欄位</option><option value="remote">採用另一頁此欄位</option></select></section>').join('')+(!conflicts.length?'<p>沒有同欄位衝突，可合併兩邊更新。</p>':'')+'<p id="recovery-choice-error" class="recovery-error" role="status"></p><div class="lite-actions">'+safeButton('apply-conflicts','套用選擇並儲存')+safeButton('export-draft','下載本頁草稿')+'</div>';
+  }else if(m.page==='restore'||m.page==='view-trash'){
+    const entries=state.trash.filter(x=>m.keys.includes(recoveryTrashKey(x)));title=m.page==='restore'?'還原刪除項目':'查看已刪除內容';
+    body=entries.map(entry=>{const p=entry.payload,existing=(entry.kind==='task'?state.tasks:state.notes).find(x=>x.id===p.id),missing=entry.kind==='task'?p.noteIds.filter(id=>!noteById(id)).length:0;return '<section class="recovery-form"><b>'+esc(p.title||'未命名')+'</b>'+(entry.kind==='task'?'<p>原狀態：'+esc(statusLabel(p.status))+'<br>啟動日：'+(p.plannedDate?p.plannedDate+(p.plannedDate<todayKey()&&!p.done?'，還原後會延續到今天':''):'未安排')+'<br>截止日：'+(p.dueDate||'未設定')+'</p>':'<p>原關聯 '+entry.noteRefs.length+' 件工作</p>')+'<div class="recovery-preview">'+esc(entry.kind==='task'?[p.detail,p.subtasks.map(s=>(s.done?'☑ ':'□ ')+s.text).join('\n')].filter(Boolean).join('\n\n'):p.content)+'</div>'+(missing?'<p class="recovery-error">有 '+missing+' 則關聯筆記目前不存在，還原後保留連結提示。</p>':'')+(existing?'<p class="recovery-error">原編號已有「'+esc(existing.title||'未命名')+'」，不會覆蓋。</p><label class="checkline"><input type="checkbox" data-restore-copy="'+recoveryTrashKey(entry)+'" />以新編號另存副本（未勾選將略過）</label>':'')+'</section>';}).join('<hr>')+(entries.some(x=>x.kind==='note')?'<label class="checkline"><input id="restore-note-links" type="checkbox" checked />重新連回原本使用此筆記的現存工作</label>':'')+'<p class="lite-muted">不會撤回其他工作的後續修改。還原重複工作不會再產生下一期，已產生的下一期會保留。</p><div class="lite-actions">'+safeButton('restore-confirm','還原選定項目')+'</div>';
+  }else if(m.page==='purge'){
+    title='永久刪除';body='<p>將永久移除 '+m.keys.length+' 筆最近刪除的內容。精簡刪除紀錄會保留，避免舊備份合併時復活。</p><p>請先匯出備份；永久刪除不提供復原。</p><div class="lite-actions">'+safeButton('export-trash','先匯出最近刪除')+safeButton('purge-confirm','確認永久刪除')+'</div>';
+  }
+  return '<div class="overlay" data-modal-bg="1"><div class="modal" role="dialog" aria-modal="true" aria-label="'+title+'"><div class="mhead"><h2>'+title+'</h2><button class="closebtn" data-modal="close" aria-label="關閉">'+icon('x',16)+'</button></div><div class="mbody">'+body+'</div></div></div>';
+}
+const recoveryOldModal=renderModal;renderModal=function(){if(modal&&modal.kind==='recovery'){document.getElementById('modalroot').innerHTML=recoveryModalHTML();return;}recoveryOldModal();};
+const recoveryOldClose=closeModal;closeModal=function(){const focus=modal&&modal.kind==='recovery'?safeReturnFocus:null;recoveryOldClose();if(focus&&focus.isConnected)focus.focus();};
+function beginRecoveryReview(forms){
+  recovery.forms=forms||captureRecoveryForms();
+  const remote=safetyRead()||clone(recovery.base),candidate=recovery.latest||{seq:recovery.seq,local:clone(state),base:clone(recovery.base)};
+  const proposal=mergeThreeStates(candidate.base,candidate.local,remote);recovery.remote=remote;recovery.conflicts={...proposal,candidate,remote};recovery.external=false;protectRecoveryDraft(!!forms);openRecoveryModal('conflicts');
+}
+function applyConflictChoices(){
+  const pending=recovery.conflicts;if(!pending)return;
+  const fresh=safetyRead();if(fresh&&!safeEqual(fresh,pending.remote)){closeModal();recovery.remote=fresh;beginRecoveryReview();toast('另一頁又有更新，已重新整理差異，請確認最新版本');return;}
+  const result=clone(pending.state);let allChosen=true;
+  pending.conflicts.forEach((c,i)=>{const el=document.querySelector('[data-conflict-choice="'+i+'"]');if(!el||!el.value){allChosen=false;return;}const value=el.value==='local'?c.local:c.remote;setConflictPath(result,c.path,value);});
+  if(!allChosen){document.getElementById('recovery-choice-error').textContent='請選擇每個衝突欄位要保留的版本。';return;}
+  // Choosing an active record over a concurrent deletion is an explicit restore.
+  pending.conflicts.filter(c=>c.path.length===2&&['tasks','notes'].includes(c.path[0])).forEach(c=>{const kind=c.path[0]==='tasks'?'task':'note',item=result[c.path[0]].find(x=>entityIdentity(c.path[0],x)===c.path[1]);if(item)setDeletionMark(result,kind,item,'restored');});
+  const forms=recovery.forms;closeModal();state=applyDeletionMarks(result);recovery.base=clone(pending.remote);recovery.previous=clone(state);recovery.conflicts=null;recovery.remote=null;recovery.external=false;recovery.latest=null;resetRecoveryHistory();saveState();refreshRecoveryUI();restoreRecoveryForms(forms);renderRecoveryBanner();
+}
+function setConflictPath(target,path,value){
+  if(path[0]==='settings'){let ref=target;for(let i=0;i<path.length-1;i++){if(!ref[path[i]])ref[path[i]]={};ref=ref[path[i]];}if(value===undefined)delete ref[path[path.length-1]];else ref[path[path.length-1]]=clone(value);return;}
+  const list=target[path[0]],index=list.findIndex(x=>entityIdentity(path[0],x)===path[1]);
+  if(path.length===2){if(index>=0)list.splice(index,1);if(value!==undefined)list.push(clone(value));return;}
+  if(index<0)return;let ref=list[index];for(let i=2;i<path.length-1;i++){if(!ref[path[i]])ref[path[i]]={};ref=ref[path[i]];}if(value===undefined)delete ref[path[path.length-1]];else ref[path[path.length-1]]=clone(value);
+}
+function restoreTrashSelection(){
+  const keys=modal.keys.slice(),entries=state.trash.filter(x=>keys.includes(recoveryTrashKey(x))),linkNotes=document.getElementById('restore-note-links'),restoreLinks=!linkNotes||linkNotes.checked;
+  const selected=entries.filter(x=>{const exists=(x.kind==='task'?state.tasks:state.notes).some(y=>y.id===x.payload.id);return !exists||document.querySelector('[data-restore-copy="'+recoveryTrashKey(x)+'"]:checked');});
+  if(!selected.length){toast('沒有可還原的項目；既有編號請選擇另存副本');return;}
+  pushUndo('還原 '+selected.length+' 筆刪除項目');const remapTasks=new Map(),remapNotes=new Map(),copies=selected.map(entry=>{const p=clone(entry.payload),list=entry.kind==='task'?state.tasks:state.notes;if(list.some(x=>x.id===p.id)){const old=p.id;p.id=newTaskId();p.createdAt=Date.now();(entry.kind==='task'?remapTasks:remapNotes).set(old,p.id);setDeletionMark(state,entry.kind,entry.payload,'deleted',true);}else setDeletionMark(state,entry.kind,p,'restored');p.updatedAt=nextRecoveryTime();return {entry,p};});
+  copies.sort((a,b)=>(a.entry.kind==='note')-(b.entry.kind==='note')).forEach(({entry,p})=>{if(entry.kind==='task'){p.noteIds=p.noteIds.map(id=>remapNotes.get(id)||id);if(p.splitFrom&&remapTasks.has(p.splitFrom.taskId))p.splitFrom.taskId=remapTasks.get(p.splitFrom.taskId);p.splitChildren.forEach(ref=>{if(remapTasks.has(ref.taskId))ref.taskId=remapTasks.get(ref.taskId);});state.tasks.push(p);}else{state.notes.push(p);if(restoreLinks)entry.noteRefs.forEach(ref=>{const t=state.tasks.find(x=>x.id===(remapTasks.get(ref.id)||ref.id)&&(remapTasks.has(ref.id)||x.createdAt===ref.createdAt));if(t&&!t.noteIds.includes(p.id)){t.noteIds.push(p.id);t.updatedAt=nextRecoveryTime();}});}state.trash=state.trash.filter(x=>recoveryTrashKey(x)!==recoveryTrashKey(entry));trashSelected.delete(recoveryTrashKey(entry));});
+  closeModal();saveState();renderAll();toast('已還原 '+copies.length+' 筆項目',{actionLabel:'復原',onAction:undo});
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('[data-safe]');if(!el)return;const a=el.dataset.safe,key=el.dataset.key;
+  if(a==='undo')undo();else if(a==='redo')redo();
+  else if(a==='trash-open'){view='trash';search='';document.getElementById('search').value='';trashSelected.clear();closeDrawer();renderAll();}
+  else if(a==='trash-back'){view='list';renderAll();}
+  else if(a==='trash-all'){trashRows().forEach(x=>trashSelected.add(recoveryTrashKey(x)));renderMain();}
+  else if(a==='restore-selected')openRecoveryModal('restore',{keys:Array.from(trashSelected)});
+  else if(a==='trash-view'||a==='trash-restore')openRecoveryModal(a==='trash-view'?'view-trash':'restore',{keys:[key]});
+  else if(a==='restore-confirm')restoreTrashSelection();
+  else if(a==='purge-all'||a==='purge-selected')openRecoveryModal('purge',{keys:a==='purge-all'?state.trash.map(recoveryTrashKey):Array.from(trashSelected)});
+  else if(a==='purge-confirm'){const keys=modal.keys;state.trash.filter(x=>keys.includes(recoveryTrashKey(x))).forEach(entry=>setDeletionMark(state,entry.kind,entry.payload,'deleted',true));state.trash=state.trash.filter(x=>!keys.includes(recoveryTrashKey(x)));resetRecoveryHistory();closeModal();saveState();renderAll();toast('已永久移除內容，刪除識別紀錄保留');}
+  else if(a==='export-trash')downloadBlob(new Blob([JSON.stringify({app:APP_ID,schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),data:{trash:state.trash,deletionMarks:state.deletionMarks}},null,2)],{type:'application/json'}),'工作看板-最近刪除-'+fileStamp()+'.json');
+  else if(a==='export-draft')exportJson({settings:true,data:true});
+  else if(a==='review')beginRecoveryReview();
+  else if(a==='apply-conflicts')applyConflictChoices();
+  else if(a==='retry-save'){recovery.conflicts=null;saveState();}
+  else if(a==='open-draft'&&recovery.savedDraft){recovery.resolvingDraft=true;const draft=recovery.savedDraft;state=normalizeState(draft.state);recovery.base=normalizeState(draft.base);recovery.previous=clone(state);recovery.latest={seq:++recovery.seq,local:clone(state),base:clone(recovery.base)};recovery.forms=draft.forms||null;beginRecoveryReview(draft.forms);}
+  else if(a==='export-saved-draft'&&recovery.savedDraft)downloadBlob(new Blob([JSON.stringify(recovery.savedDraft.state,null,2)],{type:'application/json'}),'工作看板-保護草稿-'+fileStamp()+'.json');
+});
+document.addEventListener('change',e=>{const el=e.target;if(el.hasAttribute('data-trash-key')){if(el.checked)trashSelected.add(el.dataset.trashKey);else trashSelected.delete(el.dataset.trashKey);renderMain();}else if(el.id==='trash-kind'){trashKind=el.value;renderMain();}});
+document.addEventListener('input',e=>{if(e.target.id==='trash-search'){const pos=e.target.selectionStart;trashSearch=e.target.value;renderMain();const input=document.getElementById('trash-search');input.focus();input.setSelectionRange(pos,pos);}if(recovery.conflicts||recovery.external)protectRecoveryDraft();});
+document.addEventListener('keydown',e=>{if(!modal||modal.kind!=='recovery'||e.key!=='Tab')return;const items=Array.from(document.querySelectorAll('#modalroot button,#modalroot input,#modalroot select')).filter(x=>!x.disabled&&x.getClientRects().length),first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+renderRecoveryBanner();
 
 ensureDailySnapshot();
 loadPomo();
