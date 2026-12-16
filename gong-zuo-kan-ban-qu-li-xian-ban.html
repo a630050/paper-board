@@ -7688,9 +7688,14 @@ function setStepDate(taskId, sid, day) {
   const s = t.subtasks.find(x => x.id === sid);
   if (!s || (day && !isDateKey(day))) return;
   if ((s.date || null) === (day || null)) { toast(day ? "已經排在 " + stepDayLabel(day) : "這一步沒有排日期"); return; }
-  updateTask(taskId, { subtasks: t.subtasks.map(x => x.id === sid ? Object.assign({}, x, { date: day || null }) : x) }, { undoLabel: day ? "排定子任務日期" : "取消子任務日期" });
+  const patch = { subtasks: t.subtasks.map(x => x.id === sid ? Object.assign({}, x, { date: day || null }) : x) };
+  /* 取消的是唯一有日期的子任務，且大工作的日期是跟著它來的 → 大工作一起改回未安排（同一個復原點） */
+  const unplan = !day && !!t.stepAnchor && t.plannedDate === t.stepAnchor && stepOpenDated(t).every(x => x.id === sid);
+  if (unplan) Object.assign(patch, { plannedDate: null, planOrderDay: null, focusDate: null, stepAnchor: null });
+  updateTask(taskId, patch, { undoLabel: day ? "排定子任務日期" : "取消子任務日期" });
   const after = taskById(taskId), ns = nextStep(after), tk = todayKey();
   let msg = day ? "「" + s.text.slice(0, 16) + "」排在 " + stepDayLabel(day) : "已取消「" + s.text.slice(0, 16) + "」的日期";
+  if (unplan) msg += " · 這件工作改回未安排";
   if (after.status === "waiting") msg += " · 工作等待中，恢復處理後才會出現在日曆";
   else if (ns) msg += " · 這件工作會出現在 " + (ns.date <= tk ? "今天" : fmtDayShort(ns.date));
   if (day && after.dueDate && after.dueDate < day) msg += " · 晚於截止日 " + fmtDue(after.dueDate);
