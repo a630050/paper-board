@@ -853,6 +853,20 @@ body.wf-has-batch main{padding-bottom:calc(var(--wf-batch-space,0px) + 12px)}.dc
 .stepprompt button:hover{background:var(--surface)}
 .stepprompt .sp-skip{background:transparent;color:var(--dim);border-color:transparent}
 body.tray-open .stepprompt{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) + 64px)}
+.stepcal{width:252px;padding:8px 8px 6px}
+.stepcal .am-head{max-width:none;padding:2px 4px 4px}
+.stepcal .sc-cur{font-weight:500}
+.stepcal .sc-nav{display:flex;align-items:center;justify-content:space-between;padding:0 0 4px}
+.stepcal .sc-month{font-size:13px;font-weight:700}
+.stepcal button.sc-arrow{justify-content:center;width:30px;height:28px;padding:0;font-size:18px;line-height:1}
+.stepcal .sc-week,.stepcal .sc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.stepcal .sc-week span{text-align:center;font-size:10.5px;font-weight:700;color:var(--dim);padding:2px 0}
+.stepcal button.sc-day{justify-content:center;height:30px;padding:0;font-size:12.5px;font-weight:600;border-radius:8px;font-variant-numeric:tabular-nums}
+.stepcal button.sc-day.other{color:var(--dim);font-weight:500}
+.stepcal button.sc-day.today{box-shadow:inset 0 0 0 1.5px var(--accent,#d9622b);color:var(--accent,#d9622b)}
+.stepcal button.sc-day.cur{background:var(--accent,#d9622b);color:#fff}
+.stepcal button.sc-day:disabled,.stepcal button.sc-arrow:disabled{opacity:.3;cursor:default;background:none;outline:none}
+.stepcal .sc-clear{justify-content:center;margin-top:6px;border-top:1px solid var(--border);border-radius:0 0 8px 8px;padding-top:8px}
 </style>
 </head>
 <body>
@@ -7683,41 +7697,59 @@ function setStepDate(taskId, sid, day) {
   toast(msg, { actionLabel: "復原", onAction: undo });
 }
 
-/* ----- 子任務日期選單（樣式沿用分派選單） ----- */
-let stepMenu = null; // { taskId, sid, anchor }
+/* ----- 子任務日期：點日期鈕直接出現月曆（固定 6 週高度），已排日期者下方可取消 ----- */
+let stepMenu = null; // { taskId, sid, anchor, month, cur }
 function closeStepMenu(refocus) {
   const el = document.getElementById("stepmenu");
   if (el) el.remove();
   const m = stepMenu; stepMenu = null;
   if (refocus && m && m.anchor && m.anchor.isConnected) m.anchor.focus();
 }
+function stepMonthKey(k) { return k.slice(0, 7) + "-01"; }
+function stepShiftMonth(monthKey, n) { const d = keyToDate(monthKey); return dateKey(new Date(d.getFullYear(), d.getMonth() + n, 1)); }
+function stepCalBody() {
+  const m = stepMenu, tk = todayKey(), first = keyToDate(m.month), y = first.getFullYear(), mo = first.getMonth();
+  const start = addDays(first, -((first.getDay() + 6) % 7)), canPrev = m.month > stepMonthKey(tk);
+  let cells = "";
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i), k = dateKey(d), past = k < tk, other = d.getMonth() !== mo;
+    cells += '<button type="button" role="gridcell" class="sc-day' + (other ? " other" : "") + (k === tk ? " today" : "") + (k === m.cur ? " cur" : "") + '" data-sm-day="' + k + '" tabindex="-1"'
+      + (past ? " disabled" : "") + (k === m.cur ? ' aria-selected="true"' : "") + ' aria-label="' + esc(fmtDueLong(k) + (k === tk ? "（今天）" : "") + (k === m.cur ? "，目前排定" : "")) + '">' + d.getDate() + "</button>";
+  }
+  return '<div class="sc-nav"><button type="button" class="sc-arrow" data-sm-nav="-1" aria-label="上個月"' + (canPrev ? "" : " disabled") + ">‹</button>"
+    + '<span class="sc-month" aria-live="polite">' + y + " 年 " + (mo + 1) + ' 月</span><button type="button" class="sc-arrow" data-sm-nav="1" aria-label="下個月">›</button></div>'
+    + '<div class="sc-week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>'
+    + '<div class="sc-grid" role="grid" aria-label="' + y + " 年 " + (mo + 1) + ' 月">' + cells + "</div>";
+}
+function renderStepCal(focusKey) {
+  const el = document.getElementById("stepmenu");
+  if (!el || !stepMenu) return;
+  el.querySelector(".sc-body").innerHTML = stepCalBody();
+  const tk = todayKey();
+  const pick = k => k && el.querySelector('.sc-day[data-sm-day="' + k + '"]:not([disabled])');
+  const target = pick(focusKey) || pick(stepMenu.cur) || pick(tk) || el.querySelector(".sc-day:not(.other):not([disabled])");
+  if (target) { target.tabIndex = 0; if (focusKey !== false) target.focus(); }
+}
 function openStepMenu(taskId, sid, anchor) {
   closeStepMenu(false); closeAssignMenu(false);
   const t = taskById(taskId), s = t && t.subtasks.find(x => x.id === sid);
   if (!s || !anchor) return;
-  const tk = todayKey(), wd = ["日", "一", "二", "三", "四", "五", "六"], nextMon = dateKey(addDays(mondayOf(tk), 7)), days = [];
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(keyToDate(tk), i), k = dateKey(d);
-    days.push([k, (i === 0 ? "今天" : i === 1 ? "明天" : (k >= nextMon ? "下週" : "週") + wd[d.getDay()]) + '<span class="am-d">' + (d.getMonth() + 1) + "/" + d.getDate() + "</span>"]);
-  }
-  if (!days.some(x => x[0] === nextMon)) days.push([nextMon, '下週一<span class="am-d">' + fmtDue(nextMon) + "</span>"]);
-  const cur = s.date || null, title = "「" + (s.text.length > 14 ? s.text.slice(0, 13) + "…" : s.text) + "」排哪天";
+  const tk = todayKey(), cur = s.date || null;
   const el = document.createElement("div");
-  el.id = "stepmenu"; el.className = "assignmenu"; el.setAttribute("role", "menu"); el.setAttribute("aria-label", "子任務「" + s.text + "」的日期");
-  el.innerHTML = '<div class="am-head">' + esc(title) + "</div>"
-    + (cur ? '<p class="am-current">目前：' + esc(stepDayLabel(cur)) + "</p>" : '<p class="am-current">排了日期，這件工作就會出現在那天</p>')
-    + days.map(([k, label]) => '<button type="button" role="menuitem" data-sm-day="' + k + '"' + (k === cur ? ' class="cur" aria-current="date"' : "") + ">" + label + (k === cur ? '<span class="am-ck">✓</span>' : "") + "</button>").join("")
-    + '<label class="am-pick" role="none"><span>其他日期</span><input type="date" role="menuitem" data-sm-input="1" min="' + tk + '" aria-label="選擇其他日期" value="' + (cur && !days.some(x => x[0] === cur) && cur >= tk ? cur : "") + '"></label>'
-    + (cur ? '<button type="button" role="menuitem" class="am-clear" data-sm-day="none">取消這一步的日期</button>' : "");
+  el.id = "stepmenu"; el.className = "assignmenu stepcal"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "選擇子任務「" + s.text + "」的日期");
+  el.innerHTML = '<div class="am-head">「' + esc(s.text.length > 14 ? s.text.slice(0, 13) + "…" : s.text) + "」排哪天" + (cur ? '<span class="sc-cur"> · 目前 ' + esc(stepDayLabel(cur)) + "</span>" : "") + "</div>"
+    + '<div class="sc-body"></div>'
+    + (cur ? '<button type="button" class="am-clear sc-clear" data-sm-day="none">取消日期安排</button>' : "");
   document.body.appendChild(el);
-  stepMenu = { taskId: taskId, sid: sid, anchor: anchor };
+  stepMenu = { taskId: taskId, sid: sid, anchor: anchor, cur: cur, month: stepMonthKey(cur && cur >= tk ? cur : tk) };
+  renderStepCal(false);
   const z = uiZoom(), r = anchor.getBoundingClientRect(), mr = el.getBoundingClientRect();
-  let left = r.left, top = r.bottom + 6;
+  let left = r.right - mr.width, top = r.bottom + 6;
+  if (left < 8) left = 8;
   if (left + mr.width > innerWidth - 8) left = Math.max(8, innerWidth - mr.width - 8);
   if (top + mr.height > innerHeight - 8) top = Math.max(8, r.top - mr.height - 6);
   el.style.left = left / z + "px"; el.style.top = top / z + "px";
-  const first = el.querySelector(".cur") || el.querySelector("[data-sm-day]");
-  if (first) first.focus();
+  const f = el.querySelector('.sc-day[tabindex="0"]'); if (f) f.focus();
 }
 function pickStepMenu(day) {
   if (!stepMenu) return;
@@ -7731,20 +7763,26 @@ document.addEventListener("click", e => {
   const chip = e.target.closest && e.target.closest("[data-subdate]");
   if (chip) { e.preventDefault(); e.stopPropagation(); if (stepMenu && stepMenu.anchor === chip) closeStepMenu(false); else openStepMenu(drawerId, chip.dataset.subdate, chip); return; }
   if (!stepMenu) return;
+  const nav = e.target.closest("[data-sm-nav]");
+  if (nav) { e.stopPropagation(); stepMenu.month = stepShiftMonth(stepMenu.month, Number(nav.dataset.smNav)); renderStepCal(false); const n = document.querySelector('#stepmenu [data-sm-nav="' + nav.dataset.smNav + '"]'); if (n && !n.disabled) n.focus(); else renderStepCal(); return; }
   const b = e.target.closest("[data-sm-day]");
-  if (b) { pickStepMenu(b.dataset.smDay); return; }
+  if (b) { e.stopPropagation(); pickStepMenu(b.dataset.smDay); return; }
   if (!e.target.closest("#stepmenu")) closeStepMenu(false);
 }, true);
-document.addEventListener("change", e => { if (stepMenu && e.target.matches && e.target.matches("[data-sm-input]") && isDateKey(e.target.value)) pickStepMenu(e.target.value); });
 document.addEventListener("keydown", e => {
   if (!stepMenu || !e.target.closest || !e.target.closest("#stepmenu")) return;
-  const items = Array.from(document.querySelectorAll("#stepmenu [role=menuitem]")), i = items.indexOf(e.target);
-  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeStepMenu(true); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); (items[i + 1] || items[0]).focus(); }
-  else if (e.key === "ArrowUp") { e.preventDefault(); (items[i - 1] || items[items.length - 1]).focus(); }
-  else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
-  else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
-  else if (e.key === "Tab") closeStepMenu(false);
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeStepMenu(true); return; }
+  const day = e.target.closest(".sc-day");
+  if (!day) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  let k = null;
+  if (step) k = dateKey(addDays(keyToDate(day.dataset.smDay), step));
+  else if (e.key === "PageUp" || e.key === "PageDown") { const d = keyToDate(day.dataset.smDay); k = dateKey(new Date(d.getFullYear(), d.getMonth() + (e.key === "PageUp" ? -1 : 1), Math.min(d.getDate(), 28))); }
+  else return;
+  e.preventDefault(); e.stopPropagation();
+  if (k < todayKey()) k = todayKey();
+  if (stepMonthKey(k) !== stepMenu.month) stepMenu.month = stepMonthKey(k);
+  renderStepCal(k);
 }, true);
 
 /* ----- 做完一步後的「下一步排哪天？」提示（不擋畫面，可忽略） ----- */
