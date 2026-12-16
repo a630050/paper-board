@@ -5260,7 +5260,7 @@ document.addEventListener('keydown',e=>{if(!modal||modal.kind!=='lite'||e.key!==
 const WEEK_LABELS = ["日", "一", "二", "三", "四", "五", "六"];
 function keyToDate(k) { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
 function dayDiff(a, b) { return Math.round((keyToDate(b) - keyToDate(a)) / 86400000); }
-function fmtDayShort(k) { return WEEK_LABELS[keyToDate(k).getDay()] + " " + fmtDue(k); }
+function fmtDayShort(k) { return fmtDue(k) + " " + WEEK_LABELS[keyToDate(k).getDay()]; }
 function mondayOf(k) { const d = keyToDate(k); return addDays(d, -((d.getDay() + 6) % 7)); }
 function displayDay(t, tk) {
   tk = tk || todayKey();
@@ -5740,12 +5740,12 @@ function calCellHTML(day, ctx) {
   const all = items.concat(tracking.map(t=>calendarTrackingHTML(t,day,tk)), extras, trackingGhosts.map(t=>'<button type="button" class="calghost caltrack-ghost" data-flow="calendar-track" data-id="'+t.id+'" title="追蹤尚未處理，已提示於今天">↪ '+esc(t.title||"未命名工作")+'（追蹤待處理）'+(t.dueDate===day?' · ⚑ 截止':'')+'</button>'));
   const limit = ctx.month && !expanded ? CAL_MONTH_LIMIT : Infinity;
   const addRow = calAddDay === day ? '<input id="cal-add-input" class="calinput" data-cal-add="' + day + '" maxlength="500" placeholder="新增工作，Enter 儲存" autocomplete="off" />' : "";
-  const head = '<div class="calhead"><span class="calwd">' + WEEK_LABELS[wd] + '</span><span class="caldate">' + (ctx.month ? d.getDate() : fmtDue(day)) + "</span>"
+  const head = '<div class="calhead"><span class="caldate">' + (ctx.month ? d.getDate() : fmtDue(day)) + '</span><span class="calwd">' + WEEK_LABELS[wd] + "</span>"
     + '<span class="calcount">'+calendarDayCount(open.length,tracking.length)+"</span>"
     + (past ? "" : '<button type="button" class="caladd" data-cal-addbtn="' + day + '" title="在這天新增工作" aria-label="在 ' + fmtDayShort(day) + ' 新增工作">' + icon("plus", 13) + "</button>") + "</div>";
   const list = '<div class="callist">' + all.slice(0, limit).join("") + addRow
     + (all.length > limit ? '<button type="button" class="calmore" data-cal-more="' + day + '">＋' + (all.length - limit) + " 件</button>" : "") + "</div>";
-  const pop = expanded && ctx.month ? '<div class="calpop" role="dialog" aria-label="' + fmtDayShort(day) + ' 的工作"><div class="calhead"><span class="calwd">' + WEEK_LABELS[wd] + '</span><span class="caldate">' + fmtDue(day) + '</span><span class="calcount">' + calendarDayCount(open.length,tracking.length) + "</span>"
+  const pop = expanded && ctx.month ? '<div class="calpop" role="dialog" aria-label="' + fmtDayShort(day) + ' 的工作"><div class="calhead"><span class="caldate">' + fmtDue(day) + '</span><span class="calwd">' + WEEK_LABELS[wd] + '</span><span class="calcount">' + calendarDayCount(open.length,tracking.length) + "</span>"
     + '<button type="button" class="caladd" data-cal-close="1" aria-label="收起">' + icon("x", 13) + '</button></div><div class="callist">' + all.join("") + addRow + "</div></div>" : "";
   return '<div class="' + cls.join(" ") + '" data-cal-day="' + day + '">' + head + (pop ? '<div class="callist"></div>' + pop : list) + "</div>";
 }
