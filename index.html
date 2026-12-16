@@ -928,13 +928,13 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .today-row .tlink.suggest-skip:hover{color:var(--text)}
 .tlink.suggest-more{display:block;margin:6px auto 0;padding:4px 10px}
 .ptag{display:inline-flex;align-items:center;gap:4px;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text)}
-.ptag::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.ptag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .rowmeta .ptag{margin-right:6px}
 .tagrow .ptag{font-size:inherit;font-weight:700}
 .projects .proj-tabs{display:flex;gap:6px;margin:14px 0 12px}
 .proj-new{display:flex;gap:8px;margin:14px 0 0}.proj-new input{flex:1;min-width:0;background:var(--surface);min-height:42px}
 .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.proj-card{position:relative;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px 16px 14px 20px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0;transition:box-shadow .15s,transform .15s}
+.proj-card{position:relative;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px 16px 22px 20px;cursor:default;user-select:none;touch-action:manipulation;display:flex;flex-direction:column;gap:8px;min-width:0;transition:box-shadow .15s,transform .15s}
 .proj-card::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:5px;border-radius:0 4px 4px 0;background:var(--pc)}
 .proj-card:hover,.proj-card:focus-visible{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px);outline:none}
 .proj-card.archived{opacity:.78}
@@ -945,11 +945,18 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .proj-nums{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}
 .proj-attn{margin:0;font-size:12px;font-weight:700;color:var(--dim)}.proj-attn.hot{color:var(--danger)}
 .proj-stop{margin:0;font-size:12.5px;line-height:1.5;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.proj-stop b{color:var(--dim);font-weight:700;margin-right:6px}
-.proj-next{margin:0;padding-left:18px;font-size:12.5px;color:var(--dim);line-height:1.6}.proj-next li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-next{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.proj-next li{display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;color:var(--text)}
+.proj-next .roundcheck{flex:none}
+.proj-item{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-when{flex:none;font-size:11.5px;color:var(--dim)}.proj-when.late{color:#c2410c;font-weight:600}
+.proj-next li.proj-more{min-height:0;padding-left:26px;font-size:12px;color:var(--dim)}
+.proj-hint{position:absolute;right:14px;bottom:8px;font-size:11px;color:var(--dim);opacity:0;transition:opacity .15s;pointer-events:none}
+.proj-card:hover .proj-hint,.proj-card:focus-visible .proj-hint{opacity:1}
 .proj-empty{border:1px dashed var(--border);border-radius:14px;padding:16px}
 .proj-detail .proj-back{display:inline-block;margin-bottom:8px;font-weight:700;color:var(--dim)}
 .proj-head{display:flex;align-items:center;gap:10px}
-.proj-dot{flex:none;width:14px;height:14px;border-radius:4px;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.proj-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .proj-name{flex:1;min-width:0;font-family:var(--font-display);font-size:24px;font-weight:700;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);padding:2px 8px;outline:none}
 .proj-name:not([readonly]):hover{border-color:var(--border)}.proj-name:not([readonly]):focus{border-color:var(--accent);background:var(--surface)}
 .proj-props{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;margin:10px 0 0}
@@ -982,6 +989,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .attn-next .btn.sm{min-height:26px;padding:2px 10px}
 .rep-group{margin-right:8px}
 .proj-nav{display:flex;justify-content:space-between;gap:12px}
+.proj-delete-ask{border-color:#e7b4a8}.proj-archive-ask .proj-ask-note{margin:4px 0 0;font-size:12px}
 </style>
 </head>
 <body>
@@ -9120,7 +9128,7 @@ archivableTasks = function(tasks, now, months) {
   return projOldArchivable(tasks, now, months).filter(t => { const p = t.projectId && projectById(t.projectId); return !p || p.status === "done"; });
 };
 
-var projectOpenId = null, projectTab = "active", projectArchiveAsk = null, projectNewOpen = false;
+var projectOpenId = null, projectTab = "active", projectArchiveAsk = null, projectNewOpen = false, projectDeleteAsk = null;
 var projEditKey = "", projEditAt = 0;
 /* 新增欄位尚未送出時只保留為介面草稿，不寫入工作資料或操作歷史。 */
 var projectDrafts = { name: "", tasks: {} };
@@ -9159,6 +9167,12 @@ function restoreProjectDrafts(context) {
     restoreProjectInput(context.input);
   }
 }
+var projCardTap = { id: null, at: 0 };
+function openProjectCard(id) {
+  projectOpenId = id; projectArchiveAsk = null; projectDeleteAsk = null;
+  const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
+  renderMain(); document.getElementById("main").scrollTop = 0;
+}
 function updateProject(id, patch, opts) {
   opts = opts || {};
   const p = projectById(id); if (!p) return;
@@ -9185,8 +9199,8 @@ function projectTagHTML(t) {
 /* ---------- 專案版塊 ---------- */
 function projectCardHTML(p, tk, now) {
   const s = projectStats(p, tk, now), pct = s.total ? Math.round(s.done * 100 / s.total) : 0;
-  const next = s.open.filter(t => t.status !== "waiting").sort(projectTaskSort).slice(0, 3);
-  return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" role="button" aria-label="開啟專案「' + esc(p.name) + '」">'
+  const todo = s.open.filter(t => t.status !== "waiting").sort(projectNearSort), next = todo.slice(0, PROJ_CARD_ITEMS);
+  return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" aria-label="專案「' + esc(p.name) + '」，雙擊或按 Enter 開啟" title="雙擊開啟專案">'
     + '<div class="proj-top"><h3>' + highlight(p.name, search) + '</h3><span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>"
     + '<div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
     + '<div class="proj-nums"><span>完成 ' + s.done + "/" + s.total + "</span>"
@@ -9194,8 +9208,31 @@ function projectCardHTML(p, tk, now) {
     + (p.status === "done" && p.archivedAt ? "<span>" + esc(fmtDayShort(dateKey(new Date(p.archivedAt)))) + " 歸檔</span>" : "") + "</div>"
     + (s.attn && p.status !== "done" ? '<p class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</p>" : "")
     + (p.lastStop ? '<p class="proj-stop"><b>上次停在</b>' + esc(p.lastStop) + "</p>" : "")
-    + (next.length ? '<ul class="proj-next">' + next.map(t => "<li>" + esc(t.title || "未命名工作") + "</li>").join("") + "</ul>" : "")
+    + (next.length ? '<ul class="proj-next">' + next.map(t => projectCardItemHTML(t, tk)).join("")
+      + (todo.length > next.length ? '<li class="proj-more">還有 ' + (todo.length - next.length) + " 件</li>" : "") + "</ul>" : "")
+    + '<span class="proj-hint" aria-hidden="true">雙擊開啟</span>'
     + "</article>";
+}
+/* 卡片上的工作：依最近的日期（啟動日或截止日，取較早者）排序，沒有日期的排最後 */
+const PROJ_CARD_ITEMS = 4;
+function projectNearKey(t) {
+  const d = [t.plannedDate, t.dueDate].filter(Boolean).sort();
+  return d[0] || "9999";
+}
+function projectNearSort(a, b) {
+  return projectNearKey(a).localeCompare(projectNearKey(b)) || (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order);
+}
+function projectCardItemHTML(t, tk) {
+  const due = t.dueDate, plan = t.plannedDate;
+  let label = "", cls = "";
+  if (due && due < tk) { label = "逾期 " + dayDiff(due, tk) + " 天"; cls = " late"; }
+  else if (due && due === tk) { label = "今天截止"; cls = " late"; }
+  else if (plan && plan <= tk) label = "今天";
+  else if (plan && (!due || plan <= due)) label = fmtDue(plan) + " 啟動";
+  else if (due) label = "截止 " + fmtDue(due);
+  return '<li><button type="button" class="roundcheck" style="width:18px;height:18px" data-toggle-done="' + t.id + '" aria-label="標為完成「' + esc(t.title || "未命名工作") + '」">' + icon("check", 10, 3.5) + "</button>"
+    + '<span class="proj-item">' + esc(t.title || "未命名工作") + "</span>"
+    + (label ? '<span class="proj-when' + cls + '">' + esc(label) + "</span>" : "") + "</li>";
 }
 function projectTaskSort(a, b) {
   return (a.plannedDate || "9999").localeCompare(b.plannedDate || "9999") || (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order);
@@ -9241,7 +9278,7 @@ function projectDetailHTML(p) {
       + '<label>狀態<select class="finput" data-proj-field="status">' + ["planning", "active", "blocked"].map(id => '<option value="' + id + '"' + (p.status === id ? " selected" : "") + ">" + projectStatusLabel(id) + "</option>").join("") + "</select></label>"
       + '<label>截止日<input class="finput" type="date" data-proj-field="dueDate" value="' + esc(p.dueDate || "") + '" /></label>'
       + '<div class="proj-colors" role="radiogroup" aria-label="專案顏色">' + COLORS.map(c => '<button type="button" class="tpe-color' + (p.color === c.id ? " on" : "") + '" style="background:' + c.bg + '" data-proj-color="' + c.id + '" role="radio" aria-checked="' + (p.color === c.id) + '" aria-label="' + esc(c.label) + '"></button>').join("") + "</div>"
-      + '<span class="spacer"></span><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button></div>';
+      + '<span class="spacer"></span><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除</button></div>';
     if (p.status === "blocked") h += '<input class="finput proj-blocked" data-proj-field="blockedReason" maxlength="200" value="' + esc(p.blockedReason) + '" placeholder="卡在哪裡？例如：等廠商報價" />';
     if (projectArchiveAsk === p.id) {
       const n = open.length + waiting.length;
@@ -9250,6 +9287,16 @@ function projectDetailHTML(p) {
         + '<button type="button" class="btn sm" data-proj="archive-detach">移出專案、保留為一般工作</button>'
         + '<button type="button" class="btn sm" data-proj="archive-cancel">取消</button></div>';
     }
+  }
+  if (projectDeleteAsk === p.id) {
+    const n = projectTasks(p.id).length;
+    h += '<div class="proj-archive-ask proj-delete-ask" role="alertdialog" aria-label="刪除專案"><b>刪除專案「' + esc(p.name) + "」？</b>"
+      + (n ? "<p>底下有 " + n + " 件工作（含已完成），要怎麼處理？</p>"
+        + '<button type="button" class="btn sm primary" data-proj="delete-keep">只刪專案，工作保留為一般工作</button>'
+        + '<button type="button" class="btn sm danger-text" data-proj="delete-all">連同 ' + n + " 件工作一起刪除</button>"
+        : "<p>這個專案底下沒有工作。</p>" + '<button type="button" class="btn sm danger-text" data-proj="delete-keep">刪除專案</button>')
+      + '<button type="button" class="btn sm" data-proj="delete-cancel">取消</button>'
+      + '<p class="proj-ask-note">刪除後可按「復原」或 Ctrl+Z 還原；一起刪除的工作也會出現在「最近刪除」。</p></div>';
   }
   h += '<div class="proj-body"><div class="proj-main">';
   if (!ro) h += '<form class="proj-add" data-proj-add-form><input id="proj-add-input" class="finput" maxlength="500" placeholder="新增工作到這個專案，Enter 儲存" autocomplete="off" value="' + esc(projectDrafts.tasks[p.id] || "") + '" /><button type="submit" class="btn primary">新增</button></form>';
@@ -9285,15 +9332,20 @@ function archiveProject(id, how) {
   saveState(); renderAll();
   toast("已歸檔「" + p.name + "」" + (open.length ? (how === "done" ? "，" + open.length + " 件工作標為完成" : "，" + open.length + " 件工作移出專案") : ""), { actionLabel: "復原", onAction: undo });
 }
-function deleteProject(id) {
+function deleteProject(id, mode) {
   const p = projectById(id); if (!p) return;
-  const now = Date.now(), ts = projectTasks(id);
-  pushUndo("刪除專案「" + p.name + "」");
-  ts.forEach(t => { t.projectId = null; t.updatedAt = now; });
+  const now = Date.now(), ts = projectTasks(id), withTasks = mode === "tasks" && ts.length;
+  pushUndo("刪除專案「" + p.name + "」" + (withTasks ? "與工作" : ""));
+  if (withTasks) {
+    const gone = new Set(ts.map(t => t.id));
+    state.tasks = state.tasks.filter(t => !gone.has(t.id));
+    gone.forEach(tid => selectedIds.delete(tid));
+    if (drawerId != null && gone.has(drawerId)) drawerId = null;
+  } else ts.forEach(t => { t.projectId = null; t.updatedAt = now; });
   p.deletedAt = now; p.updatedAt = now;
-  projectOpenId = null;
+  projectOpenId = null; projectDeleteAsk = null; projectArchiveAsk = null;
   saveState(); renderAll();
-  toast("已刪除專案「" + p.name + "」" + (ts.length ? "，" + ts.length + " 件工作保留為一般工作" : ""), { actionLabel: "復原", onAction: undo });
+  toast("已刪除專案「" + p.name + "」" + (!ts.length ? "" : withTasks ? "與 " + ts.length + " 件工作" : "，" + ts.length + " 件工作保留為一般工作"), { actionLabel: "復原", onAction: undo });
 }
 
 /* ---------- 工作升級為專案：子任務變成專案裡的工作 ---------- */
@@ -9384,7 +9436,13 @@ document.addEventListener("click", e => {
   if (go) { e.stopPropagation(); drawerId = null; view = "projects"; projectOpenId = Number(go.dataset.projGo); rememberView(); renderAll(); return; }
   if (view !== "projects") return;
   const card = e.target.closest("[data-proj-open]");
-  if (card) { projectOpenId = Number(card.dataset.projOpen); projectArchiveAsk = null; renderMain(); document.getElementById("main").scrollTop = 0; return; }
+  if (card) {
+    if (e.target.closest("button,a,input,select,textarea,label")) return;
+    const pid = Number(card.dataset.projOpen), at = Date.now();
+    if (projCardTap.id === pid && at - projCardTap.at < 450) { projCardTap.id = null; openProjectCard(pid); }
+    else projCardTap = { id: pid, at: at };
+    return;
+  }
   const tab = e.target.closest("[data-proj-tab]");
   if (tab) { projectTab = tab.dataset.projTab; renderMain(); return; }
   const color = e.target.closest("[data-proj-color]");
@@ -9394,19 +9452,22 @@ document.addEventListener("click", e => {
   const a = btn.dataset.proj, id = projectOpenId;
   if (a === "new") { projectNewOpen = true; renderMain(); const i = document.getElementById("proj-new-name"); if (i) i.focus(); }
   else if (a === "new-cancel") { projectNewOpen = false; projectDrafts.name = ""; renderMain(); }
-  else if (a === "back") { projectOpenId = null; projectArchiveAsk = null; renderMain(); }
+  else if (a === "back") { projectOpenId = null; projectArchiveAsk = null; projectDeleteAsk = null; renderMain(); }
   else if (a === "list") { const p = projectById(id); view = "list"; activeLiteView = null; applyLiteCriteria({ project: String(id), filter: p && p.status === "done" ? "done" : "all" }); projectOpenId = null; rememberView(); renderAll(); }
-  else if (a === "archive") { const p = projectById(id); if (!p) return; if (projectTasks(id).some(t => !t.done)) { projectArchiveAsk = id; renderMain(); } else archiveProject(id, "done"); }
+  else if (a === "archive") { const p = projectById(id); if (!p) return; projectDeleteAsk = null; if (projectTasks(id).some(t => !t.done)) { projectArchiveAsk = id; renderMain(); } else archiveProject(id, "done"); }
   else if (a === "archive-done") archiveProject(id, "done");
   else if (a === "archive-detach") archiveProject(id, "detach");
   else if (a === "archive-cancel") { projectArchiveAsk = null; renderMain(); }
   else if (a === "restore") { updateProject(id, { status: "active" }, { undoLabel: "恢復專案" }); toast("已恢復專案", { actionLabel: "復原", onAction: undo }); }
-  else if (a === "delete") deleteProject(id);
+  else if (a === "delete") { projectDeleteAsk = id; projectArchiveAsk = null; renderMain(); const b = document.querySelector('[data-proj="delete-cancel"]'); if (b) b.focus(); }
+  else if (a === "delete-keep") deleteProject(id, "keep");
+  else if (a === "delete-all") deleteProject(id, "tasks");
+  else if (a === "delete-cancel") { projectDeleteAsk = null; renderMain(); }
 });
 document.addEventListener("keydown", e => {
   if (view !== "projects" || !e.target.closest) return;
   const card = e.target.closest("[data-proj-open]");
-  if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); card.click(); return; }
+  if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProjectCard(Number(card.dataset.projOpen)); return; }
   if (e.key === "Escape" && e.target.id === "proj-new-name") { projectNewOpen = false; projectDrafts.name = ""; renderMain(); }
 });
 document.addEventListener("submit", e => {
