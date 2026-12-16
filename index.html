@@ -911,6 +911,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .inbox-grid .plan-actions .btn.sm{min-height:26px;padding:3px 11px;font-size:11.5px}
 .inbox-grid .plan-empty{grid-column:1/-1;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px}
 @media(max-width:700px){.plan-section.inbox-grid{grid-template-columns:minmax(0,1fr)}.inbox-grid .plan-actions .btn.sm{min-height:34px}}
+.reminder-alert{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid var(--border);background:var(--surface-alt);font-size:12px}.reminder-alert[hidden]{display:none}.reminder-alert strong{flex:1;min-width:170px;overflow-wrap:anywhere}.reminder-resulthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.reminder-resulthead h2{font-size:17px;margin:0;flex:1}.cancelwait-hint{color:var(--dim);line-height:1.5}.pb-remind>[data-remind-expand]{text-align:left;font-size:12px}
 </style>
 </head>
 <body>
@@ -2599,7 +2600,7 @@ function renderHeader() {
   const focusCount = pickFocus(state.tasks).length;
   /* 分頁只標需要行動的數字：今天待辦、收件匣待整理 */
   const tkh = todayKey();
-  const tabCounts = { inbox: state.tasks.filter(t => t.inbox && !t.done).length, focus: state.tasks.filter(t => !t.done && !t.inbox && canSchedule(t) && displayDay(t, tkh) === tkh).length };
+  const tabCounts = { inbox: state.tasks.filter(t => t.inbox && !t.done).length, focus: state.tasks.filter(t => !t.done && !t.inbox && canSchedule(t) && !onlyWaitingSteps(t) && displayDay(t, tkh) === tkh).length };
   document.getElementById("tabbar").innerHTML = VIEWS.map(v =>
     '<button type="button" role="tab" aria-selected="' + (view === v.id) + '" data-view="' + v.id + '" class="' + (view === v.id ? "active" : "") + '">'
     + icon(v.icon, 14) + " " + v.label
@@ -3627,6 +3628,7 @@ function addDrawerSubtask() {
   const t = taskById(drawerId);
   if (!t) return;
   const subs = t.subtasks.concat([{ id: "s" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), text: txt.slice(0, 300), done: false }]);
+  inp.value = '';
   updateTask(drawerId, { subtasks: subs }, { undoLabel: "新增子任務" });
   const next = document.getElementById("d-newsub");
   if (next) next.focus();
@@ -4571,9 +4573,10 @@ function runSelfTest() {
 
 /* ===================== 第一階段：規劃流程 ===================== */
 function rememberView() { try { localStorage.setItem("work-kanban-view", view); } catch (e) {} }
-function isActionable(t) { return !t.inbox && !t.done && t.status !== "waiting"; }
+function onlyWaitingSteps(t) { const open = (t.subtasks || []).filter(s => !s.done); return !t.done && open.length > 0 && open.every(s => s.waiting); }
+function isActionable(t) { return !t.inbox && !t.done && t.status !== "waiting" && !onlyWaitingSteps(t); }
 function todayTasks(list) { const tk = todayKey(); return list.filter(t => isActionable(t) && displayDay(t, tk) === tk); }
-function focusTasks(list) { const tk = todayKey(); return list.filter(t => !t.inbox && t.status !== "waiting" && t.focusDate === tk && displayDay(t, tk) === tk).sort((a,b) => a.focusOrder-b.focusOrder || a.id-b.id).slice(0,3); }
+function focusTasks(list) { const tk = todayKey(); return list.filter(t => !t.inbox && t.status !== "waiting" && !onlyWaitingSteps(t) && t.focusDate === tk && displayDay(t, tk) === tk).sort((a,b) => a.focusOrder-b.focusOrder || a.id-b.id).slice(0,3); }
 // The old automatic ranking is retained as suggestions, never as a daily commitment.
 pickFocus = function(list) { return focusTasks(list).filter(t => !t.done); };
 function suggestionReason(t) {
@@ -4681,7 +4684,7 @@ focusHTML = function(visible, kw) {
   const focus = focusTasks(all).filter(t => !t.done);
   const focusIds = new Set(focus.map(t => t.id));
   const focusOpen = focus.filter(matches);
-  const todayOpen = dayList(tk, tk).filter(t => !focusIds.has(t.id) && matches(t));
+  const todayOpen = dayList(tk, tk).filter(t => !onlyWaitingSteps(t) && !focusIds.has(t.id) && matches(t));
   /* 重要未排：第一象限、已逾期或今天到期，且沒有排啟動日（排到未來的視為刻意延後） */
   const important = all.filter(t => isActionable(t) && !t.plannedDate && (t.quadrant === "q1" || (t.dueDate && t.dueDate <= tk)) && matches(t))
     .sort((a, b) => (isOverdue(b) - isOverdue(a)) || (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order));
@@ -4709,7 +4712,7 @@ focusHTML = function(visible, kw) {
     + (focusOpen.length ? focusOpen.map((t, i) => todayRow(t, "focus", i)).join("") : '<div class="tgempty">點「★重點」或把工作拖到這裡（最多 3 件）</div>')
     + "</div>";
   h += '<div class="tgroup" data-today-group="today"><div class="tglabel">今天要做 <span>' + todayOpen.length + "</span>" + (!carryMode && carries.length ? '<button class="tlink carry-entry" data-flow="cleanup-start">延續 ' + carries.length + " 件 · 整理</button>" : "") + "</div>"
-    + (todayOpen.length ? todayOpen.map(t => todayRow(t, "today")).join("") : '<div class="tgempty">今天還沒有安排工作。從右側「建議安排」加入，或在象限、清單把工作拖到分派托盤的「今天」。<button type="button" class="tlink" data-plan="pick">到清單挑選 →</button></div>')
+    + (todayOpen.length ? todayOpen.map(t => todayRow(t, "today")).join("") : '<div class="tgempty">今天沒有可直接處理的安排；追蹤事項請看「等待中」。可從「建議安排」加入工作，或從象限、清單分派到今天。<button type="button" class="tlink" data-plan="pick">到清單挑選 →</button></div>')
     + "</div>";
   if (important.length) {
     h += '<div class="tgroup important" data-today-group="important"><div class="tglabel">! 重要未排 <span>' + important.length + "</span><small>尚未排入今天，可直接處理或安排日期</small></div>"
@@ -5171,6 +5174,7 @@ function openAssignMenu(id, anchor) {
   const t = taskById(id);
   if (!t || anchor == null) return;
   const ids = selectedIds.has(id) ? Array.from(selectedIds) : [id];
+  const impact=cancelWaitImpact(ids.map(taskById).filter(Boolean));
   const tk = todayKey(), wd = ["日", "一", "二", "三", "四", "五", "六"];
   const cur = ids.length === 1 ? t.plannedDate : null;
   const days = [], nextMon = dateKey(addDays(mondayOf(tk), 7));
@@ -5186,7 +5190,7 @@ function openAssignMenu(id, anchor) {
     + (ids.length===1 && t.plannedDate ? '<p class="am-current">'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?' · 延續至今天':'')+'</p>' : '')
     + days.map(([k, label]) => '<button type="button" role="menuitem" data-am-day="' + k + '"' + (k === cur ? ' class="cur" aria-current="date"' : "") + ">" + label + (k === cur ? '<span class="am-ck">✓</span>' : "") + "</button>").join("")
     + '<label class="am-pick" role="none"><span>其他日期</span><input type="date" role="menuitem" data-am-input="1" min="' + tk + '" aria-label="選擇其他日期" value="' + (cur && !days.some(x => x[0] === cur) ? cur : "") + '"></label>'
-    + (ids.some(x => (taskById(x) || {}).plannedDate) ? '<button type="button" role="menuitem" class="am-clear" data-am-day="none">取消日期安排</button>' : "");
+    + (ids.some(x => (taskById(x) || {}).plannedDate) ? '<button type="button" role="menuitem" class="am-clear" data-am-day="none">取消日期安排</button>'+(impact?'<p class="am-current cancelwait-hint">'+esc(cancelWaitText(impact))+'</p>':'') : "");
   document.body.appendChild(el);
   assignMenu = { ids, id };
   // 定位：⋮⋮ 右側，超出畫面就往內收（html 有縮放，style 值要除以 zoom）
@@ -8306,7 +8310,7 @@ focusHTML = function(visible, kw) {
   const rows = [];
   let undated = 0;
   state.tasks.forEach(t => {
-    if (!ids.has(t.id) || t.status === "waiting") return;
+    if (!ids.has(t.id)) return;
     subWaitsDue(t, tk).forEach(s => rows.push([t, s]));
     undated += subWaits(t).filter(s => !s.date).length;
   });
@@ -8354,11 +8358,11 @@ calCellHTML = function(day, ctx) {
   if (day < tk) return h;
   const lines = [];
   state.tasks.forEach(t => {
-    if (t.status === "waiting" || !ctx.matches(t)) return;
+    if (!ctx.matches(t)) return;
     subWaits(t).forEach(s => {
       if (!s.date || (s.date < tk ? tk : s.date) !== day) return;
       const ns = nextStep(t);
-      if (ns && ns.id === s.id && displayDay(t, tk) === day) return;
+      if (t.status !== "waiting" && ns && ns.id === s.id && displayDay(t, tk) === day) return;
       const label = (s.date < tk ? "↩ 待追蹤" : "↩ 追蹤") + "：" + [s.waitFor, s.text].filter(Boolean).join(" · ") + "（" + (t.title || "未命名工作") + "）" + (s.date < tk ? " · 原定 " + fmtDue(s.date) : "");
       lines.push('<button type="button" class="caltrack caltrack-sub" data-open="' + t.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + esc(label) + "</button>");
     });
@@ -8430,7 +8434,7 @@ const QD_WD = ["日", "一", "二", "三", "四", "五", "六"];
 function qdLabel(name, k) { return name + "(" + QD_WD[keyToDate(k).getDay()] + ")"; }
 function qdButtons(kind, cur, clearLabel) {
   const tk = todayKey(), base = keyToDate(tk);
-  const opts = [["今天", tk], ["明天", dateKey(addDays(base, 1))], ["後天", dateKey(addDays(base, 2))], ["下週", dateKey(addDays(base, 7))]];
+  const opts = [["今天", tk], ["明天", dateKey(addDays(base, 1))], ["後天", dateKey(addDays(base, 2))], ["7天後", dateKey(addDays(base, 7))]];
   return opts.map(([n, k]) => '<button type="button" class="' + (k === cur ? "on" : "") + '" data-qd-' + kind + '="' + k + '" title="' + esc(fmtDueLong(k)) + '"' + (k === cur ? ' aria-pressed="true"' : "") + ">" + qdLabel(n, k) + "</button>").join("")
     + (cur ? '<button type="button" class="qd-x" data-qd-' + kind + '="" title="' + clearLabel + '" aria-label="' + clearLabel + '">✕</button>' : "");
 }
@@ -8457,10 +8461,12 @@ function remindPermission() {
   if (Notification.permission !== "default") return Promise.resolve(Notification.permission);
   try { return Promise.resolve(Notification.requestPermission()); } catch (e) { return Promise.resolve("denied"); }
 }
+const reminderExpanded = new Set();
 function setReminder(id, ms) {
   const t = taskById(id);
   if (!t) return;
   if ((t.remindAt || null) === (ms || null) && !(ms && t.remindDone)) return;
+  if (!ms) reminderExpanded.delete(id);
   updateTask(id, { remindAt: ms || null, remindDone: false }, { undoLabel: ms ? "設定提醒" : "取消提醒" });
   if (!ms) { toast("已取消提醒", { actionLabel: "復原", onAction: undo }); return; }
   const past = ms <= Date.now();
@@ -8485,18 +8491,26 @@ function fireReminder(t, many) {
   toast("🔔 提醒：" + (t.title || "未命名工作"), { actionLabel: "開啟", onAction: () => openDrawer(t.id) });
 }
 function checkReminders() {
-  if (!pb.booted || readOnly || !state || !Array.isArray(state.tasks)) return;
+  if (!pb.booted || readOnly || recovery.conflicts || recovery.external || recovery.error || !state || !Array.isArray(state.tasks)) return;
   const due = remindersDue(state.tasks, Date.now());
   if (!due.length) return;
-  const many = due.length > 3;
-  due.forEach(t => { t.remindDone = true; t.updatedAt = Date.now(); });
+  const delivered = new Map(due.map(t => [recordKey('task', t), t.remindAt]));
+  due.forEach(t => { t.remindDone = true; t.updatedAt = Date.now(); reminderNotice.add(reminderKey(t)); });
+  // Delivery is not a user edit. Keep it when undoing unrelated fields at the same reminder time.
+  pbPatchHistory(snapshot => snapshot.tasks.forEach(t => { if (delivered.get(recordKey('task', t)) === t.remindAt) t.remindDone = true; }));
   saveState();
-  if (many && "Notification" in window && Notification.permission === "granted") {
-    try { const n = new Notification("🔔 " + due.length + " 個工作提醒", { body: due.slice(0, 5).map(t => "・" + (t.title || "未命名工作")).join("\n"), tag: "pb-remind-batch" }); n.onclick = () => { try { window.focus(); } catch (e) { /* ignore */ } n.close(); }; } catch (e) { /* ignore */ }
+  if (due.length === 1) fireReminder(due[0], false);
+  else {
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { const n = new Notification("🔔 " + due.length + " 個工作提醒", { body: due.slice(0, 5).map(t => "・" + (t.title || "未命名工作")).join("\n"), tag: "pb-remind-batch" }); n.onclick = () => { try { window.focus(); } catch (e) {} showReminderResults(); n.close(); }; } catch (e) {}
+    }
+    toast('🔔 ' + due.length + ' 件提醒到期', { actionLabel:'查看全部', onAction:showReminderResults });
   }
-  due.slice(0, 3).forEach(t => fireReminder(t, many));
-  if (many) toast("另有 " + (due.length - 3) + " 個提醒已到時間");
-  if (drawerId != null && due.some(t => t.id === drawerId)) renderDrawer();
+  // Update only reminder decorations: never rebuild fields that may hold an unsubmitted draft.
+  due.forEach(t => document.querySelectorAll('[data-remind-task="' + t.id + '"]').forEach(el => el.remove()));
+  const current = drawerId != null && due.find(t => t.id === drawerId), hint = document.querySelector('.pb-remind .remind-hint');
+  if (current && hint) hint.textContent = '🔔 已提醒（' + remindLabel(current.remindAt) + '）';
+  renderReminderNotice();
 }
 setInterval(checkReminders, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminders(); });
@@ -8516,6 +8530,7 @@ spawnNextRepeat = function(t) {
 
 /* ----- 詳情面板：快捷鈕換成簡短一列；截止日下方加「提醒（選填）」 ----- */
 function remindSectionHTML(t) {
+  if (!t.remindAt && !reminderExpanded.has(t.id)) return '<button type="button" class="tlink" data-remind-expand="1" aria-expanded="false">＋ 設定提醒</button>';
   const p = remindParts(t.remindAt), tk = todayKey(), now = Date.now();
   const quick = [1, 3, 7].map(n => {
     const k = t.dueDate ? dateKey(addDays(keyToDate(t.dueDate), -n)) : null, ok = k && k >= tk;
@@ -8558,6 +8573,7 @@ document.addEventListener("click", e => {
     setReminder(drawerId, remindMs(dateKey(addDays(keyToDate(t.dueDate), -Number(before.dataset.remindBefore))), time));
     return;
   }
+  if (e.target.closest("[data-remind-expand]")) { reminderExpanded.add(drawerId); const section = document.querySelector(".pb-remind"); if (section) { section.innerHTML = remindSectionHTML(taskById(drawerId)); document.getElementById("d-remind").focus(); } return; }
   if (e.target.closest("[data-remind-clear]")) setReminder(drawerId, null);
 }, true);
 document.addEventListener("change", e => {
@@ -8568,7 +8584,7 @@ document.addEventListener("change", e => {
 });
 
 /* 清單／今天的列：有待提醒時標 🔔 */
-function remindPill(t) { return t.remindAt && !t.remindDone && !t.done ? '<span class="remind-pill" title="' + esc("提醒 " + remindLabel(t.remindAt)) + '">🔔 ' + esc(remindLabel(t.remindAt)) + "</span>" : ""; }
+function remindPill(t) { return t.remindAt && !t.remindDone && !t.done ? '<span class="remind-pill" data-remind-task="' + t.id + '" title="' + esc("提醒 " + remindLabel(t.remindAt)) + '">🔔 ' + esc(remindLabel(t.remindAt)) + "</span>" : ""; }
 const remindOldListRow = listRowHTML;
 listRowHTML = function(t, tk, kw) { const h = remindOldListRow(t, tk, kw), p = remindPill(t); return p ? h.replace(/(<span class="rowmeta">[\s\S]*?)(<\/span><\/button>)/, "$1" + p + "$2") : h; };
 const remindOldTodayRow = todayRow;
@@ -8622,6 +8638,85 @@ document.addEventListener("mousemove", e => {
     pbGrabRow = row;
   });
 });
+
+/* ===== 提醒入口與日期影響說明：僅保存本頁介面狀態 ===== */
+const reminderNotice = new Set();
+let reminderResults = null;
+function reminderKey(t) { return recordKey('task',t) + ':' + t.remindAt; }
+function reminderNoticeTasks() {
+  const tasks=state.tasks.filter(t=>!t.done&&t.remindDone&&reminderNotice.has(reminderKey(t)));
+  const valid=new Set(tasks.map(reminderKey));reminderNotice.forEach(k=>{if(!valid.has(k))reminderNotice.delete(k);});return tasks;
+}
+function renderReminderNotice() {
+  let root=document.getElementById('reminder-alert');
+  if(!root){root=document.createElement('div');root.id='reminder-alert';root.className='reminder-alert';root.setAttribute('role','status');document.querySelector('#app header').after(root);}
+  const tasks=reminderNoticeTasks();root.hidden=!tasks.length;
+  root.innerHTML=tasks.length?'<strong>🔔 '+tasks.length+' 件提醒到期'+(tasks.length===1?'：'+esc(tasks[0].title||'未命名工作'):'')+'</strong><button type="button" class="btn sm" data-reminder-view="1">查看'+(tasks.length>1?'全部':'工作')+'</button><button type="button" class="btn sm" data-reminder-dismiss="1" aria-label="關閉本次提醒提示">關閉提示</button>':'';
+}
+function showReminderResults() {
+  const tasks=reminderNoticeTasks();if(!tasks.length){toast('本次提醒的工作已完成、刪除或重新設定');return;}
+  if(!reminderResults||view!=='list'||drawerId!=null||notesOpen||modal){
+    reminderResults={keys:new Set(),context:wfCaptureContext(),nav:{root:wfNav.root,stack:wfNav.stack.slice(),current:wfNav.current},previous:reminderResults};
+  }
+  tasks.forEach(t=>reminderResults.keys.add(reminderKey(t)));
+  wfClearNavigation();wfBatch.active=false;selectedIds.clear();drawerId=null;noteModalId=null;notesOpen=false;modal=null;
+  view='list';applyLiteCriteria({});activeLiteView=null;searchAllWork=false;closeSearchSug();rememberView();renderAll();
+  const heading=document.querySelector('.reminder-resulthead');if(heading)heading.focus({preventScroll:true});
+}
+function backFromReminderResults() {
+  const previous=reminderResults;if(!previous)return;
+  reminderResults=previous.previous;wfClearNavigation();Object.assign(wfNav,previous.nav);wfRestoreContext(previous.context,null);
+}
+const reminderOldListHTML=listHTML;
+listHTML=function(tasks,kw){
+  if(!reminderResults)return reminderOldListHTML(tasks,kw);
+  const matching=kw?new Set(findWorkMatches(kw).map(x=>x.task.id)):null;
+  const rows=state.tasks.filter(t=>!t.done&&t.remindDone&&reminderResults.keys.has(reminderKey(t))&&(!matching||matching.has(t.id))).sort((a,b)=>a.remindAt-b.remindAt||a.id-b.id);
+  return '<div class="wrap reminder-results"><div class="reminder-resulthead" tabindex="-1"><h2>本次到期提醒 · '+rows.length+' 件</h2><button type="button" class="btn sm" data-reminder-back="1">返回原畫面</button></div><p class="lite-muted">包含本次已提醒的工作；完成、刪除或重新設定提醒後會移出這份結果。</p>'+(rows.length?'<ul class="rows">'+rows.map(t=>listRowHTML(t,todayKey(),kw)).join('')+'</ul>':'<p class="nomatch">'+(kw?'本次提醒中沒有符合搜尋的工作。':'本次提醒的工作已完成、刪除或重新設定。')+'</p>')+'</div>';
+};
+document.addEventListener('click',e=>{
+  const button=e.target.closest?.('[data-reminder-view],[data-reminder-back],[data-reminder-dismiss]');if(!button)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(button.hasAttribute('data-reminder-view'))showReminderResults();
+  else if(button.hasAttribute('data-reminder-back'))backFromReminderResults();
+  else{reminderNotice.clear();renderReminderNotice();}
+},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-view],[data-listchip],[data-goto-overdue],[data-lite="view-use"],[data-ss="search-normal-list"]'))reminderResults=null;},true);
+document.addEventListener('keydown',e=>{
+  if(!reminderResults||e.ctrlKey||e.metaKey||e.altKey||modal||notesOpen||drawerId!=null||e.target.matches?.('input,textarea,select,[contenteditable]'))return;
+  if(/^[1-5]$/.test(e.key)||e.key.toLowerCase()==='c')reminderResults=null;
+},true);
+
+function cancelWaitImpact(tasks) {
+  return tasks.reduce((n,t)=>n+((canSchedule(t)&&t.stepAnchor&&t.plannedDate===t.stepAnchor)?stepPool(t).filter(s=>s.waiting&&s.date).length:0),0);
+}
+function cancelWaitText(count) { return '取消日期安排也會取消 '+count+' 個子任務追蹤日；等待狀態與對象會保留。'; }
+function decorateCancelWaitHint() {
+  if(drawerId!=null){
+    const t=taskById(drawerId),input=document.getElementById('d-start'),count=t?cancelWaitImpact([t]):0;
+    if(input&&count&&!document.querySelector('.dbody .cancelwait-hint')){
+      const hint=document.createElement('p');hint.className='dhint cancelwait-hint';hint.textContent=cancelWaitText(count);(input.nextElementSibling||input).after(hint);
+      const clear=document.querySelector('[data-qd-start=""]');if(clear){clear.title=cancelWaitText(count);clear.setAttribute('aria-label',cancelWaitText(count));}
+    }
+  }
+  if(modal&&((modal.kind==='workflow'&&modal.action==='date')||(modal.kind==='schedule'&&modal.field==='plannedDate'))){
+    const ids=modal.targets?modal.targets.map(x=>x.id):modal.ids||[modal.id],count=cancelWaitImpact(ids.map(taskById).filter(Boolean));
+    const host=document.querySelector('#modalroot .mbody');
+    if(host&&count&&!host.querySelector('.cancelwait-hint')){const hint=document.createElement('p');hint.className='lite-muted cancelwait-hint';hint.textContent=cancelWaitText(count);const controls=host.querySelector('.plan-date-actions');if(controls)controls.after(hint);else host.prepend(hint);}
+  }
+}
+const reminderOldDrawer=renderDrawer;
+renderDrawer=function(){
+  const root=document.getElementById('drawerroot'),task=taskById(drawerId),key=task?recordKey('task',task):'';
+  const input=document.getElementById('d-newsub'),same=root&&root.dataset.draftTask===key;
+  const draft=same&&input?{value:input.value,focused:document.activeElement===input,start:input.selectionStart,end:input.selectionEnd}:null;
+  reminderOldDrawer();if(root)root.dataset.draftTask=key;decorateCancelWaitHint();
+  const next=document.getElementById('d-newsub');if(draft&&next){next.value=draft.value;if(draft.focused){next.focus({preventScroll:true});next.setSelectionRange(draft.start,draft.end);}}
+};
+const reminderOldModal=renderModal;
+renderModal=function(){reminderOldModal();decorateCancelWaitHint();};
+const reminderOldAll=renderAll;
+renderAll=function(){reminderOldAll();renderReminderNotice();};
 
 </script>
 </body>
