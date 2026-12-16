@@ -4518,6 +4518,13 @@ function runSelfTest() {
     eq(subWaitsDue(normalizeTask({ id: 323, title: "c", subtasks: [{ id: "a", text: "x", waiting: true, date: "2026-12-15" }] }), "2026-12-16").length, 1);
   });
 
+  test("搜尋找得到子任務的等待對象", () => {
+    const keep = state.tasks;
+    state.tasks = [normalizeTask({ id: 331, title: "採購", subtasks: [{ id: "a", text: "議價", waiting: true, waitFor: "王科長" }, { id: "b", text: "做完", done: true }] })];
+    try { const r = findWorkMatches("王科長"); eq(r.length, 1); eq(r[0].fields.includes("子任務等待"), true); }
+    finally { state.tasks = keep; }
+  });
+
   const pass = results.filter(r => r.ok).length;
   console.log("[selftest]", pass + "/" + results.length + " 通過", results);
   const box = document.createElement("div");
@@ -8263,7 +8270,24 @@ focusHTML = function(visible, kw) {
   let h = s3OldFocusHTML(visible, kw);
   const ids = new Set((visible || []).map(t => t.id)), tk = todayKey();
   const rows = [];
-  state.tasks.forEach(t => { if (ids.has(t.id) && t.status !== "waiting") subWaitsDue(t, tk).forEach(s => rows.push([t, s])); });
+  let undated = 0;
+  state.tasks.forEach(t => {
+    if (!ids.has(t.id) || t.status === "waiting") return;
+    subWaitsDue(t, tk).forEach(s => rows.push([t, s]));
+    undated += subWaits(t).filter(s => !s.date).length;
+  });
+  if (undated) {
+    const at = h.indexOf("<h3>等待中</h3>");
+    if (at >= 0) {
+      const btn = /(<button type="button" class="btn sm" data-plan="waiting-list">未排追蹤 )(\d+)(<\/button>)/;
+      if (btn.test(h)) h = h.replace(btn, (m, a, n, c) => a + (Number(n) + undated) + c);
+      else { const end = h.indexOf("</div>", at); h = h.slice(0, end) + '<span class="spacer"></span><button type="button" class="btn sm" data-plan="waiting-list">未排追蹤 ' + undated + "</button>" + h.slice(end); }
+    } else if (!rows.length) {
+      const card = '<section class="today-card"><div class="today-chead"><h3>等待中</h3><span class="tbadge">0</span><span class="spacer"></span><button type="button" class="btn sm" data-plan="waiting-list">未排追蹤 ' + undated + '</button></div><div class="today-empty">今日無到期需追蹤項目。</div></section>';
+      const close = h.lastIndexOf("</div></div></div>");
+      return close >= 0 ? h.slice(0, close) + card + h.slice(close) : h + card;
+    }
+  }
   if (!rows.length) return h;
   rows.sort((a, b) => a[1].date.localeCompare(b[1].date));
   const html = rows.map(r => subWaitRowHTML(r[0], r[1])).join("");
@@ -8274,7 +8298,7 @@ focusHTML = function(visible, kw) {
       .replace(/(<span class="tbadge">)(\d+)(<\/span>)/, (m, a, n, c) => a + (Number(n) + rows.length) + c);
     return h.slice(0, at) + sec + html + h.slice(end);
   }
-  const card = '<section class="today-card"><div class="today-chead"><h3>等待中</h3><span class="tbadge">' + rows.length + '</span><span class="thint">子任務追蹤到期</span></div>' + html + "</section>";
+  const card = '<section class="today-card"><div class="today-chead"><h3>等待中</h3><span class="tbadge">' + rows.length + '</span><span class="thint">子任務追蹤到期</span>' + (undated ? '<span class="spacer"></span><button type="button" class="btn sm" data-plan="waiting-list">未排追蹤 ' + undated + "</button>" : "") + "</div>" + html + "</section>";
   const close = h.lastIndexOf("</div></div></div>");
   return close >= 0 ? h.slice(0, close) + card + h.slice(close) : h + card;
 };
@@ -8306,9 +8330,27 @@ calCellHTML = function(day, ctx) {
     });
   });
   if (!lines.length) return h;
-  const key = '<div class="callist">', pop = h.indexOf('class="calpop"');
-  const at = pop >= 0 ? h.indexOf(key, pop) : h.indexOf(key);
-  return at < 0 ? h : h.slice(0, at + key.length) + lines.join("") + h.slice(at + key.length);
+  const tpl = document.createElement("template"); tpl.innerHTML = h;
+  const cell = tpl.content.firstElementChild, pop = cell && cell.querySelector(".calpop");
+  const list = cell && (pop ? pop.querySelector(".callist") : cell.querySelector(".callist"));
+  if (!list) return h;
+  const add = document.createElement("template"); add.innerHTML = lines.join("");
+  const nodes = Array.from(add.content.children), items = list.querySelectorAll(":scope > .calitem");
+  if (items.length) items[items.length - 1].after(...nodes); else list.prepend(...nodes);
+  if (ctx.month && !pop) {
+    let more = list.querySelector(":scope > .calmore"), hidden = more ? parseInt(more.textContent.replace(/\D/g, ""), 10) || 0 : 0;
+    const entries = Array.from(list.children).filter(el => !el.matches(".calmore,input"));
+    entries.slice(CAL_MONTH_LIMIT).forEach(el => { el.remove(); hidden++; });
+    if (hidden) {
+      if (!more) { more = document.createElement("button"); more.type = "button"; more.className = "calmore"; more.dataset.calMore = day; }
+      more.textContent = "＋" + hidden + " 件"; list.append(more);
+    }
+  }
+  cell.querySelectorAll(".calcount").forEach(c => {
+    const txt = c.textContent, work = Number((txt.match(/(\d+) 件工作/) || [])[1] || 0), track = Number((txt.match(/(\d+) 項追蹤/) || [])[1] || 0);
+    c.textContent = calendarDayCount(work, track + lines.length);
+  });
+  return cell.outerHTML;
 };
 
 /* 清單：「等待中」含有子任務在等待的工作；「今天」含子任務追蹤到期；列上標示等待中的子任務數 */
@@ -8326,6 +8368,25 @@ listRowHTML = function(t, tk, kw) {
   const pill = '<span class="subwait-pill' + (due ? " due" : "") + '" title="' + esc(w.map(stepWaitTip).join("\n")) + '">⏳ 子任務等待 ' + w.length + (due ? " · 到期 " + due : "") + "</span>";
   return h.replace(/(<span class="rowmeta">[\s\S]*?)(<\/span><\/button>)/, "$1" + pill + "$2");
 };
+
+
+/* 搜尋：子任務的等待對象也找得到（建議列標示「子任務等待」） */
+const s4OldFind = findWorkMatches;
+findWorkMatches = function(query) {
+  const results = s4OldFind(query), q = String(query || "").trim().toLowerCase();
+  if (!q) return results;
+  const byId = new Map(results.map(x => [x.task.id, x]));
+  state.tasks.forEach(task => {
+    const hit = task.subtasks.filter(s => !s.done && s.waiting && s.waitFor && s.waitFor.toLowerCase().includes(q));
+    if (!hit.length) return;
+    const text = hit.map(s => s.text + " · 等 " + s.waitFor).join("；"), found = byId.get(task.id);
+    if (found) { if (!found.fields.includes("子任務等待")) found.fields.push("子任務等待"); }
+    else { const item = { task: task, fields: ["子任務等待"], snippet: searchSnippet(text, q) }; results.push(item); byId.set(task.id, item); }
+  });
+  return results;
+};
+const s4OldMeta = searchTaskMeta;
+searchTaskMeta = function(t) { const w = subWaits(t); return s4OldMeta(t) + (w.length ? " · 子任務等待 " + w.length : ""); };
 
 </script>
 </body>
