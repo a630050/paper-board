@@ -912,6 +912,15 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .inbox-grid .plan-empty{grid-column:1/-1;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px}
 @media(max-width:700px){.plan-section.inbox-grid{grid-template-columns:minmax(0,1fr)}.inbox-grid .plan-actions .btn.sm{min-height:34px}}
 .reminder-alert{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid var(--border);background:var(--surface-alt);font-size:12px}.reminder-alert[hidden]{display:none}.reminder-alert strong{flex:1;min-width:170px;overflow-wrap:anywhere}.reminder-resulthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.reminder-resulthead h2{font-size:17px;margin:0;flex:1}.cancelwait-hint{color:var(--dim);line-height:1.5}.pb-remind>[data-remind-expand]{text-align:left;font-size:12px}
+.tplitem.tpledit{display:block;background:var(--surface);border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+.tpledit .flabel{display:block;margin:8px 0 4px}.tpledit .flabel:first-child{margin-top:0}
+.tpledit textarea.finput{width:100%;resize:vertical;font-family:inherit;line-height:1.5}
+.tpe-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tpe-colors{display:flex;gap:6px;flex-wrap:wrap;min-height:34px;align-items:center}
+.tpe-color{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.tpe-color.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.tpe-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+@media(max-width:640px){.tpe-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -8717,6 +8726,121 @@ const reminderOldModal=renderModal;
 renderModal=function(){reminderOldModal();decorateCancelWaitHint();};
 const reminderOldAll=renderAll;
 renderAll=function(){reminderOldAll();renderReminderNotice();};
+
+/* ===================== 工作範本：直接編輯 =====================
+   設定 →「工作範本」每張範本可「編輯」：名稱、象限、顏色、分類、重複、子任務（一行一個）與詳細內容。 */
+let tplEditId = null;
+function tplEditorHTML(tp) {
+  const cats = allCategories(), rf = tp.repeat ? tp.repeat.freq : "";
+  const reps = REPEAT_OPTIONS.slice();
+  if (rf && !reps.some(r => r.id === rf)) reps.push({ id: rf, label: repeatLabel(tp.repeat) || "原設定" });
+  return '<form class="tplitem tpledit" data-tpe-form="' + tp.id + '">'
+    + '<label class="flabel" for="tpe-name">範本名稱</label>'
+    + '<input id="tpe-name" class="finput" maxlength="80" required value="' + esc(tp.name) + '" />'
+    + '<div class="tpe-grid">'
+    + '<div><label class="flabel" for="tpe-quad">象限</label><select id="tpe-quad" class="finput">'
+    + QUADRANT_IDS.map(q => '<option value="' + q + '"' + (q === tp.quadrant ? " selected" : "") + ">" + esc(quadrantOf(q).title) + "</option>").join("") + "</select></div>"
+    + '<div><label class="flabel" for="tpe-rep">重複</label><select id="tpe-rep" class="finput">'
+    + reps.map(r => '<option value="' + r.id + '"' + (r.id === rf ? " selected" : "") + ">" + esc(r.label) + "</option>").join("") + "</select></div>"
+    + '<div><label class="flabel" for="tpe-cat">分類（選填）</label><input id="tpe-cat" class="finput" maxlength="30" list="tpe-cats" value="' + esc(tp.category || "") + '" />'
+    + '<datalist id="tpe-cats">' + cats.map(c => '<option value="' + esc(c) + '"></option>').join("") + "</datalist></div>"
+    + '<div><span class="flabel">顏色</span><div class="tpe-colors" role="radiogroup" aria-label="顏色">'
+    + COLORS.map(c => '<button type="button" role="radio" aria-checked="' + (c.id === tp.color) + '" class="tpe-color' + (c.id === tp.color ? " on" : "") + '" data-tpe-color="' + c.id + '" title="' + esc(c.label) + '" aria-label="' + esc(c.label) + '" style="background:' + c.bg + '"></button>').join("") + "</div></div>"
+    + "</div>"
+    + '<label class="flabel" for="tpe-subs">子任務（一行一個）</label>'
+    + '<textarea id="tpe-subs" class="finput" rows="' + Math.min(10, Math.max(3, tp.subtasks.length + 1)) + '" placeholder="例如：&#10;收集資料&#10;彙整&#10;送出">' + esc(tp.subtasks.join("\n")) + "</textarea>"
+    + '<label class="flabel" for="tpe-detail">詳細內容（選填）</label>'
+    + '<textarea id="tpe-detail" class="finput" rows="3">' + esc(tp.detail || "") + "</textarea>"
+    + '<div class="tpe-actions"><button type="button" class="btn sm" data-tpe-cancel="1">取消</button><button type="submit" class="btn sm primary">儲存範本</button></div>'
+    + "</form>";
+}
+const tplOldSettingsPane = settingsPaneHTML;
+settingsPaneHTML = function(tab) {
+  const h = tplOldSettingsPane(tab);
+  if (tab !== "templates" || !state.templates.length) return h;
+  const box = document.createElement("div");
+  box.innerHTML = h;
+  box.querySelectorAll(".tplitem").forEach(item => {
+    const use = item.querySelector("[data-tpl-use]");
+    if (!use) return;
+    const tp = state.templates.find(x => x.id === Number(use.dataset.tplUse));
+    if (!tp) return;
+    if (tp.id === tplEditId) { item.outerHTML = tplEditorHTML(tp); return; }
+    const edit = document.createElement("button");
+    edit.type = "button"; edit.className = "btn sm"; edit.dataset.tplEdit = tp.id; edit.textContent = "編輯";
+    edit.setAttribute("aria-label", "編輯範本「" + tp.name + "」");
+    use.before(edit);
+  });
+  const desc = box.querySelector(".card > .desc");
+  if (desc) desc.textContent = "把常做的流程（含子任務、分類、重複週期）存成範本。在工作詳情底部點「存範本」加入；這裡可直接編輯內容，或套用建立新工作。";
+  return box.innerHTML;
+};
+function saveTplEdit(form) {
+  const id = Number(form.dataset.tpeForm), tp = state.templates.find(x => x.id === id);
+  if (!tp) { tplEditId = null; renderModal(); return; }
+  const name = form.querySelector("#tpe-name").value.trim();
+  if (!name) { toast("範本名稱不能空白"); form.querySelector("#tpe-name").focus(); return; }
+  const rf = form.querySelector("#tpe-rep").value;
+  const colorBtn = form.querySelector(".tpe-color.on");
+  const next = normalizeTemplate(Object.assign({}, tp, {
+    name,
+    quadrant: form.querySelector("#tpe-quad").value,
+    color: colorBtn ? colorBtn.dataset.tpeColor : tp.color,
+    category: form.querySelector("#tpe-cat").value,
+    repeat: !rf ? null : tp.repeat && tp.repeat.freq === rf ? tp.repeat : rf,
+    subtasks: form.querySelector("#tpe-subs").value.split(/\r?\n/),
+    detail: form.querySelector("#tpe-detail").value,
+    updatedAt: Date.now()
+  }));
+  if (!next) return;
+  const same = JSON.stringify(Object.assign({}, next, { updatedAt: 0 })) === JSON.stringify(Object.assign({}, tp, { updatedAt: 0 }));
+  tplEditId = null;
+  if (same) { renderModal(); return; }
+  pushUndo("編輯範本「" + name + "」");
+  state.templates = state.templates.map(x => x.id === id ? next : x);
+  saveState();
+  renderAll();
+  if (modal && modal.kind === "settings") renderModal();
+  toast("已更新範本「" + name + "」", { actionLabel: "復原", onAction: undo });
+  const again = document.querySelector('[data-tpl-edit="' + id + '"]');
+  if (again) again.focus();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest ? e.target : null;
+  if (!t) return;
+  let el;
+  if ((el = t.closest("[data-tpl-edit]"))) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    tplEditId = Number(el.dataset.tplEdit); renderModal();
+    const name = document.getElementById("tpe-name"); if (name) { name.focus(); name.select(); }
+    return;
+  }
+  if ((el = t.closest("[data-tpe-color]"))) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    el.parentElement.querySelectorAll(".tpe-color").forEach(b => { const on = b === el; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    return;
+  }
+  if ((el = t.closest("[data-tpe-cancel]"))) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const id = tplEditId; tplEditId = null; renderModal();
+    const again = document.querySelector('[data-tpl-edit="' + id + '"]'); if (again) again.focus();
+  }
+}, true);
+document.addEventListener("submit", e => {
+  const form = e.target.closest && e.target.closest("[data-tpe-form]");
+  if (!form) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  saveTplEdit(form);
+}, true);
+document.addEventListener("keydown", e => {
+  if (!e.target.closest || !e.target.closest("[data-tpe-form]")) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); tplEditId = null; renderModal(); return; }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopImmediatePropagation(); saveTplEdit(e.target.closest("[data-tpe-form]")); return; }
+  e.stopPropagation();
+}, true);
+/* 關閉設定或換分頁時結束編輯 */
+const tplOldModal = renderModal;
+renderModal = function() { if (!modal || modal.kind !== "settings" || modal.tab !== "templates") tplEditId = null; tplOldModal(); };
 
 </script>
 </body>
