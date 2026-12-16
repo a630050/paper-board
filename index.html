@@ -969,6 +969,17 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .proj-done summary{cursor:pointer;font-weight:700;color:var(--dim)}
 .proj-field{margin:0 0 12px}.proj-field .proj-go{margin-top:4px;padding:2px 0;font-size:12px;font-weight:700;color:var(--accent)}
 @media(max-width:820px){.proj-body{grid-template-columns:1fr}.proj-side{display:contents}.proj-side>section:first-child{order:-1}}
+.attn-row{position:relative;display:flex;align-items:flex-start;gap:10px;padding:8px 6px 8px 14px;border-top:1px solid var(--border)}
+.attn-card .attn-row:first-of-type{border-top:none}
+.attn-row::before{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:4px;border-radius:3px;background:var(--pc)}
+.attn-info{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.attn-name{font-weight:800;font-size:14px;text-align:left;color:var(--text);overflow-wrap:anywhere}
+.attn-name:hover{text-decoration:underline}
+.attn-info .proj-attn{font-size:12px}
+.attn-stop,.attn-next{flex-basis:100%;margin:0;font-size:12.5px;color:var(--dim);line-height:1.5}
+.attn-stop{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.attn-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.attn-next .tlink{padding:0;font-weight:700;color:var(--text);text-align:left}
+.attn-next .btn.sm{min-height:26px;padding:2px 10px}
 </style>
 </head>
 <body>
@@ -4662,6 +4673,19 @@ function runSelfTest() {
     eq(r.tasks.map(x => [x.title, x.done, x.status, x.plannedDate, x.waitingFor, x.projectId === r.project.id]),
       [["訂場地", true, "done", null, "", true], ["發邀請", false, "todo", "2026-12-20", "", true], ["等報價", false, "waiting", null, "廠商", true]]);
     eq(r.tasks[0].noteIds, [9], "關聯筆記移到第一件");
+  });
+
+  test("需要注意的專案：只列推進中與阻塞，依急迫排序", () => {
+    const keepP = state.projects, keepT = state.tasks, now = keyToDate("2026-12-20").getTime() + 3600000, tk = "2026-12-20";
+    try {
+      const mk = o => normalizeProject(Object.assign({ name: "p", createdAt: now, updatedAt: now }, o));
+      state.tasks = [];
+      state.projects = [mk({ id: 601, name: "沒事", status: "active" }), mk({ id: 602, name: "閒置", status: "active", updatedAt: now - 10 * 86400000 }),
+        mk({ id: 603, name: "後天", status: "active", dueDate: "2026-12-22" }), mk({ id: 604, name: "卡住", status: "blocked", blockedReason: "等核章" }),
+        mk({ id: 605, name: "逾期", status: "active", dueDate: "2026-12-18" }), mk({ id: 606, name: "規劃", status: "planning", dueDate: "2026-12-19" }),
+        mk({ id: 607, name: "歸檔", status: "done", dueDate: "2026-12-01" })];
+      eq(attentionProjects(tk, now).map(x => x.p.name + ":" + x.s.attn), ["卡住:阻塞：等核章", "逾期:已逾期 2 天", "後天:2 天後截止", "閒置:10 天沒有動靜"]);
+    } finally { state.projects = keepP; state.tasks = keepT; }
   });
 
   const pass = results.filter(r => r.ok).length;
@@ -9040,12 +9064,13 @@ function projectStats(p, tk, now) {
   const done = counted.filter(t => t.done).length, open = ts.filter(t => !t.done);
   const last = ts.reduce((m, t) => Math.max(m, t.updatedAt || 0, t.completedAt || 0), Math.max(p.updatedAt || 0, p.lastStopAt || 0));
   const idle = Math.floor((now - (last || p.createdAt)) / 86400000);
-  let attn = "", hot = false;
-  if (p.status === "blocked") { attn = "阻塞" + (p.blockedReason ? "：" + p.blockedReason : ""); hot = true; }
-  else if (p.status !== "done" && p.dueDate && p.dueDate < tk) { attn = "已逾期 " + dayDiff(p.dueDate, tk) + " 天"; hot = true; }
-  else if (p.status !== "done" && p.dueDate && dayDiff(tk, p.dueDate) <= 7) { const d = dayDiff(tk, p.dueDate); attn = d === 0 ? "今天截止" : d + " 天後截止"; hot = d <= 3; }
-  else if (p.status === "active" && idle >= 7) attn = idle + " 天沒有動靜";
-  return { total: counted.length, done: done, open: open, idle: idle, attn: attn, hot: hot };
+  /* rank 越小越急：阻塞 0、逾期 1、7 天內截止 2、7 天沒動靜 3；sub 用來在同一類裡排先後 */
+  let attn = "", hot = false, rank = 9, sub = 0;
+  if (p.status === "blocked") { attn = "阻塞" + (p.blockedReason ? "：" + p.blockedReason : ""); hot = true; rank = 0; }
+  else if (p.status !== "done" && p.dueDate && p.dueDate < tk) { sub = dayDiff(p.dueDate, tk); attn = "已逾期 " + sub + " 天"; hot = true; rank = 1; sub = -sub; }
+  else if (p.status !== "done" && p.dueDate && dayDiff(tk, p.dueDate) <= 7) { const d = dayDiff(tk, p.dueDate); attn = d === 0 ? "今天截止" : d + " 天後截止"; hot = d <= 3; rank = 2; sub = d; }
+  else if (p.status === "active" && idle >= 7) { attn = idle + " 天沒有動靜"; rank = 3; sub = -idle; }
+  return { total: counted.length, done: done, open: open, idle: idle, attn: attn, hot: hot, rank: rank, sub: sub };
 }
 /* 專案進行中時，它的已完成工作不送進年度封存，進度才算得準 */
 const projOldArchivable = archivableTasks;
@@ -9360,6 +9385,49 @@ pbHasIncoming = function(parsed) {
   return projOldHasIncoming(parsed) || (parsed.projects || []).some(p => { const old = (state.projects || []).find(x => x.id === p.id); return !old || (p.updatedAt || 0) > (old.updatedAt || 0); });
 };
 
+
+/* ---------- 今天頁：需要注意的專案（規劃中與已歸檔不列入） ---------- */
+const ATTN_LIMIT = 5;
+function attentionProjects(tk, now) {
+  tk = tk || todayKey(); now = now || Date.now();
+  return projectList().filter(p => p.status === "active" || p.status === "blocked")
+    .map(p => ({ p: p, s: projectStats(p, tk, now) }))
+    .filter(x => x.s.attn)
+    .sort((a, b) => (a.s.rank - b.s.rank) || (a.s.sub - b.s.sub) || (a.p.order - b.p.order));
+}
+function attentionRowHTML(x, tk) {
+  const p = x.p, s = x.s;
+  const next = s.open.filter(t => t.status !== "waiting" && !onlyWaitingSteps(t)).sort(projectTaskSort)[0];
+  const nextToday = next && displayDay(next, tk) === tk;
+  return '<article class="attn-row" style="--pc:' + colorBg(p.color) + '">'
+    + '<div class="attn-info"><button type="button" class="attn-name" data-proj-go="' + p.id + '">' + esc(p.name) + "</button>"
+    + '<span class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</span>"
+    + (p.lastStop ? '<p class="attn-stop">上次停在：' + esc(p.lastStop) + "</p>" : "")
+    + (next ? '<p class="attn-next">下一步：<button type="button" class="tlink" data-open="' + next.id + '">' + esc(next.title || "未命名工作") + "</button>"
+      + (nextToday ? '<span class="pill">已在今天</span>' : planButton("today", next.id, "＋今天")) + "</p>"
+      : '<p class="attn-next muted">還沒有可做的工作</p>')
+    + "</div>"
+    + '<button type="button" class="btn sm" data-proj-go="' + p.id + '">' + (p.status === "blocked" ? "更新狀態" : "開啟") + "</button></article>";
+}
+const attnOldFocusHTML = focusHTML;
+focusHTML = function(visible, kw) {
+  const h = attnOldFocusHTML(visible, kw), tk = todayKey(), q = (kw || "").trim().toLowerCase();
+  let list = attentionProjects(tk);
+  if (q) list = list.filter(x => x.p.name.toLowerCase().includes(q));
+  if (!list.length) return h;
+  const more = list.length - ATTN_LIMIT;
+  const card = '<section class="today-card attn-card"><div class="today-chead"><h3>需要注意的專案</h3><span class="tbadge">' + list.length + '</span><span class="thint">阻塞、逾期、快到期或 7 天沒動</span></div>'
+    + list.slice(0, ATTN_LIMIT).map(x => attentionRowHTML(x, tk)).join("")
+    + (more > 0 ? '<button type="button" class="tlink suggest-more" data-attn-all="1">另有 ' + more + " 個 · 看全部專案 →</button>" : "")
+    + "</section>";
+  const anchor = '<section class="today-card"><div class="today-chead"><h3>建議安排</h3>';
+  return h.includes(anchor) ? h.replace(anchor, card + anchor) : h;
+};
+document.addEventListener("click", e => {
+  const all = e.target.closest && e.target.closest("[data-attn-all]");
+  if (!all) return;
+  view = "projects"; projectOpenId = null; projectTab = "active"; rememberView(); renderAll();
+});
 </script>
 </body>
 </html>
