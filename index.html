@@ -2140,7 +2140,7 @@ function spawnNextRepeat(t) {
   const next = normalizeTask({
     id: newTaskId(), title: t.title, detail: t.detail, nextAction: t.nextAction, quadrant: t.quadrant, color: t.color,
     done: false, status: "todo", dueDate: nextDue, plannedDate: nextPlannedForRepeat(t, nextDue), category: t.category, estMinutes: t.estMinutes,
-    repeat: nextRep, repeatGroupId: t.repeatGroupId,
+    repeat: nextRep, repeatGroupId: t.repeatGroupId, projectId: t.projectId,
     subtasks: t.subtasks.map((s, i) => ({ id: "s" + now.toString(36) + i, text: s.text, done: false })),
     source: "manual", createdAt: now, completedAt: null, updatedAt: now, order: nextOrderInQuad(t.quadrant)
   });
@@ -2884,6 +2884,7 @@ function archiveHTML(searched, kw) {
   return h + "</div>";
 }
 function renderMain() {
+  const projectInput = captureProjectInput();
   if(view !== "list") searchAllWork=false;
   syncCarrySelection();
   const kw = search.trim();
@@ -2904,6 +2905,7 @@ function renderMain() {
     if (inp) inp.focus();
   }
   if (view === "board") requestAnimationFrame(measureGrids);
+  restoreProjectInput(projectInput);
 }
 /* 自適應覆疊：放得下時正常間距；當象限內列數超出可視高度時，自動微幅往上覆疊，最多保留標題列不被遮住，滑鼠移上即浮到最上層 */
 function measureGrids() {
@@ -5885,6 +5887,7 @@ function listDoneRowHTML(t, kw) {
     + '<button type="button" class="restorebtn" data-toggle-done="' + t.id + '">' + icon("undo", 12) + " 還原</button></li>";
 }
 listHTML = function(tasks, kw) {
+  normalizeListProject();
   const tk = todayKey(), done = listFilter === "done";
   const selected = state.savedViews.find(v => v.id === activeLiteView);
   const dirty = selected && JSON.stringify(selected.criteria) !== JSON.stringify(liteCriteria());
@@ -7493,8 +7496,8 @@ function renderRecoveryBanner(){
   root.innerHTML=pending?'<strong>另一頁已有更新，本頁編輯已保留。請檢視差異後再繼續同步。</strong>'+safeButton('review','檢視差異')+safeButton('export-draft','匯出本頁資料'):recovery.savedDraft?'<strong>找到尚未處理的編輯草稿，原資料仍保留。</strong>'+safeButton('open-draft','開啟草稿')+safeButton('export-saved-draft','匯出草稿'):recovery.error?'<strong>最新變更尚未存入瀏覽器，請重試或匯出本頁資料。</strong>'+safeButton('retry-save','重試儲存')+safeButton('export-draft','匯出本頁資料'):'';
 }
 const recoveryOldStatus=renderWorkStatus;renderWorkStatus=function(){recoveryOldStatus();renderRecoveryStatus();};
-function captureRecoveryForms(){const fields=[];document.querySelectorAll('#modalroot input[id],#modalroot textarea[id],#modalroot select[id],#inline-input,#cal-add-input,#inbox-capture,#d-newsub').forEach(el=>{if(el.type==='file'||el.type==='button')return;fields.push({id:el.id,value:el.value,checked:el.checked,type:el.type});});return {modal:modal&&modal.kind!=='recovery'?clone(modal):null,fields};}
-function restoreRecoveryForms(context){if(!context)return;if(context.modal){modal=context.modal;renderModal();}context.fields.forEach(field=>{const el=document.getElementById(field.id);if(el){el.value=field.value;if(field.type==='checkbox'||field.type==='radio')el.checked=field.checked;}});}
+function captureRecoveryForms(){const fields=[];document.querySelectorAll('#modalroot input[id],#modalroot textarea[id],#modalroot select[id],#inline-input,#cal-add-input,#inbox-capture,#d-newsub').forEach(el=>{if(el.type==='file'||el.type==='button')return;fields.push({id:el.id,value:el.value,checked:el.checked,type:el.type});});return {modal:modal&&modal.kind!=='recovery'?clone(modal):null,fields,projectDrafts:captureProjectDrafts()};}
+function restoreRecoveryForms(context){if(!context)return;restoreProjectDrafts(context.projectDrafts);if(context.modal){modal=context.modal;renderModal();}context.fields.forEach(field=>{const el=document.getElementById(field.id);if(el){el.value=field.value;if(field.type==='checkbox'||field.type==='radio')el.checked=field.checked;}});}
 const recoveryOriginalProtect=protectRecoveryDraft;protectRecoveryDraft=function(preserveForms){if(!preserveForms&&(!modal||modal.kind!=='recovery'))recovery.forms=captureRecoveryForms();try{const candidate=recovery.latest||{local:state,base:recovery.base};localStorage.setItem(recovery.draftKey,JSON.stringify({state:candidate.local,base:candidate.base,forms:recovery.forms,at:Date.now()}));sessionStorage.setItem('paperboard-last-draft',recovery.draftKey);}catch(e){/* Download stays available. */}};
 function recoveryTrashKey(entry){return recordKey(entry.kind,entry.payload);}
 function trashRows(){return state.trash.filter(x=>(trashKind==='all'||x.kind===trashKind)&&(!trashSearch||(x.payload.title+' '+(x.payload.detail||x.payload.content||'')).toLowerCase().includes(trashSearch.toLowerCase()))).sort((a,b)=>b.deletedAt-a.deletedAt);}
@@ -9119,6 +9122,43 @@ archivableTasks = function(tasks, now, months) {
 
 var projectOpenId = null, projectTab = "active", projectArchiveAsk = null, projectNewOpen = false;
 var projEditKey = "", projEditAt = 0;
+/* 新增欄位尚未送出時只保留為介面草稿，不寫入工作資料或操作歷史。 */
+var projectDrafts = { name: "", tasks: {} };
+function captureProjectInput() {
+  const el = document.activeElement;
+  if (!el || !["proj-new-name", "proj-add-input"].includes(el.id)) return null;
+  const owner = el.closest("[data-proj-detail]");
+  return { id: el.id, projectId: owner ? owner.dataset.projDetail : null, start: el.selectionStart, end: el.selectionEnd, direction: el.selectionDirection };
+}
+function restoreProjectInput(context) {
+  if (!context) return;
+  const el = document.getElementById(context.id), owner = el && el.closest("[data-proj-detail]");
+  if (!el || (owner ? owner.dataset.projDetail : null) !== context.projectId) return;
+  el.focus({ preventScroll: true });
+  if (context.start != null) el.setSelectionRange(context.start, context.end, context.direction || "none");
+}
+function captureProjectDrafts() {
+  const name = document.getElementById("proj-new-name"), task = document.getElementById("proj-add-input");
+  if (name) projectDrafts.name = name.value;
+  const owner = task && task.closest("[data-proj-detail]");
+  if (owner) projectDrafts.tasks[owner.dataset.projDetail] = task.value;
+  return { name: projectDrafts.name, tasks: clone(projectDrafts.tasks), openId: projectOpenId, newOpen: projectNewOpen, tab: projectTab, input: captureProjectInput() };
+}
+function restoreProjectDrafts(context) {
+  if (!context || typeof context !== "object") return;
+  projectDrafts.name = String(context.name || "").slice(0, 80);
+  projectDrafts.tasks = {};
+  Object.entries(context.tasks || {}).forEach(([id, text]) => {
+    if (/^\d+$/.test(id)) projectDrafts.tasks[id] = String(text || "").slice(0, 500);
+  });
+  if (view === "projects") {
+    projectOpenId = projectById(Number(context.openId)) ? Number(context.openId) : null;
+    projectNewOpen = !!context.newOpen;
+    projectTab = context.tab === "archived" ? "archived" : "active";
+    renderMain();
+    restoreProjectInput(context.input);
+  }
+}
 function updateProject(id, patch, opts) {
   opts = opts || {};
   const p = projectById(id); if (!p) return;
@@ -9173,7 +9213,7 @@ function projectsHTML(kw) {
   let h = '<div class="planning projects">'
     + '<div class="plan-heading"><div><h2>專案</h2><p>' + live.length + " 個進行中 · 長期目標放這裡，工作掛在底下</p></div>"
     + '<button type="button" class="btn primary" data-proj="new">＋ 新專案</button></div>';
-  if (projectNewOpen) h += '<form class="proj-new" data-proj-new-form><input id="proj-new-name" class="finput" maxlength="80" placeholder="專案名稱，例如：114 年度預算編列" autocomplete="off" /><button type="submit" class="btn primary">建立</button><button type="button" class="btn" data-proj="new-cancel">取消</button></form>';
+  if (projectNewOpen) h += '<form class="proj-new" data-proj-new-form><input id="proj-new-name" class="finput" maxlength="80" placeholder="專案名稱，例如：114 年度預算編列" autocomplete="off" value="' + esc(projectDrafts.name) + '" /><button type="submit" class="btn primary">建立</button><button type="button" class="btn" data-proj="new-cancel">取消</button></form>';
   h += '<div class="proj-tabs"><button type="button" class="chip' + (projectTab !== "archived" ? " active" : "") + '" data-proj-tab="active">進行中 ' + live.length + "</button>"
     + '<button type="button" class="chip' + (projectTab === "archived" ? " active" : "") + '" data-proj-tab="archived">已歸檔 ' + archived.length + "</button></div>";
   if (!list.length) {
@@ -9212,7 +9252,7 @@ function projectDetailHTML(p) {
     }
   }
   h += '<div class="proj-body"><div class="proj-main">';
-  if (!ro) h += '<form class="proj-add" data-proj-add-form><input id="proj-add-input" class="finput" maxlength="500" placeholder="新增工作到這個專案，Enter 儲存" autocomplete="off" /><button type="submit" class="btn primary">新增</button></form>';
+  if (!ro) h += '<form class="proj-add" data-proj-add-form><input id="proj-add-input" class="finput" maxlength="500" placeholder="新增工作到這個專案，Enter 儲存" autocomplete="off" value="' + esc(projectDrafts.tasks[p.id] || "") + '" /><button type="submit" class="btn primary">新增</button></form>';
   h += '<section class="today-card"><div class="today-chead"><h3>待辦</h3><span class="tbadge">' + open.length + "</span></div>"
     + (open.length ? open.map(t => todayRow(t, "project")).join("") : '<div class="today-empty">' + (ro ? "沒有未完成的工作。" : "還沒有待辦，從上方新增，或在工作詳情把「專案」設成這個專案。") + "</div>") + "</section>";
   if (waiting.length) h += '<section class="today-card"><div class="today-chead"><h3>等待中</h3><span class="tbadge">' + waiting.length + "</span></div>" + waiting.map(t => todayRow(t, "project")).join("") + "</section>";
@@ -9266,7 +9306,8 @@ function buildProjectUpgrade(t, now) {
     quadrant: t.quadrant, color: t.color, category: t.category,
     done: !!s.done, status: s.done ? "done" : s.waiting ? "waiting" : "todo",
     completedAt: s.done ? (s.doneAt || now) : null,
-    plannedDate: s.done ? null : s.date, planOrderDay: s.done ? null : s.date, planOrder: i,
+    plannedDate: s.done || s.waiting ? null : s.date, planOrderDay: s.done || s.waiting ? null : s.date, planOrder: i,
+    followUpDate: !s.done && s.waiting ? s.date : null,
     waitingFor: s.waiting ? s.waitFor : "",
     noteIds: i === 0 ? t.noteIds : [],
     createdAt: now + i, updatedAt: now, order: base + i
@@ -9352,7 +9393,7 @@ document.addEventListener("click", e => {
   if (!btn) return;
   const a = btn.dataset.proj, id = projectOpenId;
   if (a === "new") { projectNewOpen = true; renderMain(); const i = document.getElementById("proj-new-name"); if (i) i.focus(); }
-  else if (a === "new-cancel") { projectNewOpen = false; renderMain(); }
+  else if (a === "new-cancel") { projectNewOpen = false; projectDrafts.name = ""; renderMain(); }
   else if (a === "back") { projectOpenId = null; projectArchiveAsk = null; renderMain(); }
   else if (a === "list") { const p = projectById(id); view = "list"; activeLiteView = null; applyLiteCriteria({ project: String(id), filter: p && p.status === "done" ? "done" : "all" }); projectOpenId = null; rememberView(); renderAll(); }
   else if (a === "archive") { const p = projectById(id); if (!p) return; if (projectTasks(id).some(t => !t.done)) { projectArchiveAsk = id; renderMain(); } else archiveProject(id, "done"); }
@@ -9366,7 +9407,7 @@ document.addEventListener("keydown", e => {
   if (view !== "projects" || !e.target.closest) return;
   const card = e.target.closest("[data-proj-open]");
   if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); card.click(); return; }
-  if (e.key === "Escape" && e.target.id === "proj-new-name") { projectNewOpen = false; renderMain(); }
+  if (e.key === "Escape" && e.target.id === "proj-new-name") { projectNewOpen = false; projectDrafts.name = ""; renderMain(); }
 });
 document.addEventListener("submit", e => {
   const nf = e.target.closest && e.target.closest("[data-proj-new-form]");
@@ -9374,8 +9415,11 @@ document.addEventListener("submit", e => {
     e.preventDefault();
     const name = document.getElementById("proj-new-name").value.trim();
     if (!name) { toast("請輸入專案名稱", { type: "error" }); return; }
+    projectDrafts.name = "";
+    document.getElementById("proj-new-name").value = "";
+    projectNewOpen = false;
     const p = createProject(name);
-    projectNewOpen = false; projectTab = "active"; projectOpenId = p.id;
+    projectTab = "active"; projectOpenId = p.id;
     renderAll();
     toast("已建立專案「" + p.name + "」", { actionLabel: "復原", onAction: undo });
     const i = document.getElementById("proj-add-input"); if (i) i.focus();
@@ -9387,6 +9431,8 @@ document.addEventListener("submit", e => {
     const inp = document.getElementById("proj-add-input"), title = inp.value.trim();
     if (!title) return;
     const q = state.settings.quadrants.find(x => x.id === "q2") ? "q2" : "q1";
+    delete projectDrafts.tasks[projectOpenId];
+    inp.value = "";
     createTask({ title: title, projectId: projectOpenId, quadrant: q });
     const again = document.getElementById("proj-add-input"); if (again) again.focus();
   }
@@ -9394,6 +9440,12 @@ document.addEventListener("submit", e => {
 /* 文字欄位即時儲存不重繪（避免游標跳掉）；同一欄位 2 秒內連續輸入只記一次復原 */
 document.addEventListener("input", e => {
   const el = e.target;
+  if (el.id === "proj-new-name") { projectDrafts.name = el.value; return; }
+  if (el.id === "proj-add-input") {
+    const owner = el.closest("[data-proj-detail]");
+    if (owner) projectDrafts.tasks[owner.dataset.projDetail] = el.value;
+    return;
+  }
   if (view !== "projects" || !projectOpenId || !el.dataset || !el.dataset.projField) return;
   const f = el.dataset.projField;
   if (!["name", "lastStop", "detail", "blockedReason"].includes(f)) return;
@@ -9494,6 +9546,7 @@ function buildProjectReport(tasks, projects, opts) {
   const live = (projects || []).filter(p => !p.deletedAt);
   const ids = new Set(live.map(p => p.id));
   const shown = live.filter(p => p.status === "active" || p.status === "blocked"
+      || (p.status === "planning" && tasks.some(t => t.projectId === p.id && !t.inbox && !t.done))
       || (p.status === "done" && (p.archivedAt || 0) >= startMs)
       || tasks.some(t => t.projectId === p.id && t.done && (t.completedAt || 0) >= startMs))
     .sort((a, b) => ({ blocked: 0, active: 1, planning: 2, done: 3 }[a.status] - { blocked: 0, active: 1, planning: 2, done: 3 }[b.status]) || (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order));
@@ -9508,7 +9561,8 @@ function buildProjectReport(tasks, projects, opts) {
       + (p.lastStop ? "\n" + (isMd ? "> " : "") + "上次停在：" + p.lastStop + (isMd ? "\n" : "") : "")
       + "\n" + (g.text || "（本期沒有變化）"));
   });
-  const rest = groupBody(tasks.filter(t => !t.projectId || !ids.has(t.projectId)));
+  const shownIds = new Set(shown.map(p => p.id));
+  const rest = groupBody(tasks.filter(t => !t.projectId || !shownIds.has(t.projectId)));
   doneTotal += rest.done.length;
   if (rest.text) out.push("\n" + (isMd ? "## 其他工作" : "【其他工作】") + "\n" + rest.text);
   const upcoming = tasks.filter(t => !t.inbox && !t.done && t.dueDate && t.dueDate >= tk && t.dueDate <= nextWeekKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
@@ -9551,9 +9605,11 @@ function listProjectMatch(t) {
   if (listProject === "none") return !t.projectId || !projectById(t.projectId);
   return t.projectId === Number(listProject);
 }
+function normalizeListProject() {
+  if (listProject !== "all" && listProject !== "none" && !projectById(Number(listProject))) listProject = "all";
+}
 function listProjectSelectHTML() {
   const all = projectList();
-  if (listProject !== "all" && listProject !== "none" && !projectById(Number(listProject))) listProject = "all";
   if (!all.length && listProject === "all") return "";
   const live = all.filter(p => p.status !== "done"), arch = all.filter(p => p.status === "done");
   const opt = p => '<option value="' + p.id + '"' + (listProject === String(p.id) ? " selected" : "") + ">" + esc(p.name) + "</option>";
