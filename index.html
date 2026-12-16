@@ -867,6 +867,28 @@ body.tray-open .stepprompt{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) +
 .stepcal button.sc-day.cur{background:var(--accent,#d9622b);color:#fff}
 .stepcal button.sc-day:disabled,.stepcal button.sc-arrow:disabled{opacity:.3;cursor:default;background:none;outline:none}
 .stepcal .sc-clear{justify-content:center;margin-top:6px;border-top:1px solid var(--border);border-radius:0 0 8px 8px;padding-top:8px}
+.stepref.waiting{color:#0369a1}
+.subdate.subwait{color:#0369a1;border-color:#bae6fd;background:color-mix(in srgb,#e0f2fe 70%,var(--surface))}
+.subdate.subwait.late{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.subitem.is-waiting input{color:var(--dim);font-style:italic}
+.tsub-wait{flex-shrink:0;font-size:10.5px;font-weight:700;color:#0369a1;background:#e0f2fe;border-radius:999px;padding:0 5px}
+.tsub-wait.late{color:#b91c1c;background:#fee2e2}
+.startmark.wait,.startmark.carry.wait,.calbadge.wait{background:#e0f2fe;color:#0369a1;box-shadow:inset 0 0 0 1px #bae6fd}
+.calitem.carry.wait .calbadge{background:#e0f2fe;color:#0369a1}
+.stepcal .sc-subs{display:flex;flex-wrap:wrap;gap:4px;padding:0 2px 6px;margin-bottom:4px;border-bottom:1px solid var(--border);max-height:120px;overflow:auto}
+.stepcal button.sc-sub{gap:5px;border:1px solid var(--border);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;max-width:100%}
+.stepcal button.sc-sub .am-d{margin-left:2px}
+.stepcal button.sc-sub.on{background:var(--accent,#d9622b);border-color:var(--accent,#d9622b);color:#fff}
+.stepcal button.sc-sub.on .am-d{color:#fff}
+.stepcal .sc-who{display:flex;align-items:center;gap:6px;padding:0 2px 6px;font-size:11.5px;color:var(--dim)}
+.stepcal .sc-who input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:5px 7px;background:var(--surface-alt);color:var(--text);font-size:12.5px}
+.stepcal .sc-who input:focus-visible{outline:2px solid var(--accent,#d9622b);outline-offset:-1px}
+.stepcal .sc-foot-row{display:flex;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
+.stepcal button.sc-alt{flex:1;justify-content:center;font-size:11.5px;color:var(--dim);padding:6px 4px}
+.sub-wait-row .stepref.waiting{font-weight:600}
+.caltrack.caltrack-sub{border-left-style:dashed}
+.subwait-pill{color:#0369a1;font-weight:600}
+.subwait-pill.due{color:#b91c1c}
 </style>
 </head>
 <body>
@@ -1249,7 +1271,8 @@ function normalizeTask(t) {
     repeatGroupId: repeatGroupId,
     subtasks: Array.isArray(t.subtasks) ? t.subtasks.filter(s => s && typeof s === "object").map((s, i) => ({
       id: String(s.id || ("s" + createdAt.toString(36) + i)), text: String(s.text == null ? "" : s.text).slice(0, 300), done: !!s.done,
-      date: !s.done && isDateKey(s.date) ? s.date : null, doneAt: s.done ? (toMs(s.doneAt) || null) : null
+      date: !s.done && isDateKey(s.date) ? s.date : null, doneAt: s.done ? (toMs(s.doneAt) || null) : null,
+      waiting: !s.done && !!s.waiting, waitFor: !s.done && s.waiting ? String(s.waitFor == null ? "" : s.waitFor).slice(0, 100) : "", waitSince: !s.done && s.waiting ? (toMs(s.waitSince) || null) : null
     })) : [],
     source: t.source === "calendar" ? "calendar" : "manual",
     createdAt: createdAt,
@@ -4467,6 +4490,34 @@ function runSelfTest() {
     eq(carryInfo(plain, tk).label, "第 4 天");
   });
 
+  test("子任務等待中：保留等待對象與追蹤日，完成的不保留；追蹤日帶動大工作", () => {
+    const tk = "2026-12-16";
+    const t = normalizeTask({ id: 311, title: "採購", plannedDate: "2026-12-10", stepAnchor: "2026-12-10", subtasks: [
+      { id: "a", text: "議價", waiting: true, waitFor: "王科長", waitSince: 1, date: "2026-12-12" }, { id: "b", text: "簽約" },
+      { id: "c", text: "完成的", done: true, waiting: true, waitFor: "x" }] });
+    eq([t.subtasks[0].waiting, t.subtasks[0].waitFor, t.subtasks[0].date], [true, "王科長", "2026-12-12"]);
+    eq([t.subtasks[2].waiting, t.subtasks[2].waitFor], [false, ""]);
+    syncStepDates(t); eq(t.plannedDate, "2026-12-10", "還有「簽約」可做，大工作不跟追蹤日");
+    eq(stepPickDefault(t), "b", "排下一步預設挑沒在等待的子任務");
+    t.subtasks[1] = Object.assign({}, t.subtasks[1], { done: true }); syncStepDates(t);
+    eq(t.plannedDate, "2026-12-12"); eq(carryInfo(t, tk).label, "追蹤逾 4 天");
+    eq(stepWaitLabel({ date: "2026-12-16" }, tk), "今天追蹤");
+  });
+
+  test("子任務等待：還有其他步驟可做時不帶動大工作；全部在等待才跟追蹤日", () => {
+    const t = normalizeTask({ id: 321, title: "案", plannedDate: "2026-12-16", subtasks: [
+      { id: "a", text: "議價", waiting: true, waitFor: "王", date: "2026-12-21" }, { id: "b", text: "簽約" }] });
+    eq(nextStep(t), null); syncStepDates(t); eq(t.plannedDate, "2026-12-16", "留在原日期");
+    t.subtasks[1] = Object.assign({}, t.subtasks[1], { done: true }); syncStepDates(t);
+    eq(t.plannedDate, "2026-12-21", "其他步驟做完後才跟追蹤日");
+    const u = normalizeTask({ id: 322, title: "案2", plannedDate: "2026-12-18", stepAnchor: "2026-12-18", subtasks: [
+      { id: "a", text: "等回覆", waiting: true, date: "2026-12-10" }, { id: "b", text: "做事", date: "2026-12-18" }] });
+    u.plannedDate = "2026-12-20"; syncStepDates(u);
+    eq([u.subtasks[0].date, u.subtasks[1].date], ["2026-12-10", "2026-12-20"], "移動大工作不改等待中的追蹤日");
+    eq(listChipMatch(t, "waiting", "2026-12-16"), true);
+    eq(subWaitsDue(normalizeTask({ id: 323, title: "c", subtasks: [{ id: "a", text: "x", waiting: true, date: "2026-12-15" }] }), "2026-12-16").length, 1);
+  });
+
   const pass = results.filter(r => r.ok).length;
   console.log("[selftest]", pass + "/" + results.length + " 通過", results);
   const box = document.createElement("div");
@@ -7670,7 +7721,7 @@ toggleSubtask = function(taskId, sid, opts) {
   const sub = t.subtasks.find(s => s.id === sid);
   if (!sub) return;
   const nowDone = !sub.done, hadDate = !!sub.date, carryBefore = carryDays(t);
-  const subs = t.subtasks.map(s => s.id === sid ? Object.assign({}, s, { done: nowDone, doneAt: nowDone ? Date.now() : null }) : s);
+  const subs = t.subtasks.map(s => s.id === sid ? Object.assign({}, s, nowDone ? { done: true, doneAt: Date.now(), waiting: false, waitFor: "", waitSince: null } : { done: false, doneAt: null }) : s);
   const patch = { subtasks: subs };
   const autoStart = t.status === "todo" && !t.done && subs.some(s => s.done);
   if (autoStart) patch.status = "in_progress";
@@ -7678,7 +7729,7 @@ toggleSubtask = function(taskId, sid, opts) {
   if (opts.fromList && nowDone) toast("✓ 已完成「" + sub.text.slice(0, 20) + "」" + (autoStart ? "，工作改為進行中" : ""), { actionLabel: "復原", onAction: undo });
   else if (autoStart) toast("已有子任務完成，狀態改為「進行中」", { actionLabel: "改回待辦", onAction: () => updateTask(taskId, { status: "todo" }, { undoLabel: "變更狀態" }) });
   if (!nowDone) return;
-  const after = taskById(taskId), open = after ? after.subtasks.filter(s => !s.done) : [];
+  const after = taskById(taskId), open = after ? after.subtasks.filter(s => !s.done && !s.waiting) : [];
   if (after && !after.done && after.status !== "waiting" && open.length && !nextStep(after) && (hadDate || carryBefore >= 2)) showStepPrompt(after.id, open[0].id);
   else hideStepPrompt();
 };
@@ -7690,7 +7741,7 @@ function setStepDate(taskId, sid, day) {
   if ((s.date || null) === (day || null)) { toast(day ? "已經排在 " + stepDayLabel(day) : "這一步沒有排日期"); return; }
   const patch = { subtasks: t.subtasks.map(x => x.id === sid ? Object.assign({}, x, { date: day || null }) : x) };
   /* 取消的是唯一有日期的子任務，且大工作的日期是跟著它來的 → 大工作一起改回未安排（同一個復原點） */
-  const unplan = !day && !!t.stepAnchor && t.plannedDate === t.stepAnchor && stepOpenDated(t).every(x => x.id === sid);
+  const unplan = !day && !!t.stepAnchor && t.plannedDate === t.stepAnchor && (nextStep(t) || {}).id === sid && stepOpenDated(t).every(x => x.id === sid);
   if (unplan) Object.assign(patch, { plannedDate: null, planOrderDay: null, focusDate: null, stepAnchor: null });
   updateTask(taskId, patch, { undoLabel: day ? "排定子任務日期" : "取消子任務日期" });
   const after = taskById(taskId), ns = nextStep(after), tk = todayKey();
@@ -7851,7 +7902,7 @@ renderDrawer = function() {
   const ns = nextStep(t);
   document.querySelectorAll(".dcol .subitem[data-subid]").forEach(row => {
     const s = t.subtasks.find(x => x.id === row.dataset.subid);
-    if (!s || s.done || row.querySelector("[data-subdate]")) return;
+    if (!s || s.done || row.querySelector("[data-subdate],[data-subwait]")) return;
     const menu = row.querySelector(".sub-action-menu");
     const holder = document.createElement("span"); holder.innerHTML = subDateChipHTML(s);
     if (menu) menu.before(holder.firstChild); else row.append(holder.firstChild);
@@ -7868,7 +7919,8 @@ todaySubsHTML = function(t, vert) {
   return '<ul class="tsubs' + (vert ? " vert" : "") + '" aria-label="未完成的子任務（已完成 ' + doneN + " / " + t.subtasks.length + '）">'
     + (vert ? "" : '<li class="tsub-count" aria-hidden="true">' + doneN + "/" + t.subtasks.length + "</li>")
     + open.slice(0, 3).map(s => '<li' + (s === ns ? ' class="tsub-next"' : "") + '><button type="button" class="roundcheck tsub-check" data-today-sub="' + t.id + '" data-sid="' + esc(s.id) + '" aria-label="完成子任務「' + esc(s.text) + '」">' + icon("check", 9, 3.5) + "</button>"
-      + (s.date ? '<span class="tsub-date' + (s.date < tk ? " late" : "") + '">' + esc(s.date === tk ? "今天" : fmtDue(s.date)) + "</span>" : "")
+      + (s.waiting ? '<span class="tsub-wait' + (s.date && s.date < tk ? " late" : "") + '" title="' + esc(stepWaitTip(s)) + '">⏳' + (s.date ? " " + esc(s.date === tk ? "今天" : fmtDue(s.date)) : "") + "</span>"
+        : s.date ? '<span class="tsub-date' + (s.date < tk ? " late" : "") + '">' + esc(s.date === tk ? "今天" : fmtDue(s.date)) + "</span>" : "")
       + '<span class="tsub-text">' + esc(s.text) + "</span></li>").join("")
     + (open.length > 3 ? '<li class="tsub-more"><button type="button" class="tlink" data-open="' + t.id + '">還有 ' + (open.length - 3) + " 項 →</button></li>" : "")
     + "</ul>";
@@ -7893,10 +7945,386 @@ calItemHTML = function(t, day, tk, kw) {
   if (c || ns) h = h.replace(/ title="([^"]*)"/, (m, tip) => {
     const lines = tip.split("\n");
     if (c) lines[1] && /延續第/.test(lines[1]) ? lines[1] = esc(c.tip) : lines.splice(1, 0, esc(c.tip));
-    else if (ns) lines.splice(1, 0, esc("下一步：" + ns.text));
+    else if (ns) lines.splice(1, 0, esc(ns.waiting ? stepWaitTip(ns) : "下一步：" + ns.text));
     return ' title="' + lines.join("\n") + '"';
   });
   return h;
+};
+
+/* ===================== 子任務等待中與「排下一步」（第二階段） =====================
+   - 子任務可標為「等待中」：記等待對象與追蹤日；追蹤日沿用子任務的 date，所以大工作會在追蹤日回到今天／日曆。
+   - 等待中的子任務不會被「下一步要排哪天？」挑中；勾選完成即結束等待。
+   - 延續整理時，有子任務的工作可直接「排下一步」：選一個子任務＋日期，大工作就跟著移過去。 */
+function stepWaitLabel(s, tk) {
+  tk = tk || todayKey();
+  if (!s.date) return "未設追蹤日";
+  if (s.date < tk) return "追蹤逾 " + dayDiff(s.date, tk) + " 天";
+  if (s.date === tk) return "今天追蹤";
+  return "追蹤 " + fmtDayShort(s.date);
+}
+function stepWaitTip(s) {
+  return "等待中" + (s.waitFor ? "：" + s.waitFor : "") + (s.waitSince ? "（" + fmtDue(dateKey(new Date(s.waitSince))) + " 起）" : "") + " · " + stepWaitLabel(s);
+}
+/* 下一步標籤：等待中的加 ⏳ 與等待對象 */
+stepTagHTML = function(t) {
+  const s = nextStep(t);
+  if (!s) return "";
+  const text = (s.waiting ? "⏳ " : "") + s.text + (s.waiting && s.waitFor ? "（等 " + s.waitFor + "）" : "");
+  const tip = s.waiting ? stepWaitTip(s) : "下一步：" + s.text + "（" + stepDayLabel(s.date) + "）";
+  return '<span class="stepref' + (s.waiting ? " waiting" : "") + '" title="' + esc(tip) + '"> › ' + esc(text) + "</span>";
+};
+const waitOldCarryInfo = carryInfo;
+carryInfo = function(t, tk) {
+  tk = tk || todayKey();
+  const s = nextStep(t);
+  if (s && s.waiting && carryDays(t, tk)) {
+    const n = dayDiff(s.date, tk);
+    return { label: "追蹤逾 " + n + " 天", short: "追蹤逾" + n + "天", cls: isOverdue(t) ? "carry over" : "carry wait", tip: stepWaitTip(s) };
+  }
+  return waitOldCarryInfo(t, tk);
+};
+const waitOldStartMark = startMarkHTML;
+startMarkHTML = function(t) {
+  const s = nextStep(t), tk = todayKey();
+  if (s && s.waiting && !t.done && !t.inbox && t.status !== "waiting" && s.date >= tk)
+    return '<span class="startmark ' + (s.date === tk ? "today wait" : "future wait") + '" title="' + esc(stepWaitTip(s)) + '">⏳ ' + esc(stepWaitLabel(s, tk)) + "</span>";
+  return waitOldStartMark(t);
+};
+
+/* ----- 資料操作（各一個復原點） ----- */
+function stepUnplanPatch(t, sid, patch) {
+  /* 這一步的日期被拿掉後沒有其他有日期的步驟，而大工作日期是跟著它來的 → 大工作改回未安排 */
+  if (t.stepAnchor && t.plannedDate === t.stepAnchor && stepOpenDated(t).every(x => x.id === sid))
+    Object.assign(patch, { plannedDate: null, planOrderDay: null, focusDate: null, stepAnchor: null });
+  return patch;
+}
+function setStepWait(taskId, sid, who, date) {
+  const t = taskById(taskId), s = t && t.subtasks.find(x => x.id === sid);
+  if (!s || s.done || (date && !isDateKey(date))) return;
+  who = String(who || "").trim().slice(0, 100);
+  const sub = Object.assign({}, s, { waiting: true, waitFor: who, waitSince: s.waiting && s.waitSince ? s.waitSince : Date.now(), date: date || null });
+  const patch = { subtasks: t.subtasks.map(x => x.id === sid ? sub : x) };
+  if (!date && s.date) stepUnplanPatch(t, sid, patch);
+  updateTask(taskId, patch, { undoLabel: s.waiting ? "修改子任務等待" : "子任務改為等待中" });
+  const after = taskById(taskId), ns = nextStep(after), tk = todayKey();
+  let msg = "「" + s.text.slice(0, 14) + "」等待中" + (who ? "（" + who + "）" : "") + " · " + (date ? stepWaitLabel(sub, tk) : "未設追蹤日");
+  if (patch.plannedDate === null) msg += " · 這件工作改回未安排";
+  else if (after.status !== "waiting" && ns) msg += " · 這件工作會出現在 " + (ns.date <= tk ? "今天" : fmtDayShort(ns.date));
+  toast(msg, { actionLabel: "復原", onAction: undo });
+}
+function endStepWait(taskId, sid) {
+  const t = taskById(taskId), s = t && t.subtasks.find(x => x.id === sid);
+  if (!s || !s.waiting) return;
+  updateTask(taskId, { subtasks: t.subtasks.map(x => x.id === sid ? Object.assign({}, x, { waiting: false, waitFor: "", waitSince: null }) : x) }, { undoLabel: "子任務恢復處理" });
+  toast("「" + s.text.slice(0, 16) + "」恢復處理" + (s.date ? " · 仍排在 " + stepDayLabel(s.date) : ""), { actionLabel: "復原", onAction: undo });
+}
+
+/* ----- 日期／等待／排下一步 共用的月曆小視窗 ----- */
+function stepPickDefault(t) {
+  const ns = nextStep(t);
+  if (ns && !ns.waiting) return ns.id;
+  const open = t.subtasks.filter(s => !s.done);
+  return ((open.find(s => !s.waiting) || ns || open[0]) || {}).id || null;
+}
+function stepMenuSub() { const t = stepMenu && taskById(stepMenu.taskId); return t && t.subtasks.find(x => x.id === stepMenu.sid); }
+function stepMenuHead() {
+  const m = stepMenu, t = taskById(m.taskId), s = stepMenuSub();
+  const short = x => x.length > 14 ? x.slice(0, 13) + "…" : x;
+  if (m.mode === "wait") return "「" + esc(short(s.text)) + "」等待中 · 選追蹤日";
+  if (m.mode === "choose") return "排下一步：" + esc(short(t.title || "未命名工作"));
+  return "「" + esc(short(s.text)) + "」排哪天" + (s.date ? '<span class="sc-cur"> · 目前 ' + esc(stepDayLabel(s.date)) + "</span>" : "");
+}
+function stepMenuFoot() {
+  const m = stepMenu, s = stepMenuSub();
+  if (m.mode === "wait") return '<div class="sc-foot-row"><button type="button" class="sc-alt" data-sm-day="nodate">先不設追蹤日</button>'
+    + (s.waiting ? '<button type="button" class="sc-alt" data-sm-day="resume">結束等待，恢復處理</button>' : "") + "</div>";
+  return s.date ? '<button type="button" class="am-clear sc-clear" data-sm-day="none">取消日期安排</button>' : "";
+}
+renderStepCal = function(focusKey) {
+  const el = document.getElementById("stepmenu");
+  if (!el || !stepMenu) return;
+  const s = stepMenuSub();
+  if (!s) { closeStepMenu(false); return; }
+  stepMenu.cur = s.date || null;
+  el.querySelector(".am-head").innerHTML = stepMenuHead();
+  el.querySelector(".sc-body").innerHTML = stepCalBody();
+  el.querySelector(".sc-foot").innerHTML = stepMenuFoot();
+  const tk = todayKey();
+  const pick = k => k && el.querySelector('.sc-day[data-sm-day="' + k + '"]:not([disabled])');
+  const target = pick(focusKey) || pick(stepMenu.cur) || pick(tk) || el.querySelector(".sc-day:not(.other):not([disabled])");
+  if (target) { target.tabIndex = 0; if (focusKey !== false) target.focus(); }
+};
+openStepMenu = function(taskId, sid, anchor, opts) {
+  opts = opts || {};
+  closeStepMenu(false); closeAssignMenu(false);
+  const t = taskById(taskId), mode = opts.mode || "date";
+  if (!t || !anchor) return;
+  if (mode === "choose") sid = sid || stepPickDefault(t);
+  const s = t.subtasks.find(x => x.id === sid);
+  if (!s || s.done) return;
+  const tk = todayKey(), open = t.subtasks.filter(x => !x.done);
+  const el = document.createElement("div");
+  el.id = "stepmenu"; el.className = "assignmenu stepcal" + (mode === "wait" ? " is-wait" : ""); el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", mode === "wait" ? "子任務「" + s.text + "」等待中" : mode === "choose" ? "為「" + (t.title || "未命名工作") + "」排下一步" : "選擇子任務「" + s.text + "」的日期");
+  el.innerHTML = '<div class="am-head"></div>'
+    + (mode === "choose" ? '<div class="sc-subs" role="radiogroup" aria-label="選擇下一步">' + open.map(x => '<button type="button" role="radio" class="sc-sub' + (x.id === sid ? " on" : "") + '" aria-checked="' + (x.id === sid) + '" data-sm-sub="' + esc(x.id) + '">' + (x.waiting ? "⏳ " : "") + esc(x.text) + (x.date ? '<span class="am-d">' + esc(x.date === tk ? "今天" : fmtDue(x.date)) + "</span>" : "") + "</button>").join("") + "</div>" : "")
+    + (mode === "wait" ? '<label class="sc-who"><span>等待對象</span><input type="text" maxlength="100" data-sm-who="1" placeholder="例如：王科長、廠商（選填）" value="' + esc(s.waitFor || "") + '"></label>' : "")
+    + '<div class="sc-body"></div><div class="sc-foot"></div>';
+  document.body.appendChild(el);
+  stepMenu = { taskId: taskId, sid: sid, anchor: anchor, mode: mode, cur: s.date || null, month: stepMonthKey(s.date && s.date >= tk ? s.date : tk) };
+  renderStepCal(false);
+  const z = uiZoom(), r = anchor.getBoundingClientRect(), mr = el.getBoundingClientRect();
+  let left = r.right - mr.width, top = r.bottom + 6;
+  if (left < 8) left = 8;
+  if (left + mr.width > innerWidth - 8) left = Math.max(8, innerWidth - mr.width - 8);
+  if (top + mr.height > innerHeight - 8) top = Math.max(8, r.top - mr.height - 6);
+  el.style.left = left / z + "px"; el.style.top = top / z + "px";
+  const f = mode === "wait" ? el.querySelector("[data-sm-who]") : mode === "choose" ? el.querySelector(".sc-sub.on") : el.querySelector('.sc-day[tabindex="0"]');
+  if (f) f.focus();
+};
+pickStepMenu = function(day) {
+  if (!stepMenu) return;
+  const m = stepMenu, whoEl = document.querySelector("#stepmenu [data-sm-who]"), who = whoEl ? whoEl.value : "";
+  closeStepMenu(false); hideStepPrompt();
+  if (m.mode === "wait") {
+    if (day === "resume") endStepWait(m.taskId, m.sid);
+    else setStepWait(m.taskId, m.sid, who, day === "nodate" ? null : day);
+  } else setStepDate(m.taskId, m.sid, day === "none" ? null : day);
+  const again = document.querySelector('.subitem[data-subid="' + m.sid + '"] [data-subdate],.subitem[data-subid="' + m.sid + '"] [data-subwait]');
+  if (again) again.focus();
+  else if (m.anchor && m.anchor.isConnected) m.anchor.focus();
+};
+document.addEventListener("click", e => {
+  if (!stepMenu || !e.target.closest) return;
+  const b = e.target.closest("[data-sm-sub]");
+  if (!b) return;
+  e.stopPropagation();
+  stepMenu.sid = b.dataset.smSub;
+  document.querySelectorAll("#stepmenu [data-sm-sub]").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
+  const s = stepMenuSub();
+  if (s && s.date && s.date >= todayKey()) stepMenu.month = stepMonthKey(s.date);
+  renderStepCal(false);
+}, true);
+document.addEventListener("keydown", e => {
+  if (!stepMenu || !e.target.closest) return;
+  if (e.target.matches("[data-sm-who]") && e.key === "Enter") { e.preventDefault(); const d = document.querySelector('#stepmenu .sc-day[tabindex="0"]'); if (d) d.focus(); return; }
+  const b = e.target.closest("[data-sm-sub]");
+  if (b && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    e.preventDefault(); e.stopPropagation();
+    const all = Array.from(document.querySelectorAll("#stepmenu [data-sm-sub]")), i = all.indexOf(b);
+    const n = all[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length];
+    n.click(); n.focus();
+  }
+}, true);
+
+/* ----- 詳情面板：等待中的子任務改顯示 ⏳ 標記；⋯ 選單加「標為等待／結束等待」 ----- */
+const waitOldChip = subDateChipHTML;
+subDateChipHTML = function(s) {
+  if (!s.waiting) return waitOldChip(s);
+  const tk = todayKey(), late = s.date && s.date < tk;
+  return '<button type="button" class="subdate subwait set' + (late ? " late" : "") + '" data-subwait="' + esc(s.id) + '" aria-haspopup="dialog" title="' + esc(stepWaitTip(s) + "，點一下修改") + '" aria-label="' + esc("子任務「" + s.text + "」" + stepWaitTip(s)) + '">⏳<span>'
+    + esc((s.waitFor ? (s.waitFor.length > 6 ? s.waitFor.slice(0, 5) + "…" : s.waitFor) + (s.date ? " · " : "") : "") + (s.date ? (s.date === tk ? "今天" : fmtDue(s.date)) : s.waitFor ? "" : "等待中")) + "</span></button>";
+};
+const waitOldDrawer = renderDrawer;
+renderDrawer = function() {
+  waitOldDrawer();
+  const t = taskById(drawerId);
+  if (!t) return;
+  document.querySelectorAll(".dcol .subitem[data-subid]").forEach(row => {
+    const s = t.subtasks.find(x => x.id === row.dataset.subid);
+    if (!s || s.done) return;
+    row.classList.toggle("is-waiting", !!s.waiting);
+    const items = row.querySelector(".sub-action-items");
+    if (items && !items.querySelector("[data-subwait-act]"))
+      items.insertAdjacentHTML("afterbegin", s.waiting
+        ? '<button type="button" data-subwait-act="edit" data-sid="' + esc(s.id) + '">修改等待／追蹤日</button><button type="button" data-subwait-act="end" data-sid="' + esc(s.id) + '">結束等待，恢復處理</button>'
+        : '<button type="button" data-subwait-act="start" data-sid="' + esc(s.id) + '">標為等待中…</button>');
+  });
+};
+document.addEventListener("click", e => {
+  const chip = e.target.closest && e.target.closest("[data-subwait]");
+  if (chip) { e.preventDefault(); e.stopPropagation(); if (stepMenu && stepMenu.anchor === chip) closeStepMenu(false); else openStepMenu(drawerId, chip.dataset.subwait, chip, { mode: "wait" }); return; }
+  const act = e.target.closest && e.target.closest("[data-subwait-act]");
+  if (!act) return;
+  e.preventDefault(); e.stopPropagation();
+  const sid = act.dataset.sid, menu = act.closest("details");
+  if (menu) menu.open = false;
+  if (act.dataset.subwaitAct === "end") { endStepWait(drawerId, sid); return; }
+  const row = document.querySelector('.subitem[data-subid="' + sid + '"]');
+  const anchor = (row && row.querySelector("[data-subwait],[data-subdate]")) || (menu && menu.querySelector("summary")) || act;
+  openStepMenu(drawerId, sid, anchor, { mode: "wait" });
+}, true);
+
+/* ----- 延續整理：有子任務的工作加「排下一步」 ----- */
+const waitOldTodayRow = todayRow;
+todayRow = function(t, kind, index) {
+  const h = waitOldTodayRow(t, kind, index);
+  if (!carryMode || (kind !== "focus" && kind !== "today") || !isCarryTask(t) || !t.subtasks.some(s => !s.done)) return h;
+  return h.replace('<div class="plan-actions"></div>', '<div class="plan-actions"><button type="button" class="btn sm" data-step-pick="' + t.id + '" aria-haspopup="dialog">排下一步</button></div>');
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-step-pick]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (stepMenu && stepMenu.anchor === b) { closeStepMenu(false); return; }
+  openStepMenu(Number(b.dataset.stepPick), null, b, { mode: "choose" });
+}, true);
+
+/* ===================== 子任務等待：排程規則與追蹤提醒 =====================
+   - 還有沒在等待的子任務可做時，等待中的子任務不帶動大工作，大工作留在原日期；
+     全部剩下的都在等待時，才由最早的追蹤日帶動大工作。
+   - 子任務的追蹤日到了（或逾期），會出現在「今天」的等待中、日曆的追蹤提示與清單的等待中篩選。 */
+function stepPool(t) {
+  const open = (t.subtasks || []).filter(s => !s.done), free = open.filter(s => !s.waiting);
+  return free.length ? free : open;
+}
+stepOpenDated = function(t) { return stepPool(t).filter(s => isDateKey(s.date)); };
+nextStep = function(t) {
+  if (!t || t.done) return null;
+  const list = stepOpenDated(t);
+  if (!list.length) return null;
+  return list.slice().sort((a, b) => a.date.localeCompare(b.date) || t.subtasks.indexOf(a) - t.subtasks.indexOf(b))[0];
+};
+syncStepDates = function(t) {
+  if (!t) return false;
+  if (t.done) { if (t.stepAnchor) { t.stepAnchor = null; return true; } return false; }
+  let changed = false;
+  const anchor = t.stepAnchor || null;
+  if (anchor && t.plannedDate !== anchor) {
+    /* 使用者改了大工作的日期：只移動帶動排程的那一組子任務（等待中的追蹤日不受影響，除非全部都在等待） */
+    const target = t.plannedDate, first = nextStep(t), pool = new Set(stepPool(t));
+    if (!target) t.subtasks = t.subtasks.map(s => pool.has(s) && s.date ? Object.assign({}, s, { date: null }) : s);
+    else if (first) t.subtasks = t.subtasks.map(s => pool.has(s) && s.date && (s === first || s.date < target) ? Object.assign({}, s, { date: target }) : s);
+    changed = true;
+  }
+  const ns = nextStep(t);
+  if (ns) {
+    if (t.plannedDate !== ns.date) { t.plannedDate = ns.date; changed = true; }
+    if (t.inbox) { t.inbox = false; changed = true; }
+    if (t.stepAnchor !== ns.date) { t.stepAnchor = ns.date; changed = true; }
+  } else if (anchor) { t.stepAnchor = null; changed = true; }
+  if (changed) t.updatedAt = Math.max(t.updatedAt || 0, Date.now());
+  return changed;
+};
+stepUnplanPatch = function(t, sid, patch) {
+  const ns = nextStep(t);
+  if (ns && ns.id === sid && t.stepAnchor && t.plannedDate === t.stepAnchor && stepOpenDated(t).every(x => x.id === sid))
+    Object.assign(patch, { plannedDate: null, planOrderDay: null, focusDate: null, stepAnchor: null });
+  return patch;
+};
+/* 全部剩下的子任務都在等待、又沒有追蹤日：延續標記改成「子任務等待中」，不算沒進度 */
+const s3OldCarryInfo = carryInfo;
+carryInfo = function(t, tk) {
+  tk = tk || todayKey();
+  const open = (t.subtasks || []).filter(s => !s.done);
+  if (carryDays(t, tk) && open.length && open.every(s => s.waiting) && !nextStep(t))
+    return { label: "子任務等待中", short: "等待中", cls: isOverdue(t) ? "carry over" : "carry wait", tip: open.map(stepWaitTip).join("\n") };
+  return s3OldCarryInfo(t, tk);
+};
+/* 標為等待不會把大工作改成未安排；恢復處理時，有追蹤日的改排今天（回覆來了就接著做） */
+setStepWait = (function(orig) {
+  return function(taskId, sid, who, date) {
+    const t = taskById(taskId), s = t && t.subtasks.find(x => x.id === sid);
+    if (!s || s.done || (date && !isDateKey(date))) return;
+    who = String(who || "").trim().slice(0, 100);
+    const sub = Object.assign({}, s, { waiting: true, waitFor: who, waitSince: s.waiting && s.waitSince ? s.waitSince : Date.now(), date: date || null });
+    updateTask(taskId, { subtasks: t.subtasks.map(x => x.id === sid ? sub : x) }, { undoLabel: s.waiting ? "修改子任務等待" : "子任務改為等待中" });
+    const after = taskById(taskId), ns = nextStep(after), tk = todayKey(), free = after.subtasks.some(x => !x.done && !x.waiting);
+    let msg = "「" + s.text.slice(0, 14) + "」等待中" + (who ? "（" + who + "）" : "") + " · " + (date ? stepWaitLabel(sub, tk) : "未設追蹤日");
+    if (after.status === "waiting") { /* 整件工作等待中，不提排程 */ }
+    else if (free) msg += after.plannedDate ? " · 其他步驟照常，這件工作留在 " + (after.plannedDate <= tk ? "今天" : fmtDayShort(after.plannedDate)) : " · 其他步驟照常";
+    else if (ns) msg += " · 其他步驟都在等待，這件工作移到追蹤日 " + (ns.date <= tk ? "今天" : fmtDayShort(ns.date));
+    toast(msg, { actionLabel: "復原", onAction: undo });
+  };
+})(setStepWait);
+endStepWait = function(taskId, sid) {
+  const t = taskById(taskId), s = t && t.subtasks.find(x => x.id === sid);
+  if (!s || !s.waiting) return;
+  const tk = todayKey(), date = s.date ? tk : null; // 有追蹤日的，回覆來了就排今天
+  updateTask(taskId, { subtasks: t.subtasks.map(x => x.id === sid ? Object.assign({}, x, { waiting: false, waitFor: "", waitSince: null, date: date || null }) : x) }, { undoLabel: "子任務恢復處理" });
+  toast("「" + s.text.slice(0, 16) + "」恢復處理" + (date ? " · 排在 " + stepDayLabel(date) : ""), { actionLabel: "復原", onAction: undo });
+};
+
+/* ----- 子任務的追蹤提醒 ----- */
+function subWaits(t) { return t && !t.done && !t.inbox ? t.subtasks.filter(s => !s.done && s.waiting) : []; }
+function subWaitsDue(t, tk) { tk = tk || todayKey(); return subWaits(t).filter(s => s.date && s.date <= tk); }
+function subWaitRowHTML(t, s) {
+  const tk = todayKey(), late = s.date < tk;
+  return '<article class="today-row sub-wait-row" data-plan-row="' + t.id + '">'
+    + '<button type="button" class="roundcheck" style="width:22px;height:22px" data-subw="done" data-id="' + t.id + '" data-sid="' + esc(s.id) + '" aria-label="完成子任務「' + esc(s.text) + '」">' + icon("check", 12, 3.5) + "</button>"
+    + '<div class="plan-info"><button class="plan-title" data-open="' + t.id + '">' + esc(t.title || "未命名工作") + '<span class="stepref waiting"> › ⏳ ' + esc(s.text) + "</span></button>"
+    + '<div class="plan-meta">' + (s.waitFor ? "<span>等 " + esc(s.waitFor) + "</span>" : "") + '<span class="pill' + (late ? " red" : "") + '">' + esc(stepWaitLabel(s, tk)) + "</span>"
+    + (s.waitSince ? "<span>" + esc(fmtDue(dateKey(new Date(s.waitSince)))) + " 起等待</span>" : "") + "</div></div>"
+    + '<div class="plan-actions"><button type="button" class="btn sm primary" data-subw="resume" data-id="' + t.id + '" data-sid="' + esc(s.id) + '">已回覆，恢復處理</button>'
+    + '<button type="button" class="btn sm" data-subw="follow" data-id="' + t.id + '" data-sid="' + esc(s.id) + '" aria-haspopup="dialog">改追蹤日</button></div></article>';
+}
+const s3OldFocusHTML = focusHTML;
+focusHTML = function(visible, kw) {
+  let h = s3OldFocusHTML(visible, kw);
+  const ids = new Set((visible || []).map(t => t.id)), tk = todayKey();
+  const rows = [];
+  state.tasks.forEach(t => { if (ids.has(t.id) && t.status !== "waiting") subWaitsDue(t, tk).forEach(s => rows.push([t, s])); });
+  if (!rows.length) return h;
+  rows.sort((a, b) => a[1].date.localeCompare(b[1].date));
+  const html = rows.map(r => subWaitRowHTML(r[0], r[1])).join("");
+  const at = h.indexOf("<h3>等待中</h3>");
+  if (at >= 0) {
+    const end = h.indexOf("</section>", at);
+    let sec = h.slice(at, end).replace('<div class="today-empty">今日無到期需追蹤項目。</div>', "")
+      .replace(/(<span class="tbadge">)(\d+)(<\/span>)/, (m, a, n, c) => a + (Number(n) + rows.length) + c);
+    return h.slice(0, at) + sec + html + h.slice(end);
+  }
+  const card = '<section class="today-card"><div class="today-chead"><h3>等待中</h3><span class="tbadge">' + rows.length + '</span><span class="thint">子任務追蹤到期</span></div>' + html + "</section>";
+  const close = h.lastIndexOf("</div></div></div>");
+  return close >= 0 ? h.slice(0, close) + card + h.slice(close) : h + card;
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-subw]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = Number(b.dataset.id), sid = b.dataset.sid, a = b.dataset.subw;
+  if (a === "resume") endStepWait(id, sid);
+  else if (a === "done") toggleSubtask(id, sid, { fromList: true });
+  else if (a === "follow") { if (stepMenu && stepMenu.anchor === b) closeStepMenu(false); else openStepMenu(id, sid, b, { mode: "wait" }); }
+}, true);
+
+/* 日曆：子任務追蹤日顯示一行追蹤提示（逾期的提示在今天）；大工作本身已在那天以這一步顯示時不重複 */
+const s3OldCalCell = calCellHTML;
+calCellHTML = function(day, ctx) {
+  let h = s3OldCalCell(day, ctx);
+  const tk = ctx.tk;
+  if (day < tk) return h;
+  const lines = [];
+  state.tasks.forEach(t => {
+    if (t.status === "waiting" || !ctx.matches(t)) return;
+    subWaits(t).forEach(s => {
+      if (!s.date || (s.date < tk ? tk : s.date) !== day) return;
+      const ns = nextStep(t);
+      if (ns && ns.id === s.id && displayDay(t, tk) === day) return;
+      const label = (s.date < tk ? "↩ 待追蹤" : "↩ 追蹤") + "：" + [s.waitFor, s.text].filter(Boolean).join(" · ") + "（" + (t.title || "未命名工作") + "）" + (s.date < tk ? " · 原定 " + fmtDue(s.date) : "");
+      lines.push('<button type="button" class="caltrack caltrack-sub" data-open="' + t.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + esc(label) + "</button>");
+    });
+  });
+  if (!lines.length) return h;
+  const key = '<div class="callist">', pop = h.indexOf('class="calpop"');
+  const at = pop >= 0 ? h.indexOf(key, pop) : h.indexOf(key);
+  return at < 0 ? h : h.slice(0, at + key.length) + lines.join("") + h.slice(at + key.length);
+};
+
+/* 清單：「等待中」含有子任務在等待的工作；「今天」含子任務追蹤到期；列上標示等待中的子任務數 */
+const s3OldChip = listChipMatch;
+listChipMatch = function(t, f, tk) {
+  if (f === "waiting" && subWaits(t).length) return true;
+  if (f === "today" && subWaitsDue(t, tk).length) return true;
+  return s3OldChip(t, f, tk);
+};
+const s3OldListRow = listRowHTML;
+listRowHTML = function(t, tk, kw) {
+  const h = s3OldListRow(t, tk, kw), w = subWaits(t);
+  if (!w.length) return h;
+  const due = w.filter(s => s.date && s.date <= tk).length;
+  const pill = '<span class="subwait-pill' + (due ? " due" : "") + '" title="' + esc(w.map(stepWaitTip).join("\n")) + '">⏳ 子任務等待 ' + w.length + (due ? " · 到期 " + due : "") + "</span>";
+  return h.replace(/(<span class="rowmeta">[\s\S]*?)(<\/span><\/button>)/, "$1" + pill + "$2");
 };
 
 </script>
