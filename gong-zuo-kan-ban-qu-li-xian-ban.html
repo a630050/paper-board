@@ -909,7 +909,9 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .inbox-grid .plan-meta:empty{display:none}
 .inbox-grid .plan-actions{width:100%;max-width:none;justify-content:flex-start;padding-left:20px;gap:5px}
 .inbox-grid .plan-actions .btn.sm{min-height:26px;padding:3px 11px;font-size:11.5px}
-.inbox-grid .plan-empty{grid-column:1/-1;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px}
+.inbox-grid .plan-empty{grid-column:1/-1;border:1px dashed var(--border);border-radius:14px;background:transparent;padding:14px 16px}
+.inbox-capture-form input.finput{background:var(--surface);min-height:46px;padding:10px 14px;font-size:14px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.inbox-capture-form input.finput:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 @media(max-width:700px){.plan-section.inbox-grid{grid-template-columns:minmax(0,1fr)}.inbox-grid .plan-actions .btn.sm{min-height:34px}}
 .reminder-alert{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid var(--border);background:var(--surface-alt);font-size:12px}.reminder-alert[hidden]{display:none}.reminder-alert strong{flex:1;min-width:170px;overflow-wrap:anywhere}.reminder-resulthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.reminder-resulthead h2{font-size:17px;margin:0;flex:1}.cancelwait-hint{color:var(--dim);line-height:1.5}.pb-remind>[data-remind-expand]{text-align:left;font-size:12px}
 .tplitem.tpledit{display:block;background:var(--surface);border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
@@ -921,6 +923,52 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .tpe-color.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .tpe-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 @media(max-width:640px){.tpe-grid{grid-template-columns:1fr}}
+.suggest-why2{color:var(--dim);font-size:.92em}
+.today-row .tlink.suggest-skip{padding:0 4px;color:var(--dim);white-space:nowrap}
+.today-row .tlink.suggest-skip:hover{color:var(--text)}
+.tlink.suggest-more{display:block;margin:6px auto 0;padding:4px 10px}
+.ptag{display:inline-flex;align-items:center;gap:4px;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text)}
+.ptag::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.rowmeta .ptag{margin-right:6px}
+.tagrow .ptag{font-size:inherit;font-weight:700}
+.projects .proj-tabs{display:flex;gap:6px;margin:14px 0 12px}
+.proj-new{display:flex;gap:8px;margin:14px 0 0}.proj-new input{flex:1;min-width:0;background:var(--surface);min-height:42px}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.proj-card{position:relative;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px 16px 14px 20px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0;transition:box-shadow .15s,transform .15s}
+.proj-card::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:5px;border-radius:0 4px 4px 0;background:var(--pc)}
+.proj-card:hover,.proj-card:focus-visible{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px);outline:none}
+.proj-card.archived{opacity:.78}
+.proj-top{display:flex;align-items:flex-start;gap:8px}.proj-top h3{flex:1;margin:0;font-size:16px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.proj-status{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--surface-alt);box-shadow:inset 0 0 0 1px var(--border);color:var(--dim)}
+.proj-status.s-active{color:var(--ok)}.proj-status.s-blocked{color:var(--danger);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--danger) 40%,transparent)}
+.proj-bar{height:6px;border-radius:999px;background:var(--surface-alt);box-shadow:inset 0 0 0 1px var(--border);overflow:hidden}.proj-bar i{display:block;height:100%;background:var(--pc,var(--accent))}
+.proj-nums{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}
+.proj-attn{margin:0;font-size:12px;font-weight:700;color:var(--dim)}.proj-attn.hot{color:var(--danger)}
+.proj-stop{margin:0;font-size:12.5px;line-height:1.5;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.proj-stop b{color:var(--dim);font-weight:700;margin-right:6px}
+.proj-next{margin:0;padding-left:18px;font-size:12.5px;color:var(--dim);line-height:1.6}.proj-next li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-empty{border:1px dashed var(--border);border-radius:14px;padding:16px}
+.proj-detail .proj-back{display:inline-block;margin-bottom:8px;font-weight:700;color:var(--dim)}
+.proj-head{display:flex;align-items:center;gap:10px}
+.proj-dot{flex:none;width:14px;height:14px;border-radius:4px;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.proj-name{flex:1;min-width:0;font-family:var(--font-display);font-size:24px;font-weight:700;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);padding:2px 8px;outline:none}
+.proj-name:not([readonly]):hover{border-color:var(--border)}.proj-name:not([readonly]):focus{border-color:var(--accent);background:var(--surface)}
+.proj-props{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;margin:10px 0 0}
+.proj-props label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--dim)}.proj-props .finput{min-height:34px;padding:6px 10px;width:auto}
+.proj-props .spacer{flex:1}
+.proj-colors{display:flex;gap:6px;align-items:center;min-height:34px}
+.proj-blocked{margin-top:10px;border-color:color-mix(in srgb,var(--danger) 45%,var(--border))}
+.proj-archive-ask,.proj-archived-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface-alt)}
+.proj-archive-ask b{flex-basis:100%}.proj-archive-ask p{flex-basis:100%;margin:0 0 4px;font-size:12.5px;color:var(--dim)}
+.proj-archived-bar span{flex:1;font-weight:700;color:var(--dim)}
+.btn.danger-text{color:var(--danger)}
+.proj-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px;align-items:start}
+.proj-main,.proj-side{display:grid;gap:12px;min-width:0}
+.proj-add{display:flex;gap:8px}.proj-add input{flex:1;min-width:0;background:var(--surface);min-height:42px}
+.proj-side textarea.finput{width:100%;resize:vertical;line-height:1.6;min-height:72px;background:var(--surface)}
+.proj-summary p{margin:8px 0 0;font-size:13px}.proj-summary .proj-attn{margin-top:4px}
+.proj-done summary{cursor:pointer;font-weight:700;color:var(--dim)}
+.proj-field{margin:0 0 12px}.proj-field .proj-go{margin-top:4px;padding:2px 0;font-size:12px;font-weight:700;color:var(--accent)}
+@media(max-width:820px){.proj-body{grid-template-columns:1fr}.proj-side{display:contents}.proj-side>section:first-child{order:-1}}
 </style>
 </head>
 <body>
@@ -1014,7 +1062,8 @@ const REPEAT_IDS = ["daily", "weekly", "monthly", "monthEnd"];
 const VIEWS = [
   { id: "focus", label: "今天", icon: "target" }, { id: "inbox", label: "收件匣", icon: "list" }, { id: "calendar", label: "日曆", icon: "calclock" },
   { id: "board", label: "象限", icon: "grid" },
-  { id: "list", label: "清單", icon: "list" }
+  { id: "list", label: "清單", icon: "list" },
+  { id: "projects", label: "專案", icon: "folder" }
 ];
 
 /* ===================== 工具 ===================== */
@@ -1314,6 +1363,7 @@ function normalizeTask(t) {
     remindAt: toMs(t.remindAt) || null,
     remindDone: !!t.remindDone && !!toMs(t.remindAt),
     stepAnchor: isDateKey(t.stepAnchor) ? t.stepAnchor : null,
+    projectId: Number.isSafeInteger(Number(t.projectId)) && Number(t.projectId) > 0 ? Number(t.projectId) : null,
     order: Number.isFinite(Number(t.order)) && t.order !== null && t.order !== "" ? Number(t.order) : createdAt
   };
 }
@@ -1480,11 +1530,11 @@ function buildWeeklyReport(tasks, opts) {
   if (upcoming.length) sections.push("\n" + h("未來 7 天到期（" + upcoming.length + "）") + "\n" + upcoming.map(t => line(t, "截止 " + fmtKey(t.dueDate))).join("\n"));
   return sections.join("\n");
 }
-function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], notes: [], templates: [], savedViews: [], trash: [], deletionMarks: [], syncMeta: {}, noteColorIdx: 0, pomodoroLog: [] }; }
+function emptyState() { return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: [], notes: [], templates: [], projects: [], savedViews: [], trash: [], deletionMarks: [], syncMeta: {}, noteColorIdx: 0, pomodoroLog: [] }; }
 /* 接受：v2 內部狀態 {settings,tasks,notes,templates}、v2 匯出檔 {settings,data:{tasks,notes,templates}}、v1 純陣列 */
 function normalizeState(raw) {
   if (Array.isArray(raw)) {
-    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, notes: [], savedViews: [], trash: [], deletionMarks: [], syncMeta: {}, templates: [], noteColorIdx: 0, pomodoroLog: [] };
+    return { schemaVersion: SCHEMA_VERSION, settings: defaultSettings(), tasks: normalizeTaskList(raw, true).tasks, notes: [], savedViews: [], trash: [], deletionMarks: [], syncMeta: {}, templates: [], projects: [], noteColorIdx: 0, pomodoroLog: [] };
   }
   if (!raw || typeof raw !== "object") throw new Error("資料格式不正確");
   const data = raw.data && typeof raw.data === "object" ? raw.data : raw;
@@ -1495,6 +1545,7 @@ function normalizeState(raw) {
     tasks: normalizeTaskList(data.tasks, false).tasks,
     notes: notes,
     templates: normalizeTemplateList(data.templates),
+    projects: normalizeProjectList(data.projects),
     savedViews: normalizeViews(data.savedViews),
     trash: normalizeTrash(data.trash),
     deletionMarks: normalizeDeletionMarks(data.deletionMarks),
@@ -1825,7 +1876,7 @@ function parseQuickAdd(text, defaultQuadrant, now) {
 function buildExport(opts) {
   const out = { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString() };
   if (opts.settings) out.settings = clone(state.settings);
-  if (opts.data) out.data = { trash: clone(state.trash), deletionMarks: clone(state.deletionMarks), savedViews: clone(state.savedViews), tasks: clone(state.tasks), notes: clone(state.notes), templates: clone(state.templates), noteColorIdx: state.noteColorIdx, pomodoroLog: clone(state.pomodoroLog) };
+  if (opts.data) out.data = { trash: clone(state.trash), deletionMarks: clone(state.deletionMarks), savedViews: clone(state.savedViews), tasks: clone(state.tasks), notes: clone(state.notes), templates: clone(state.templates), projects: clone(state.projects || []), noteColorIdx: state.noteColorIdx, pomodoroLog: clone(state.pomodoroLog) };
   return out;
 }
 function parseImportText(text) {
@@ -1839,7 +1890,7 @@ function parseImportText(text) {
   if (!raw || typeof raw !== "object") throw new Error("JSON 內容必須是物件或陣列");
   if (raw.app != null && raw.app !== APP_ID) throw new Error("這不是工作看板的檔案（app = " + String(raw.app).slice(0, 40) + "）");
   if (typeof raw.schemaVersion === "number" && raw.schemaVersion > SCHEMA_VERSION) throw new Error("這個檔案來自較新版本的工作看板，請先更新程式");
-  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) || Array.isArray(raw.notes) || Array.isArray(raw.templates) || Array.isArray(raw.savedViews) || Array.isArray(raw.trash) || Array.isArray(raw.deletionMarks) ? raw : null);
+  const data = raw.data && typeof raw.data === "object" ? raw.data : (Array.isArray(raw.tasks) || Array.isArray(raw.notes) || Array.isArray(raw.templates) || Array.isArray(raw.projects) || Array.isArray(raw.savedViews) || Array.isArray(raw.trash) || Array.isArray(raw.deletionMarks) ? raw : null);
   if (data && data.tasks != null && !Array.isArray(data.tasks)) throw new Error("data.tasks 必須是陣列");
   if (data && data.notes != null && !Array.isArray(data.notes)) throw new Error("data.notes 必須是陣列");
   if (data && data.savedViews != null && !Array.isArray(data.savedViews)) throw new Error("data.savedViews 必須是陣列");
@@ -1855,6 +1906,7 @@ function parseImportText(text) {
     tasks: r ? r.tasks : null,
     notes: notes,
     templates: templates,
+    projects: data && Array.isArray(data.projects) ? normalizeProjectList(data.projects) : null,
     savedViews: data && Array.isArray(data.savedViews) ? normalizeViews(data.savedViews) : null,
     trash: data && Array.isArray(data.trash) ? normalizeTrash(data.trash) : null,
     deletionMarks: data && Array.isArray(data.deletionMarks) ? normalizeDeletionMarks(data.deletionMarks) : null,
@@ -2394,6 +2446,7 @@ function executeImport() {
       state.noteColorIdx = state.notes.length;
     }
     if (p.templates) state.templates = clone(p.templates);
+    if (p.projects) state.projects = clone(p.projects);
     if (p.savedViews) state.savedViews = clone(p.savedViews);
     summary = "已取代為 " + state.tasks.length + " 件工作" + (p.notes ? "、" + state.notes.length + " 則筆記" : "") + (p.settings ? "與設定" : "");
   } else {
@@ -2415,6 +2468,11 @@ function executeImport() {
       let addedTpl = 0;
       p.templates.forEach(tp => { if (!seenTpl.has(tp.id)) { state.templates.push(tp); addedTpl++; } });
       if (addedTpl) parts.push("範本新增 " + addedTpl);
+    }
+    if (p.projects) {
+      const mp = mergeProjectLists(state.projects, p.projects);
+      state.projects = mp.projects;
+      if (mp.stats.added + mp.stats.updated) parts.push("專案新增 " + mp.stats.added + "、更新 " + mp.stats.updated);
     }
     if(p.savedViews) { p.savedViews.forEach(v=>{ const i=state.savedViews.findIndex(x=>x.id===v.id); if(i<0) state.savedViews.push(v); else if(v.updatedAt>state.savedViews[i].updatedAt) state.savedViews[i]=v; }); }
     summary = parts.join("；") || "已套用設定與常用清單";
@@ -2820,7 +2878,7 @@ function renderMain() {
   const visible = searched.filter(t => !t.done && !t.inbox);
   const main = document.getElementById("main");
   main.className = view === "board" ? "" : "scroll";
-  let h = view === "calendar" ? calendarHTML(kw) : view === "inbox" ? inboxHTML(searched.filter(t => t.inbox && !t.done), kw) : view === "board" ? boardHTML(visible, kw) : view === "focus" ? focusHTML(visible, kw) : view === "list" ? listHTML(visible, kw) : archiveHTML(searched, kw);
+  let h = view === "calendar" ? calendarHTML(kw) : view === "inbox" ? inboxHTML(searched.filter(t => t.inbox && !t.done), kw) : view === "board" ? boardHTML(visible, kw) : view === "focus" ? focusHTML(visible, kw) : view === "list" ? listHTML(visible, kw) : view === "projects" ? projectsHTML(kw) : archiveHTML(searched, kw);
   if (state.tasks.length && view === "board" && !visible.length && kw) h += '<p class="nomatch">沒有符合「' + esc(kw) + '」的工作。</p>';
   const oldScroll = main.scrollTop;
   const oldQuadScroll = Array.from(main.querySelectorAll("[data-qbody]")).map(el => [el.dataset.qbody, el.scrollTop]);
@@ -4570,6 +4628,42 @@ function runSelfTest() {
     eq(normalizeTask({ id: 345, title: "e", remindDone: true }).remindDone, false, "沒有提醒時間就不算已提醒");
   });
 
+  test("建議安排：範圍、加分排序與理由", () => {
+    const tk = "2026-12-20", now = keyToDate(tk).getTime() + 3600000;
+    const mk = o => normalizeTask(Object.assign({ title: "x", createdAt: now, updatedAt: now }, o));
+    const a = mk({ id: 351, quadrant: "q1" }), b = mk({ id: 352, quadrant: "q4", dueDate: "2026-12-21" }), c = mk({ id: 353, quadrant: "q4" }),
+      d = mk({ id: 354, quadrant: "q2", plannedDate: "2026-12-22" }), e = mk({ id: 355, quadrant: "q3", subtasks: [{ text: "a", done: true }, { text: "b" }] }),
+      g = mk({ id: 356, quadrant: "q4", dueDate: "2026-12-25" });
+    eq([a, b, c, d, e, g].filter(t => isSuggestable(t, tk)).map(t => t.id), [351, 352, 355], "第四象限只收 3 天內截止");
+    eq(suggestInfo(a, tk, now).score, 30);
+    eq(suggestInfo(b, tk, now).score > suggestInfo(a, tk, now).score, true, "明天截止排在無截止的第一象限前");
+    eq(suggestInfo(b, tk, now).reasons[0].text, "明天截止");
+    eq(suggestInfo(e, tk, now).reasons.map(r => r.text), ["已進行 1/2"]);
+    eq(suggestInfo(mk({ id: 357, quadrant: "q2", updatedAt: now - 20 * 86400000 }), tk, now).reasons[0].text, "擱置 20 天");
+    eq(isImportantUnplanned(mk({ id: 358, quadrant: "q1" })), false, "沒截止的第一象限不再列入重要未排");
+  });
+
+  test("專案：正規化、匯出匯入、合併與升級", () => {
+    eq(normalizeProject({ name: "  " }), null, "名稱必填");
+    const p = normalizeProject({ id: 501, name: "預算編列", status: "blocked", blockedReason: "等主計", createdAt: 1000 });
+    eq([p.status, p.blockedReason, p.color, p.archivedAt], ["blocked", "等主計", "sky", null]);
+    eq(normalizeProject({ id: 502, name: "x", status: "active", blockedReason: "y" }).blockedReason, "", "非阻塞不留原因");
+    eq(normalizeTask({ id: 503, title: "a", projectId: 501 }).projectId, 501);
+    eq(normalizeTask({ id: 504, title: "a", projectId: "abc" }).projectId, null);
+    const parsed = parseImportText(JSON.stringify({ app: APP_ID, schemaVersion: SCHEMA_VERSION, data: { tasks: [], projects: [p] } }));
+    eq(parsed.projects.map(x => x.name), ["預算編列"]);
+    const newer = Object.assign({}, p, { name: "預算編列（修）", updatedAt: p.updatedAt + 5 }), older = Object.assign({}, p, { name: "舊", updatedAt: 1 });
+    eq(mergeProjectLists([p], [newer]).projects[0].name, "預算編列（修）", "較新者勝");
+    eq(mergeProjectLists([p], [older]).projects[0].name, "預算編列", "較舊不覆蓋");
+    const t = normalizeTask({ id: 505, title: "辦活動", color: "rose", quadrant: "q2", dueDate: "2026-12-31", noteIds: [9],
+      subtasks: [{ text: "訂場地", done: true, doneAt: 2000 }, { text: "發邀請", date: "2026-12-20" }, { text: "等報價", waiting: true, waitFor: "廠商" }] });
+    const r = buildProjectUpgrade(t, 3000);
+    eq([r.project.name, r.project.color, r.project.dueDate], ["辦活動", "rose", "2026-12-31"]);
+    eq(r.tasks.map(x => [x.title, x.done, x.status, x.plannedDate, x.waitingFor, x.projectId === r.project.id]),
+      [["訂場地", true, "done", null, "", true], ["發邀請", false, "todo", "2026-12-20", "", true], ["等報價", false, "waiting", null, "廠商", true]]);
+    eq(r.tasks[0].noteIds, [9], "關聯筆記移到第一件");
+  });
+
   const pass = results.filter(r => r.ok).length;
   console.log("[selftest]", pass + "/" + results.length + " 通過", results);
   const box = document.createElement("div");
@@ -4592,6 +4686,52 @@ function suggestionReason(t) {
   if (isOverdue(t)) return "已逾期 · 截止 " + fmtDue(t.dueDate);
   if (t.dueDate === todayKey()) return "今天截止";
   return t.quadrant === "q2" ? "重要但不緊急 · 尚未安排" : "重要工作 · 尚未安排";
+}
+/* 建議安排：第一到三象限未排日期的工作，加上 3 天內截止的任何工作；依理由加分排序 */
+const SUGGEST_LIMIT = 8, SUGGEST_QW = { q1: 30, q2: 20, q3: 10, q4: 0 }, SUGGEST_SKIP_KEY = "paperboard-suggest-skip";
+let suggestExpanded = false;
+function suggestInfo(t, tk, now) {
+  tk = tk || todayKey(); now = now || Date.now();
+  const reasons = [];
+  let score = SUGGEST_QW[t.quadrant] || 0, due = false;
+  if (t.dueDate && t.dueDate > tk) {
+    const d = dayDiff(tk, t.dueDate);
+    if (d <= 3) { score += 40; due = true; reasons.push({ w: 40, text: d === 1 ? "明天截止" : d === 2 ? "後天截止" : d + " 天後截止", hot: true }); }
+  }
+  const subs = t.subtasks || [], doneSubs = subs.filter(s => s.done).length;
+  if (doneSubs > 0 && doneSubs < subs.length) { score += 15; reasons.push({ w: 15, text: "已進行 " + doneSubs + "/" + subs.length }); }
+  const idle = Math.floor((now - (t.updatedAt || t.createdAt || now)) / 86400000);
+  if (idle >= 14) { score += 10; reasons.push({ w: 10, text: "擱置 " + idle + " 天" }); }
+  if (t.estMinutes > 0 && t.estMinutes <= 15) { score += 10; reasons.push({ w: 10, text: t.estMinutes + " 分鐘可完成" }); }
+  return { score, reasons, due };
+}
+function isSuggestable(t, tk) {
+  tk = tk || todayKey();
+  if (!isActionable(t) || t.plannedDate) return false;
+  return t.quadrant === "q1" || t.quadrant === "q2" || t.quadrant === "q3" || (!!t.dueDate && t.dueDate > tk && dayDiff(tk, t.dueDate) <= 3);
+}
+function suggestSkips(tk) {
+  try { const v = JSON.parse(localStorage.getItem(SUGGEST_SKIP_KEY) || "null"); return new Set(v && v.day === (tk || todayKey()) && Array.isArray(v.ids) ? v.ids : []); }
+  catch (e) { return new Set(); }
+}
+function writeSuggestSkips(set) { try { localStorage.setItem(SUGGEST_SKIP_KEY, JSON.stringify({ day: todayKey(), ids: Array.from(set) })); } catch (e) {} }
+function suggestCandidates(list, excludeIds, tk) {
+  tk = tk || todayKey();
+  const skips = suggestSkips(tk), now = Date.now(), qi = q => ["q1", "q2", "q3", "q4"].indexOf(q);
+  return list.filter(t => isSuggestable(t, tk) && !(excludeIds && excludeIds.has(t.id)) && !skips.has(t.id))
+    .map(t => ({ t, s: suggestInfo(t, tk, now).score }))
+    .sort((a, b) => (b.s - a.s) || (qi(a.t.quadrant) - qi(b.t.quadrant)) || (a.t.dueDate || "9999").localeCompare(b.t.dueDate || "9999") || (a.t.order - b.t.order))
+    .map(x => x.t);
+}
+function suggestReasonHTML(t) {
+  const r = suggestInfo(t).reasons.slice().sort((a, b) => b.w - a.w);
+  if (!r.length) return '<span class="pill">' + esc(quadrantOf(t.quadrant).title) + "</span>";
+  return '<span class="pill' + (r[0].hot ? " red" : "") + '">' + esc(r[0].text) + "</span>" + (r[1] ? '<span class="suggest-why2">' + esc(r[1].text) + "</span>" : "");
+}
+function skipSuggest(id) {
+  const t = taskById(id); if (!t) return;
+  const set = suggestSkips(); set.add(id); writeSuggestSkips(set); renderMain();
+  toast("今天不再建議「" + (t.title || "未命名工作") + "」，明天會再出現", { actionLabel: "復原", onAction: () => { const s2 = suggestSkips(); s2.delete(id); writeSuggestSkips(s2); renderMain(); } });
 }
 function planButton(action,id,label,primary) { return '<button type="button" class="btn sm'+(primary?' primary':'')+'" data-plan="'+action+'" data-id="'+id+'">'+label+'</button>'; }
 function planRow(t,kind,index) {
@@ -4657,7 +4797,7 @@ function todayRow(t, kind, index) {
   const carry = carryDays(t);
   let actions = "";
   if (kind === "waiting") actions = planButton("followed", t.id, "已追蹤", true) + planButton("resume", t.id, "恢復") + planButton("done", t.id, "完成");
-  else if (kind === "suggest") actions = planButton("today", t.id, "＋今天", true) + planButton("priority", t.id, "★重點");
+  else if (kind === "suggest") actions = planButton("today", t.id, "＋今天", true) + planButton("priority", t.id, "★重點") + planButton("schedule", t.id, "改日期") + '<button type="button" class="tlink suggest-skip" data-plan="suggest-skip" data-id="' + t.id + '" title="今天不再建議，明天會再出現">略過</button>';
   else if (kind === "important") actions = planButton("today", t.id, "＋今天", true) + planButton("priority", t.id, "★重點") + planButton("schedule", t.id, "分派日期");
   else if (!t.done) {
     actions = planButton(isFocus ? "demote" : "priority", t.id, isFocus ? "取消重點" : "★重點")
@@ -4680,8 +4820,8 @@ function todayRow(t, kind, index) {
       : (next ? '<p class="plan-next">下一步：' + esc(next) + "</p>" : ""))
     + '<div class="plan-meta">'
     + (carry && !t.done && t.status !== "waiting" ? startMarkHTML(t) : "")
-    + (kind === "suggest" || kind === "important" ? '<span class="pill">' + esc(suggestionReason(t)) + "</span>" : "")
-    + (t.dueDate && kind !== "important" ? '<span class="pill' + (isOverdue(t) ? " red" : "") + '">截止 ' + esc(fmtDue(t.dueDate)) + "</span>" : "")
+    + (kind === "suggest" ? suggestReasonHTML(t) : kind === "important" ? '<span class="pill">' + esc(suggestionReason(t)) + "</span>" : "")
+    + (t.dueDate && kind !== "important" && !(kind === "suggest" && suggestInfo(t).due) ? '<span class="pill' + (isOverdue(t) ? " red" : "") + '">截止 ' + esc(fmtDue(t.dueDate)) + "</span>" : "")
     + (t.followUpDate && kind === "waiting" ? "<span>追蹤 " + esc(fmtDue(t.followUpDate)) + "</span>" : "")
     + (t.category ? "<span>" + esc(t.category) + "</span>" : "")
     + '</div></div><div class="plan-actions">' + actions + "</div></article>";
@@ -4694,16 +4834,15 @@ focusHTML = function(visible, kw) {
   const focusIds = new Set(focus.map(t => t.id));
   const focusOpen = focus.filter(matches);
   const todayOpen = dayList(tk, tk).filter(t => !onlyWaitingSteps(t) && !focusIds.has(t.id) && matches(t));
-  /* 重要未排：第一象限、已逾期或今天到期，且沒有排啟動日（排到未來的視為刻意延後） */
-  const important = all.filter(t => isActionable(t) && !t.plannedDate && (t.quadrant === "q1" || (t.dueDate && t.dueDate <= tk)) && matches(t))
+  /* 重要未排：已逾期或今天截止、且沒有排啟動日（排到未來的視為刻意延後）；其他未排工作交給「建議安排」 */
+  const important = all.filter(t => isImportantUnplanned(t) && matches(t))
     .sort((a, b) => (isOverdue(b) - isOverdue(a)) || (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order));
   const importantIds = new Set(important.map(t => t.id));
   const completed = all.filter(t => t.done && displayDay(t, tk) === tk && matches(t)).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
   const openCount = focusOpen.length + todayOpen.length + important.length;
   const waiting = visible.filter(t => t.status === "waiting" && t.followUpDate && t.followUpDate <= tk);
   const unscheduledWaiting = visible.filter(t => t.status === "waiting" && !t.followUpDate).length;
-  const suggestions = visible.filter(t => isActionable(t) && !t.plannedDate && !importantIds.has(t.id) && t.quadrant === "q2")
-    .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order));
+  const suggestions = suggestCandidates(visible, importantIds, tk);
 
   const arrangedDone=completed.filter(t=>!!t.plannedDate);
   const arrangedOpen=focusOpen.length+todayOpen.length;
@@ -4724,7 +4863,7 @@ focusHTML = function(visible, kw) {
     + (todayOpen.length ? todayOpen.map(t => todayRow(t, "today")).join("") : '<div class="tgempty">今天沒有可直接處理的安排；追蹤事項請看「等待中」。可從「建議安排」加入工作，或從象限、清單分派到今天。<button type="button" class="tlink" data-plan="pick">到清單挑選 →</button></div>')
     + "</div>";
   if (important.length) {
-    h += '<div class="tgroup important" data-today-group="important"><div class="tglabel">! 重要未排 <span>' + important.length + "</span><small>尚未排入今天，可直接處理或安排日期</small></div>"
+    h += '<div class="tgroup important" data-today-group="important"><div class="tglabel">! 重要未排 <span>' + important.length + "</span><small>已逾期或今天截止，尚未排日期</small></div>"
       + important.map(t => todayRow(t, "important")).join("") + "</div>";
   }
   if (completed.length) {
@@ -4734,8 +4873,10 @@ focusHTML = function(visible, kw) {
   h += "</section></div>";
 
   h += '<div class="today-col">';
-  h += '<section class="today-card"><div class="today-chead"><h3>建議安排</h3><span class="tbadge">' + suggestions.length + '</span><span class="thint">重要但不緊急，尚未安排</span></div>'
-    + (suggestions.length ? suggestions.slice(0, 8).map(t => todayRow(t, "suggest")).join("") : '<div class="today-empty">目前沒有待安排的重要工作。</div>')
+  h += '<section class="today-card"><div class="today-chead"><h3>建議安排</h3><span class="tbadge">' + suggestions.length + '</span><span class="thint">依急迫與進度排序，尚未安排日期</span></div>'
+    + (suggestions.length ? (suggestExpanded ? suggestions : suggestions.slice(0, SUGGEST_LIMIT)).map(t => todayRow(t, "suggest")).join("")
+      + (suggestions.length > SUGGEST_LIMIT ? '<button type="button" class="tlink suggest-more" data-plan="suggest-more" aria-expanded="' + suggestExpanded + '">' + (suggestExpanded ? "收合" : "看全部 " + suggestions.length + " 件") + "</button>" : "")
+      : '<div class="today-empty">目前沒有待安排的工作。</div>')
     + "</section>";
   if (waiting.length || unscheduledWaiting) {
     h += '<section class="today-card"><div class="today-chead"><h3>等待中</h3><span class="tbadge">' + waiting.length + "</span>"
@@ -4910,6 +5051,8 @@ document.addEventListener('click',e=>{
   if(action==='date-save')return applyPlanDate(document.getElementById('plan-date').value);
   if(action==='pick') {view='list';listFilter='all';listCategory='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();toast('按「＋今天」即可排進今天');return;}
   if(action==='waiting-list'){view='list';listFilter='waiting';listCategory='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();return;}
+  if(action==='suggest-more'){suggestExpanded=!suggestExpanded;renderMain();return;}
+  if(action==='suggest-skip'){skipSuggest(id);return;}
   if(action==='priority-other'&&modal){const target=modal.id;closeModal();assignDay([target],todayKey());return;}
   if(!t)return;
   if(action==='today'){if(t.status==='waiting')return scheduleTask(id,'followUpDate');if(displayDay(t)===todayKey()){toast('已在今天的清單中');return;}assignDay([id],todayKey());}
@@ -5123,7 +5266,7 @@ function assignDay(ids, day, opts) {
   if (skipped.length) msg += " · 略過 " + skipped.length + " 件（等待中或已完成）";
   if(!day) {
     const stillImportant=targets.filter(isImportantUnplanned);
-    if(stillImportant.length) msg += targets.length===1 ? "；因重要或已到期，仍列於重要未排" : "；其中 "+stillImportant.length+" 件仍列於重要未排";
+    if(stillImportant.length) msg += targets.length===1 ? "；因已到期，仍列於重要未排" : "；其中 "+stillImportant.length+" 件仍列於重要未排";
   } else msg += " · 截止日保持不變";
   const one = fromInbox.length === 1 && targets.length === 1;
   toast(msg, one ? { actionLabel: "改象限", onAction: () => openDrawer(fromInbox[0].id) } : { actionLabel: "復原", onAction: undo });
@@ -5735,7 +5878,7 @@ let carryMode=false;
 const carrySelected=new Set();
 function isCarryTask(t){return !!t&&!t.inbox&&isActionable(t)&&!!t.plannedDate&&t.plannedDate<todayKey();}
 function carryItems(kw){const list=kw?searchedTasks():state.tasks;return list.filter(isCarryTask);}
-function isImportantUnplanned(t){return isActionable(t)&&!t.plannedDate&&(t.quadrant==='q1'||!!t.dueDate&&t.dueDate<=todayKey());}
+function isImportantUnplanned(t){return isActionable(t)&&!t.plannedDate&&!!t.dueDate&&t.dueDate<=todayKey();}
 function syncCarrySelection(){
   if(view!=='focus'){carryMode=false;carrySelected.clear();return;}
   const ids=new Set(carryItems(search.trim()).map(t=>t.id));
@@ -5860,7 +6003,7 @@ function mergeThreeStates(base,local,remote){
   const result=clone(remote),conflicts=[];
   function conflict(path,b,l,r){const item={index:conflicts.length,path,base:cloneValue(b),local:cloneValue(l),remote:cloneValue(r)};conflicts.push(item);return cloneValue(r);}
   function mergeValue(b,l,r,path){if(safeEqual(l,b))return cloneValue(r);if(safeEqual(r,b)||safeEqual(l,r))return cloneValue(l);if(l&&r&&b&&typeof l==='object'&&typeof r==='object'&&typeof b==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&!Array.isArray(b)){const out={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=mergeValue(b[k],l[k],r[k],path.concat(k));if(v!==undefined)out[k]=v;});return out;}return conflict(path,b,l,r);}
-  ['tasks','notes','templates','savedViews'].forEach(key=>{
+  ['tasks','notes','templates','projects','savedViews'].forEach(key=>{
     const b=new Map((base[key]||[]).map(x=>[entityIdentity(key,x),x])),l=new Map((local[key]||[]).map(x=>[entityIdentity(key,x),x])),r=new Map((remote[key]||[]).map(x=>[entityIdentity(key,x),x])),out=[];
     new Set([...b.keys(),...l.keys(),...r.keys()]).forEach(id=>{const before=b.get(id),mine=l.get(id),other=r.get(id);let value;
       if(before&&mine&&other){value={};new Set([...Object.keys(before),...Object.keys(mine),...Object.keys(other)]).forEach(field=>{if(['updatedAt','openCount','lastOpenedAt'].includes(field)){value[field]=Math.max(mine[field]||0,other[field]||0);return;}const v=mergeValue(before[field],mine[field],other[field],[key,id,field]);if(v!==undefined)value[field]=v;});}
@@ -7300,7 +7443,7 @@ const recoveryOldMain=renderMain;renderMain=function(){if(view==='trash'){const 
 const recoveryOldList=listHTML;listHTML=function(tasks,kw){return '<div class="wrap"><div class="lite-actions" style="justify-content:flex-end">'+safeButton('trash-open','最近刪除'+(state.trash.length?' · '+state.trash.length:''))+'</div></div>'+recoveryOldList(tasks,kw);};
 const recoveryOldRenderAll=renderAll;renderAll=function(){recoveryOldRenderAll();renderRecoveryBanner();renderRecoveryStatus();};
 function openRecoveryModal(page,data){safeReturnFocus=document.activeElement;modal={kind:'recovery',page,...data};renderModal();const el=document.querySelector('#modalroot select,#modalroot input,#modalroot .mbody button');if(el)el.focus();}
-function fieldTitle(path){const names={tasks:'工作',notes:'筆記',templates:'範本',savedViews:'常用清單',settings:'設定',title:'標題',detail:'詳細內容',content:'筆記內容',subtasks:'子任務與順序',plannedDate:'啟動日',dueDate:'截止日',status:'狀態',done:'完成狀態',noteIds:'筆記關聯',splitChildren:'拆分工作',waitingFor:'等待對象',waitingItem:'等待事項',followUpDate:'追蹤日'};let name=names[path[0]]||path[0];if(path[0]!=='settings'){const current=state[path[0]].find(x=>entityIdentity(path[0],x)===path[1])||(recovery.remote&&recovery.remote[path[0]]||[]).find(x=>entityIdentity(path[0],x)===path[1]);if(current)name+='「'+(current.title||current.name||'未命名')+'」';}return name+' · '+(path.length===2?'整筆資料／刪除':names[path[path.length-1]]||path[path.length-1]);}
+function fieldTitle(path){const names={tasks:'工作',notes:'筆記',templates:'範本',projects:'專案',savedViews:'常用清單',settings:'設定',title:'標題',detail:'詳細內容',content:'筆記內容',subtasks:'子任務與順序',plannedDate:'啟動日',dueDate:'截止日',status:'狀態',done:'完成狀態',noteIds:'筆記關聯',splitChildren:'拆分工作',waitingFor:'等待對象',waitingItem:'等待事項',followUpDate:'追蹤日'};let name=names[path[0]]||path[0];if(path[0]!=='settings'){const current=state[path[0]].find(x=>entityIdentity(path[0],x)===path[1])||(recovery.remote&&recovery.remote[path[0]]||[]).find(x=>entityIdentity(path[0],x)===path[1]);if(current)name+='「'+(current.title||current.name||'未命名')+'」';}return name+' · '+(path.length===2?'整筆資料／刪除':names[path[path.length-1]]||path[path.length-1]);}
 function conflictValue(value,path){
   if(value===undefined)return '（此版本已刪除）';if(value===null)return '（未設定）';
   if(typeof value==='boolean')return value?'是':'否';if(typeof value==='string')return value||'（空白）';
@@ -8841,6 +8984,381 @@ document.addEventListener("keydown", e => {
 /* 關閉設定或換分頁時結束編輯 */
 const tplOldModal = renderModal;
 renderModal = function() { if (!modal || modal.kind !== "settings" || modal.tab !== "templates") tplEditId = null; tplOldModal(); };
+
+/* ===================== 專案層：長期目標，工作掛在底下，可結束歸檔 ===================== */
+/* 刪除為軟刪除（deletedAt），讓同步檔合併時不會把刪掉的專案又帶回來 */
+function normalizeProject(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const name = String(raw.name == null ? "" : raw.name).trim().slice(0, 80);
+  if (!name) return null;
+  const createdAt = toMs(raw.createdAt) || Date.now(), idNum = Number(raw.id);
+  const status = ["planning", "active", "blocked", "done"].includes(raw.status) ? raw.status : "active";
+  return {
+    id: Number.isSafeInteger(idNum) && idNum > 0 ? idNum : newTaskId(),
+    name: name,
+    color: COLOR_IDS.includes(raw.color) ? raw.color : "sky",
+    status: status,
+    blockedReason: status === "blocked" ? cleanStr(raw.blockedReason, "", 200) : "",
+    dueDate: isDateKey(raw.dueDate) ? raw.dueDate : null,
+    lastStop: String(raw.lastStop == null ? "" : raw.lastStop).slice(0, 500),
+    lastStopAt: toMs(raw.lastStopAt) || null,
+    detail: String(raw.detail == null ? "" : raw.detail).slice(0, 20000),
+    createdAt: createdAt,
+    updatedAt: toMs(raw.updatedAt) || createdAt,
+    archivedAt: status === "done" ? (toMs(raw.archivedAt) || toMs(raw.updatedAt) || createdAt) : null,
+    deletedAt: toMs(raw.deletedAt) || null,
+    order: Number.isFinite(Number(raw.order)) && raw.order !== null && raw.order !== "" ? Number(raw.order) : createdAt
+  };
+}
+function normalizeProjectList(arr) {
+  const out = [], seen = new Set();
+  (Array.isArray(arr) ? arr : []).forEach(raw => {
+    const p = normalizeProject(raw);
+    if (!p) return;
+    if (seen.has(p.id)) p.id = newTaskId();
+    seen.add(p.id); out.push(p);
+  });
+  return out;
+}
+/* 匯入或同步檔合併：同一專案以 updatedAt 較新者為準 */
+function mergeProjectLists(mine, incoming) {
+  const out = clone(mine || []), stats = { added: 0, updated: 0 };
+  (incoming || []).forEach(p => {
+    const i = out.findIndex(x => x.id === p.id);
+    if (i < 0) { out.push(clone(p)); stats.added++; }
+    else if ((p.updatedAt || 0) > (out[i].updatedAt || 0)) { out[i] = clone(p); stats.updated++; }
+  });
+  return { projects: out, stats: stats };
+}
+function projectList() { return (state.projects || []).filter(p => !p.deletedAt); }
+function projectById(id) { return id ? (state.projects || []).find(p => p.id === id && !p.deletedAt) || null : null; }
+function projectTasks(id) { return state.tasks.filter(t => t.projectId === id); }
+function projectStatusLabel(s) { return { planning: "規劃中", active: "推進中", blocked: "阻塞", done: "已歸檔" }[s] || "推進中"; }
+function projectStats(p, tk, now) {
+  tk = tk || todayKey(); now = now || Date.now();
+  const ts = projectTasks(p.id), counted = ts.filter(t => !t.repeat);
+  const done = counted.filter(t => t.done).length, open = ts.filter(t => !t.done);
+  const last = ts.reduce((m, t) => Math.max(m, t.updatedAt || 0, t.completedAt || 0), Math.max(p.updatedAt || 0, p.lastStopAt || 0));
+  const idle = Math.floor((now - (last || p.createdAt)) / 86400000);
+  let attn = "", hot = false;
+  if (p.status === "blocked") { attn = "阻塞" + (p.blockedReason ? "：" + p.blockedReason : ""); hot = true; }
+  else if (p.status !== "done" && p.dueDate && p.dueDate < tk) { attn = "已逾期 " + dayDiff(p.dueDate, tk) + " 天"; hot = true; }
+  else if (p.status !== "done" && p.dueDate && dayDiff(tk, p.dueDate) <= 7) { const d = dayDiff(tk, p.dueDate); attn = d === 0 ? "今天截止" : d + " 天後截止"; hot = d <= 3; }
+  else if (p.status === "active" && idle >= 7) attn = idle + " 天沒有動靜";
+  return { total: counted.length, done: done, open: open, idle: idle, attn: attn, hot: hot };
+}
+/* 專案進行中時，它的已完成工作不送進年度封存，進度才算得準 */
+const projOldArchivable = archivableTasks;
+archivableTasks = function(tasks, now, months) {
+  return projOldArchivable(tasks, now, months).filter(t => { const p = t.projectId && projectById(t.projectId); return !p || p.status === "done"; });
+};
+
+var projectOpenId = null, projectTab = "active", projectArchiveAsk = null, projectNewOpen = false;
+var projEditKey = "", projEditAt = 0;
+function updateProject(id, patch, opts) {
+  opts = opts || {};
+  const p = projectById(id); if (!p) return;
+  if (!opts.skipUndo) pushUndo(opts.undoLabel || "修改專案「" + p.name + "」");
+  Object.assign(p, patch); p.updatedAt = Date.now();
+  if ("status" in patch) { p.archivedAt = p.status === "done" ? (p.archivedAt || Date.now()) : null; if (p.status !== "blocked") p.blockedReason = ""; }
+  saveState();
+  if (!opts.noRender) renderAll();
+}
+function createProject(name, extra) {
+  const now = Date.now();
+  const p = normalizeProject(Object.assign({ id: newTaskId(), name: name, status: "active", createdAt: now, updatedAt: now, order: now }, extra || {}));
+  if (!p) return null;
+  pushUndo("新增專案「" + p.name + "」");
+  state.projects.push(p);
+  saveState();
+  return p;
+}
+function projectTagHTML(t) {
+  const p = t && t.projectId ? projectById(t.projectId) : null;
+  return p ? '<span class="ptag" style="--pc:' + colorBg(p.color) + '" title="專案：' + esc(p.name) + '">' + esc(p.name) + "</span>" : "";
+}
+
+/* ---------- 專案版塊 ---------- */
+function projectCardHTML(p, tk, now) {
+  const s = projectStats(p, tk, now), pct = s.total ? Math.round(s.done * 100 / s.total) : 0;
+  const next = s.open.filter(t => t.status !== "waiting").sort(projectTaskSort).slice(0, 3);
+  return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" role="button" aria-label="開啟專案「' + esc(p.name) + '」">'
+    + '<div class="proj-top"><h3>' + highlight(p.name, search) + '</h3><span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>"
+    + '<div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="proj-nums"><span>完成 ' + s.done + "/" + s.total + "</span>"
+    + (p.dueDate ? "<span>截止 " + esc(fmtDue(p.dueDate)) + "</span>" : "")
+    + (p.status === "done" && p.archivedAt ? "<span>" + esc(fmtDayShort(dateKey(new Date(p.archivedAt)))) + " 歸檔</span>" : "") + "</div>"
+    + (s.attn && p.status !== "done" ? '<p class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</p>" : "")
+    + (p.lastStop ? '<p class="proj-stop"><b>上次停在</b>' + esc(p.lastStop) + "</p>" : "")
+    + (next.length ? '<ul class="proj-next">' + next.map(t => "<li>" + esc(t.title || "未命名工作") + "</li>").join("") + "</ul>" : "")
+    + "</article>";
+}
+function projectTaskSort(a, b) {
+  return (a.plannedDate || "9999").localeCompare(b.plannedDate || "9999") || (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order);
+}
+function projectsHTML(kw) {
+  const open = projectOpenId ? projectById(projectOpenId) : null;
+  if (open) return projectDetailHTML(open);
+  projectOpenId = null;
+  const tk = todayKey(), now = Date.now(), all = projectList(), q = (kw || "").trim().toLowerCase();
+  const live = all.filter(p => p.status !== "done"), archived = all.filter(p => p.status === "done");
+  const rank = { blocked: 0, active: 1, planning: 2 };
+  let list = projectTab === "archived" ? archived.sort((a, b) => (b.archivedAt || 0) - (a.archivedAt || 0))
+    : live.sort((a, b) => (rank[a.status] - rank[b.status]) || (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.order - b.order));
+  if (q) list = list.filter(p => (p.name + " " + p.lastStop + " " + p.detail).toLowerCase().includes(q));
+  let h = '<div class="planning projects">'
+    + '<div class="plan-heading"><div><h2>專案</h2><p>' + live.length + " 個進行中 · 長期目標放這裡，工作掛在底下</p></div>"
+    + '<button type="button" class="btn primary" data-proj="new">＋ 新專案</button></div>';
+  if (projectNewOpen) h += '<form class="proj-new" data-proj-new-form><input id="proj-new-name" class="finput" maxlength="80" placeholder="專案名稱，例如：114 年度預算編列" autocomplete="off" /><button type="submit" class="btn primary">建立</button><button type="button" class="btn" data-proj="new-cancel">取消</button></form>';
+  h += '<div class="proj-tabs"><button type="button" class="chip' + (projectTab !== "archived" ? " active" : "") + '" data-proj-tab="active">進行中 ' + live.length + "</button>"
+    + '<button type="button" class="chip' + (projectTab === "archived" ? " active" : "") + '" data-proj-tab="archived">已歸檔 ' + archived.length + "</button></div>";
+  if (!list.length) {
+    h += '<div class="plan-empty proj-empty">' + (q ? "沒有符合搜尋的專案。" : projectTab === "archived" ? "還沒有歸檔的專案。" : "還沒有專案。按「＋ 新專案」建立，或在工作詳情底部按「升級為專案」，子任務會變成專案裡的工作。") + "</div>";
+  } else h += '<div class="proj-grid">' + list.map(p => projectCardHTML(p, tk, now)).join("") + "</div>";
+  return h + "</div>";
+}
+function projectDetailHTML(p) {
+  const tk = todayKey(), s = projectStats(p, tk), ro = p.status === "done";
+  const ts = projectTasks(p.id);
+  const waiting = ts.filter(t => !t.done && (t.status === "waiting" || onlyWaitingSteps(t))).sort(projectTaskSort);
+  const open = ts.filter(t => !t.done && !waiting.includes(t)).sort(projectTaskSort);
+  const done = ts.filter(t => t.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+  const pct = s.total ? Math.round(s.done * 100 / s.total) : 0;
+  let h = '<div class="planning proj-detail" style="--pc:' + colorBg(p.color) + '" data-proj-detail="' + p.id + '">'
+    + '<button type="button" class="tlink proj-back" data-proj="back">← 全部專案</button>'
+    + '<div class="proj-head"><span class="proj-dot" aria-hidden="true"></span>'
+    + '<input class="proj-name" data-proj-field="name" maxlength="80" value="' + esc(p.name) + '" aria-label="專案名稱"' + (ro ? " readonly" : "") + " />"
+    + '<span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>";
+  if (ro) {
+    h += '<div class="proj-archived-bar"><span>已於 ' + esc(fmtDayShort(dateKey(new Date(p.archivedAt || Date.now())))) + " 結束並歸檔</span>"
+      + '<button type="button" class="btn sm" data-proj="restore">恢復專案</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除專案</button></div>';
+  } else {
+    h += '<div class="proj-props">'
+      + '<label>狀態<select class="finput" data-proj-field="status">' + ["planning", "active", "blocked"].map(id => '<option value="' + id + '"' + (p.status === id ? " selected" : "") + ">" + projectStatusLabel(id) + "</option>").join("") + "</select></label>"
+      + '<label>截止日<input class="finput" type="date" data-proj-field="dueDate" value="' + esc(p.dueDate || "") + '" /></label>'
+      + '<div class="proj-colors" role="radiogroup" aria-label="專案顏色">' + COLORS.map(c => '<button type="button" class="tpe-color' + (p.color === c.id ? " on" : "") + '" style="background:' + c.bg + '" data-proj-color="' + c.id + '" role="radio" aria-checked="' + (p.color === c.id) + '" aria-label="' + esc(c.label) + '"></button>').join("") + "</div>"
+      + '<span class="spacer"></span><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button></div>';
+    if (p.status === "blocked") h += '<input class="finput proj-blocked" data-proj-field="blockedReason" maxlength="200" value="' + esc(p.blockedReason) + '" placeholder="卡在哪裡？例如：等廠商報價" />';
+    if (projectArchiveAsk === p.id) {
+      const n = open.length + waiting.length;
+      h += '<div class="proj-archive-ask"><b>還有 ' + n + " 件未完成的工作</b><p>歸檔前要怎麼處理它們？</p>"
+        + '<button type="button" class="btn sm primary" data-proj="archive-done">全部標為完成並歸檔</button>'
+        + '<button type="button" class="btn sm" data-proj="archive-detach">移出專案、保留為一般工作</button>'
+        + '<button type="button" class="btn sm" data-proj="archive-cancel">取消</button></div>';
+    }
+  }
+  h += '<div class="proj-body"><div class="proj-main">';
+  if (!ro) h += '<form class="proj-add" data-proj-add-form><input id="proj-add-input" class="finput" maxlength="500" placeholder="新增工作到這個專案，Enter 儲存" autocomplete="off" /><button type="submit" class="btn primary">新增</button></form>';
+  h += '<section class="today-card"><div class="today-chead"><h3>待辦</h3><span class="tbadge">' + open.length + "</span></div>"
+    + (open.length ? open.map(t => todayRow(t, "project")).join("") : '<div class="today-empty">' + (ro ? "沒有未完成的工作。" : "還沒有待辦，從上方新增，或在工作詳情把「專案」設成這個專案。") + "</div>") + "</section>";
+  if (waiting.length) h += '<section class="today-card"><div class="today-chead"><h3>等待中</h3><span class="tbadge">' + waiting.length + "</span></div>" + waiting.map(t => todayRow(t, "project")).join("") + "</section>";
+  if (done.length) h += '<details class="today-card proj-done"><summary>已完成（' + done.length + "）</summary>" + done.map(t => todayRow(t, "completed")).join("") + "</details>";
+  h += '</div><aside class="proj-side">'
+    + '<section class="today-card"><label class="flabel" for="proj-stop">上次停在</label>'
+    + '<textarea id="proj-stop" class="finput" rows="3" data-proj-field="lastStop" maxlength="500" placeholder="停在哪裡、下一步從哪開始？切換回來時一眼接上"' + (ro ? " readonly" : "") + ">" + esc(p.lastStop) + "</textarea>"
+    + (p.lastStopAt ? '<p class="dhint">更新於 ' + esc(fmtDayShort(dateKey(new Date(p.lastStopAt)))) + "</p>" : "") + "</section>"
+    + '<section class="today-card proj-summary"><div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+    + "<p>完成 " + s.done + "/" + s.total + (ts.some(t => t.repeat) ? "（不含重複工作）" : "") + "</p>"
+    + (s.attn && !ro ? '<p class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</p>" : "") + "</section>"
+    + '<section class="today-card"><label class="flabel" for="proj-detail-text">專案說明</label>'
+    + '<textarea id="proj-detail-text" class="finput" rows="6" data-proj-field="detail" placeholder="目標、範圍、聯絡人、相關連結⋯"' + (ro ? " readonly" : "") + ">" + esc(p.detail) + "</textarea></section>"
+    + "</aside></div></div>";
+  return h;
+}
+
+/* ---------- 封存、刪除、恢復 ---------- */
+function archiveProject(id, how) {
+  const p = projectById(id); if (!p) return;
+  const now = Date.now(), open = projectTasks(id).filter(t => !t.done);
+  pushUndo("結束並歸檔「" + p.name + "」");
+  open.forEach(t => {
+    if (how === "done") { t.done = true; t.status = "done"; t.completedAt = now; t.focusDate = null; }
+    else t.projectId = null;
+    t.updatedAt = now;
+  });
+  p.status = "done"; p.archivedAt = now; p.blockedReason = ""; p.updatedAt = now;
+  projectArchiveAsk = null; projectOpenId = null; projectTab = "active";
+  saveState(); renderAll();
+  toast("已歸檔「" + p.name + "」" + (open.length ? (how === "done" ? "，" + open.length + " 件工作標為完成" : "，" + open.length + " 件工作移出專案") : ""), { actionLabel: "復原", onAction: undo });
+}
+function deleteProject(id) {
+  const p = projectById(id); if (!p) return;
+  const now = Date.now(), ts = projectTasks(id);
+  pushUndo("刪除專案「" + p.name + "」");
+  ts.forEach(t => { t.projectId = null; t.updatedAt = now; });
+  p.deletedAt = now; p.updatedAt = now;
+  projectOpenId = null;
+  saveState(); renderAll();
+  toast("已刪除專案「" + p.name + "」" + (ts.length ? "，" + ts.length + " 件工作保留為一般工作" : ""), { actionLabel: "復原", onAction: undo });
+}
+
+/* ---------- 工作升級為專案：子任務變成專案裡的工作 ---------- */
+function buildProjectUpgrade(t, now) {
+  now = now || Date.now();
+  const project = normalizeProject({ id: newTaskId(), name: (t.title || "未命名專案").slice(0, 80), color: t.color, status: "active", dueDate: t.dueDate, detail: t.detail, createdAt: now, updatedAt: now, order: now });
+  const base = Number.isFinite(t.order) ? t.order : now;
+  const tasks = (t.subtasks || []).map((s, i) => normalizeTask({
+    id: newTaskId(), title: s.text || "步驟 " + (i + 1), projectId: project.id,
+    quadrant: t.quadrant, color: t.color, category: t.category,
+    done: !!s.done, status: s.done ? "done" : s.waiting ? "waiting" : "todo",
+    completedAt: s.done ? (s.doneAt || now) : null,
+    plannedDate: s.done ? null : s.date, planOrderDay: s.done ? null : s.date, planOrder: i,
+    waitingFor: s.waiting ? s.waitFor : "",
+    noteIds: i === 0 ? t.noteIds : [],
+    createdAt: now + i, updatedAt: now, order: base + i
+  }));
+  return { project: project, tasks: tasks };
+}
+function upgradeTaskToProject(id) {
+  const t = taskById(id); if (!t || t.projectId) return;
+  const r = buildProjectUpgrade(t);
+  pushUndo("升級為專案「" + r.project.name + "」");
+  state.projects.push(r.project);
+  if (r.tasks.length) { state.tasks = state.tasks.filter(x => x.id !== id); state.tasks.push(...r.tasks); }
+  else { t.projectId = r.project.id; t.updatedAt = Date.now(); }
+  drawerId = null;
+  view = "projects"; projectOpenId = r.project.id; rememberView();
+  saveState(); renderAll();
+  toast(r.tasks.length ? "已升級為專案，" + r.tasks.length + " 個子任務成為專案工作（原工作移到垃圾桶）" : "已升級為專案，這件工作成為第一件專案工作", { actionLabel: "復原", onAction: undo });
+}
+
+/* ---------- 工作列顯示所屬專案 ---------- */
+const projOldTodayRow = todayRow;
+todayRow = function(t, kind, index) {
+  const h = projOldTodayRow(t, kind, index);
+  if (kind === "project") {
+    const bits = (t.status === "waiting" ? "<span class=\"pill\">等待" + (t.waitingFor ? "：" + esc(t.waitingFor) : "中") + "</span>" : "") + (t.plannedDate && !t.done ? "<span class=\"pill\">啟動 " + esc(fmtDue(t.plannedDate)) + "</span>" : "");
+    return bits ? h.replace('<div class="plan-meta">', '<div class="plan-meta">' + bits) : h;
+  }
+  if (!t.projectId || (view === "projects" && projectOpenId === t.projectId)) return h;
+  const tag = projectTagHTML(t);
+  return tag ? h.replace('<div class="plan-meta">', '<div class="plan-meta">' + tag) : h;
+};
+const projOldListRow = listRowHTML;
+listRowHTML = function(t, tk, kw) {
+  const h = projOldListRow(t, tk, kw), tag = projectTagHTML(t);
+  return tag ? h.replace('<span class="rowmeta">', '<span class="rowmeta">' + tag) : h;
+};
+const projOldNoteTags = noteTagsHTML;
+noteTagsHTML = function(t, kw) {
+  const h = projOldNoteTags(t, kw), tag = projectTagHTML(t);
+  if (!tag) return h;
+  return h ? h.replace('<div class="tagrow">', '<div class="tagrow">' + tag) : '<div class="tagrow">' + tag + "</div>";
+};
+
+/* ---------- 詳情面板：所屬專案、升級為專案 ---------- */
+const projOldDrawer = renderDrawer;
+renderDrawer = function() {
+  projOldDrawer();
+  const t = taskById(drawerId), right = document.querySelector(".dcol.side");
+  if (!t || !right || right.querySelector(".proj-field")) return;
+  const live = projectList().filter(p => p.status !== "done" || p.id === t.projectId);
+  const sec = document.createElement("section");
+  sec.className = "proj-field";
+  sec.innerHTML = '<label class="flabel" for="d-proj">專案（選填）</label><select id="d-proj" class="finput"><option value="">不屬於專案</option>'
+    + live.map(p => '<option value="' + p.id + '"' + (t.projectId === p.id ? " selected" : "") + ">" + esc(p.name) + (p.status === "done" ? "（已歸檔）" : "") + "</option>").join("") + "</select>"
+    + (t.projectId && projectById(t.projectId) ? '<button type="button" class="tlink proj-go" data-proj-go="' + t.projectId + '">開啟專案 →</button>' : "");
+  const cat = right.querySelector(".wf-category");
+  if (cat) cat.before(sec); else right.prepend(sec);
+  const end = document.querySelector(".dfoot-end");
+  if (end && !t.projectId && !t.done && !t.inbox && !end.querySelector("[data-proj-upgrade]")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn"; b.dataset.projUpgrade = String(t.id);
+    b.title = t.subtasks.length ? "建立同名專案，" + t.subtasks.length + " 個子任務各自成為專案裡的工作" : "建立同名專案，這件工作成為第一件專案工作";
+    b.innerHTML = icon("folder", 12) + " 升級為專案";
+    end.prepend(b);
+  }
+};
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", e => {
+  if (!e.target.closest) return;
+  const up = e.target.closest("[data-proj-upgrade]");
+  if (up) { e.stopPropagation(); upgradeTaskToProject(Number(up.dataset.projUpgrade)); return; }
+  const go = e.target.closest("[data-proj-go]");
+  if (go) { e.stopPropagation(); drawerId = null; view = "projects"; projectOpenId = Number(go.dataset.projGo); rememberView(); renderAll(); return; }
+  if (view !== "projects") return;
+  const card = e.target.closest("[data-proj-open]");
+  if (card) { projectOpenId = Number(card.dataset.projOpen); projectArchiveAsk = null; renderMain(); document.getElementById("main").scrollTop = 0; return; }
+  const tab = e.target.closest("[data-proj-tab]");
+  if (tab) { projectTab = tab.dataset.projTab; renderMain(); return; }
+  const color = e.target.closest("[data-proj-color]");
+  if (color && projectOpenId) { updateProject(projectOpenId, { color: color.dataset.projColor }, { undoLabel: "變更專案顏色" }); return; }
+  const btn = e.target.closest("[data-proj]");
+  if (!btn) return;
+  const a = btn.dataset.proj, id = projectOpenId;
+  if (a === "new") { projectNewOpen = true; renderMain(); const i = document.getElementById("proj-new-name"); if (i) i.focus(); }
+  else if (a === "new-cancel") { projectNewOpen = false; renderMain(); }
+  else if (a === "back") { projectOpenId = null; projectArchiveAsk = null; renderMain(); }
+  else if (a === "archive") { const p = projectById(id); if (!p) return; if (projectTasks(id).some(t => !t.done)) { projectArchiveAsk = id; renderMain(); } else archiveProject(id, "done"); }
+  else if (a === "archive-done") archiveProject(id, "done");
+  else if (a === "archive-detach") archiveProject(id, "detach");
+  else if (a === "archive-cancel") { projectArchiveAsk = null; renderMain(); }
+  else if (a === "restore") { updateProject(id, { status: "active" }, { undoLabel: "恢復專案" }); toast("已恢復專案", { actionLabel: "復原", onAction: undo }); }
+  else if (a === "delete") deleteProject(id);
+});
+document.addEventListener("keydown", e => {
+  if (view !== "projects" || !e.target.closest) return;
+  const card = e.target.closest("[data-proj-open]");
+  if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); card.click(); return; }
+  if (e.key === "Escape" && e.target.id === "proj-new-name") { projectNewOpen = false; renderMain(); }
+});
+document.addEventListener("submit", e => {
+  const nf = e.target.closest && e.target.closest("[data-proj-new-form]");
+  if (nf) {
+    e.preventDefault();
+    const name = document.getElementById("proj-new-name").value.trim();
+    if (!name) { toast("請輸入專案名稱", { type: "error" }); return; }
+    const p = createProject(name);
+    projectNewOpen = false; projectTab = "active"; projectOpenId = p.id;
+    renderAll();
+    toast("已建立專案「" + p.name + "」", { actionLabel: "復原", onAction: undo });
+    const i = document.getElementById("proj-add-input"); if (i) i.focus();
+    return;
+  }
+  const af = e.target.closest && e.target.closest("[data-proj-add-form]");
+  if (af && projectOpenId) {
+    e.preventDefault();
+    const inp = document.getElementById("proj-add-input"), title = inp.value.trim();
+    if (!title) return;
+    const q = state.settings.quadrants.find(x => x.id === "q2") ? "q2" : "q1";
+    createTask({ title: title, projectId: projectOpenId, quadrant: q });
+    const again = document.getElementById("proj-add-input"); if (again) again.focus();
+  }
+}, true);
+/* 文字欄位即時儲存不重繪（避免游標跳掉）；同一欄位 2 秒內連續輸入只記一次復原 */
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (view !== "projects" || !projectOpenId || !el.dataset || !el.dataset.projField) return;
+  const f = el.dataset.projField;
+  if (!["name", "lastStop", "detail", "blockedReason"].includes(f)) return;
+  const p = projectById(projectOpenId); if (!p || p.status === "done") return;
+  const now = Date.now(), key = p.id + ":" + f, skip = key === projEditKey && now - projEditAt < 2000;
+  projEditKey = key; projEditAt = now;
+  if (f === "name" && !el.value.trim()) return;
+  const patch = {};
+  patch[f] = f === "name" ? el.value.trim().slice(0, 80) : el.value;
+  if (f === "lastStop") patch.lastStopAt = now;
+  updateProject(p.id, patch, { skipUndo: skip, noRender: true, undoLabel: { name: "修改專案名稱", lastStop: "更新上次停在", detail: "修改專案說明", blockedReason: "修改阻塞原因" }[f] });
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "d-proj" && drawerId != null) {
+    const v = Number(el.value) || null, t = taskById(drawerId); if (!t) return;
+    updateTask(drawerId, { projectId: v }, { undoLabel: v ? "加入專案「" + (projectById(v) || {}).name + "」" : "移出專案" });
+    return;
+  }
+  if (view !== "projects" || !projectOpenId || !el.dataset || !el.dataset.projField) return;
+  const f = el.dataset.projField, p = projectById(projectOpenId); if (!p) return;
+  if (f === "status") updateProject(p.id, { status: el.value }, { undoLabel: "專案狀態改為「" + projectStatusLabel(el.value) + "」" });
+  else if (f === "dueDate") updateProject(p.id, { dueDate: isDateKey(el.value) ? el.value : null }, { undoLabel: "變更專案截止日" });
+  else if (f === "name") { if (!el.value.trim()) el.value = p.name; renderAll(); }
+});
+/* 匯入或同步檔：偵測專案是否有新內容 */
+const projOldHasIncoming = pbHasIncoming;
+pbHasIncoming = function(parsed) {
+  return projOldHasIncoming(parsed) || (parsed.projects || []).some(p => { const old = (state.projects || []).find(x => x.id === p.id); return !old || (p.updatedAt || 0) > (old.updatedAt || 0); });
+};
 
 </script>
 </body>
