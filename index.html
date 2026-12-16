@@ -928,7 +928,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .today-row .tlink.suggest-skip:hover{color:var(--text)}
 .tlink.suggest-more{display:block;margin:6px auto 0;padding:4px 10px}
 .ptag{display:inline-flex;align-items:center;gap:4px;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text)}
-.ptag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.ptag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--pcd,var(--pc))}
 .rowmeta .ptag{margin-right:6px}
 .tagrow .ptag{font-size:inherit;font-weight:700}
 .projects .proj-tabs{display:flex;gap:6px;margin:14px 0 12px}
@@ -9193,7 +9193,7 @@ function createProject(name, extra) {
 }
 function projectTagHTML(t) {
   const p = t && t.projectId ? projectById(t.projectId) : null;
-  return p ? '<span class="ptag" style="--pc:' + colorBg(p.color) + '" title="專案：' + esc(p.name) + '">' + esc(p.name) + "</span>" : "";
+  return p ? '<span class="ptag" style="--pc:' + colorBg(p.color) + ";--pcd:" + (PROJ_DOT_COLORS[p.color] || "#64748b") + '" title="專案：' + esc(p.name) + '">' + esc(p.name) + "</span>" : "";
 }
 
 /* ---------- 專案版塊 ---------- */
@@ -9213,6 +9213,8 @@ function projectCardHTML(p, tk, now) {
     + '<span class="proj-hint" aria-hidden="true">雙擊開啟</span>'
     + "</article>";
 }
+/* 專案標籤圓點用同色系深色，貼在同色便利貼上也看得清楚，不會像空心的核取方塊 */
+const PROJ_DOT_COLORS = { butter: "#d97706", mint: "#059669", sky: "#0284c7", peach: "#ea580c", rose: "#e11d48", lavender: "#7c3aed" };
 /* 卡片上的工作：依最近的日期（啟動日或截止日，取較早者）排序，沒有日期的排最後 */
 const PROJ_CARD_ITEMS = 4;
 function projectNearKey(t) {
