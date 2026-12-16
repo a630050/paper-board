@@ -981,6 +981,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .attn-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.attn-next .tlink{padding:0;font-weight:700;color:var(--text);text-align:left}
 .attn-next .btn.sm{min-height:26px;padding:2px 10px}
 .rep-group{margin-right:8px}
+.proj-nav{display:flex;justify-content:space-between;gap:12px}
 </style>
 </head>
 <body>
@@ -1984,7 +1985,7 @@ let flashId = null;            // 剛新增或跳轉的工作 id（閃爍提示�
 let leavingId = null;          // 剛打勾離開看板的工作 id
 const selectedIds = new Set(); // 多選的工作 id
 let lastClickedId = null;
-let listFilter = "all", listCategory = "all", listStatus = "all", listSort = "due";
+let listFilter = "all", listCategory = "all", listProject = "all", listStatus = "all", listSort = "due";
 let modal = null;              // null | { kind:"settings", tab, exportSettings, exportData, confirmClear } | { kind:"import", parsed, mode, filename, error } | { kind:"palette", q, idx }
 let toastCounter = 0;
 
@@ -4087,6 +4088,7 @@ document.addEventListener("change", e => {
   if (t.hasAttribute && t.hasAttribute("data-listselect")) {
     const k = t.getAttribute("data-listselect");
     if (k === "category") listCategory = t.value;
+    else if (k === "project") listProject = t.value;
     else if (k === "status") listStatus = t.value;
     else if (k === "sort") listSort = t.value;
     renderMain(); return;
@@ -4711,6 +4713,19 @@ function runSelfTest() {
     eq(buildProjectReport(tasks, projects, { range: "week", dateFmt: "ad", format: "md", now: new Date(2026, 11, 16) }).includes("## 年終活動（推進中"), true);
   });
 
+  test("清單依專案篩選：條件保存與比對", () => {
+    eq(normalizeLiteCriteria({}).project, "all");
+    eq(normalizeLiteCriteria({ project: "123" }).project, "123");
+    eq(normalizeLiteCriteria({ project: "<x>" }).project, "all");
+    const keepP = state.projects, keepL = listProject;
+    try {
+      state.projects = [normalizeProject({ id: 801, name: "專案甲" })];
+      const a = normalizeTask({ id: 811, title: "a", projectId: 801 }), b = normalizeTask({ id: 812, title: "b" }), c = normalizeTask({ id: 813, title: "c", projectId: 999 });
+      listProject = "801"; eq([a, b, c].filter(listProjectMatch).map(t => t.id), [811]);
+      listProject = "none"; eq([a, b, c].filter(listProjectMatch).map(t => t.id), [812, 813], "找不到的專案視為不屬於專案");
+    } finally { state.projects = keepP; listProject = keepL; }
+  });
+
   const pass = results.filter(r => r.ok).length;
   console.log("[selftest]", pass + "/" + results.length + " 通過", results);
   const box = document.createElement("div");
@@ -5096,8 +5111,8 @@ document.addEventListener('click',e=>{
   if(action==='capture-save')return saveCapture();
   if(action==='storage')return openSettings('data');
   if(action==='date-save')return applyPlanDate(document.getElementById('plan-date').value);
-  if(action==='pick') {view='list';listFilter='all';listCategory='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();toast('按「＋今天」即可排進今天');return;}
-  if(action==='waiting-list'){view='list';listFilter='waiting';listCategory='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();return;}
+  if(action==='pick') {view='list';listFilter='all';listCategory='all';listProject='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();toast('按「＋今天」即可排進今天');return;}
+  if(action==='waiting-list'){view='list';listFilter='waiting';listCategory='all';listProject='all';listStatus='all';search='';document.getElementById('search').value='';rememberView();renderAll();return;}
   if(action==='suggest-more'){suggestExpanded=!suggestExpanded;renderMain();return;}
   if(action==='suggest-skip'){skipSuggest(id);return;}
   if(action==='priority-other'&&modal){const target=modal.id;closeModal();assignDay([target],todayKey());return;}
@@ -5148,13 +5163,13 @@ setInterval(()=>{if(planningDay!==todayKey()){planningDay=todayKey();renderHeade
 function normalizeTracking(raw){return (Array.isArray(raw)?raw:[]).filter(x=>x&&toMs(x.at)).map(x=>({at:toMs(x.at),text:cleanStr(x.text,'',2000),result:['waiting','received','done'].includes(x.result)?x.result:'waiting'}));}
 function liteId(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function normalizeViews(raw){const seen=new Set();return (Array.isArray(raw)?raw:[]).filter(x=>x&&typeof x==='object').map(x=>{let id=cleanStr(x.id,'',100)||liteId();if(seen.has(id))id=liteId();seen.add(id);return {id,name:cleanStr(x.name,'常用清單',80),criteria:normalizeLiteCriteria(x.criteria),updatedAt:toMs(x.updatedAt)||Date.now()};});}
-function normalizeLiteCriteria(c){c=c||{};return {filter:LIST_CHIPS.some(x=>x.id===c.filter)?c.filter:'all',category:cleanStr(c.category,'all',100),status:['all','todo','in_progress','waiting'].includes(c.status)?c.status:'all',sort:['due','start','quad','created'].includes(c.sort)?c.sort:'due',due:['all','today','week','next7','none'].includes(c.due)?c.due:'all',planned:['all','today','none'].includes(c.planned)?c.planned:'all',query:cleanStr(c.query,'',500)};}
+function normalizeLiteCriteria(c){c=c||{};return {filter:LIST_CHIPS.some(x=>x.id===c.filter)?c.filter:'all',category:cleanStr(c.category,'all',100),project:/^(all|none|\d{1,20})$/.test(String(c.project))?String(c.project):'all',status:['all','todo','in_progress','waiting'].includes(c.status)?c.status:'all',sort:['due','start','quad','created'].includes(c.sort)?c.sort:'due',due:['all','today','week','next7','none'].includes(c.due)?c.due:'all',planned:['all','today','none'].includes(c.planned)?c.planned:'all',query:cleanStr(c.query,'',500)};}
 function remapNoteLinks(p){remapSplitTaskIds(p);const map=new Map();(p.notes||[]).forEach(n=>{const old=state.notes.find(x=>x.id===n.id);if(old&&old.createdAt!==n.createdAt){const prior=n.id;n.id=newTaskId();map.set(prior,n.id);}});(p.tasks||[]).forEach(t=>{t.noteIds=t.noteIds.map(id=>map.get(id)||id);});}
 let liteDue='all',litePlanned='all',activeLiteView=null,liteReturnFocus=null;
 function liteButton(action,label,id){return '<button type="button" class="btn sm" data-lite="'+action+'"'+(id!=null?' data-id="'+esc(id)+'"':'')+'>'+label+'</button>';}
 function liteSelect(id,value,options,label){return '<label>'+label+' <select class="sel" data-lite-select="'+id+'" aria-label="'+label+'">'+options.map(([v,l])=>'<option value="'+v+'"'+(v===value?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';}
-function liteCriteria(){return normalizeLiteCriteria({filter:listFilter,category:listCategory,status:listStatus,sort:listSort,due:liteDue,planned:litePlanned,query:search});}
-function applyLiteCriteria(c){c=normalizeLiteCriteria(c);listFilter=c.filter;listCategory=c.category;listStatus=c.status;listSort=c.sort;liteDue=c.due;litePlanned=c.planned;search=c.query;document.getElementById('search').value=search;}
+function liteCriteria(){return normalizeLiteCriteria({filter:listFilter,category:listCategory,project:listProject,status:listStatus,sort:listSort,due:liteDue,planned:litePlanned,query:search});}
+function applyLiteCriteria(c){c=normalizeLiteCriteria(c);listFilter=c.filter;listCategory=c.category;listProject=c.project;listStatus=c.status;listSort=c.sort;liteDue=c.due;litePlanned=c.planned;search=c.query;document.getElementById('search').value=search;}
 function liteDateMatch(date,mode){const now=new Date(),day=todayKey(),mon=addDays(now,-((now.getDay()+6)%7));return mode==='all'||mode==='none'&&!date||mode==='today'&&date===day||mode==='week'&&date&&date>=dateKey(mon)&&date<=dateKey(addDays(mon,6))||mode==='next7'&&date&&date>=day&&date<=dateKey(addDays(now,6));}
 const liteOldList=listHTML;
 listHTML=function(tasks,kw){const selected=state.savedViews.find(v=>v.id===activeLiteView),dirty=selected&&JSON.stringify(selected.criteria)!==JSON.stringify(liteCriteria());let h='<div class="wrap"><div class="lite-saved">'+liteButton('preset-all','全部工作')+liteButton('preset-today','今天截止')+liteButton('preset-waiting','等待回覆')+state.savedViews.map(v=>'<button class="btn sm'+(activeLiteView===v.id?' active':'')+'" data-lite="view-use" data-id="'+esc(v.id)+'">'+esc(v.name)+'</button>').join('')+'</div><div class="lite-filter">'+liteSelect('due',liteDue,[['all','不限'],['today','今天'],['week','本週'],['next7','未來七天'],['none','無期限']],'截止日')+liteSelect('planned',litePlanned,[['all','不限'],['today','今天（含延續）'],['none','未安排']],'啟動日')+liteButton('view-new','儲存此清單')+(selected?liteButton('view-edit','管理清單',selected.id):'')+'</div>'+(dirty?'<p class="lite-muted">篩選已變更，尚未更新保存的清單。</p>':'')+'</div>';return h+liteOldList(tasks.filter(t=>liteDateMatch(t.dueDate,liteDue)&&liteDateMatch(litePlanned==='today'?displayDay(t):t.plannedDate,litePlanned)),kw);};
@@ -5875,7 +5890,7 @@ listHTML = function(tasks, kw) {
   const dirty = selected && JSON.stringify(selected.criteria) !== JSON.stringify(liteCriteria());
   const extra = listExtraCount();
   let src = done ? searchedTasks().filter(t => t.done) : tasks;
-  src = src.filter(t => (listCategory === "all" || t.category === listCategory));
+  src = src.filter(t => (listCategory === "all" || t.category === listCategory) && listProjectMatch(t));
   if (!done) src = src.filter(t => listChipMatch(t, listFilter, tk) && (listStatus === "all" || t.status === listStatus)
     && liteDateMatch(t.dueDate, liteDue) && liteDateMatch(litePlanned === "today" ? displayDay(t) : t.plannedDate, litePlanned));
   const rows = done ? src.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0)) : listSortRows(src);
@@ -5886,6 +5901,7 @@ listHTML = function(tasks, kw) {
     + '</div><div class="selects">'
     + '<select class="sel" aria-label="依分類篩選" data-listselect="category"><option value="all"' + (listCategory === "all" ? " selected" : "") + ">全部分類</option>"
     + cats.map(c => '<option value="' + esc(c) + '"' + (listCategory === c ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select>"
+    + listProjectSelectHTML()
     + (done ? "" : '<select class="sel" aria-label="排序方式" data-listselect="sort">'
       + [["due", "依截止日"], ["start", "依啟動日"], ["quad", "依象限"], ["created", "依建立時間"]].map(([v, l]) => '<option value="' + v + '"' + (listSort === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>"
       + '<button type="button" class="btn sm' + (listMoreOpen || extra ? " active" : "") + '" data-list-more="1" aria-expanded="' + listMoreOpen + '">更多篩選' + (extra ? " · " + extra : "") + "</button>")
@@ -5916,7 +5932,7 @@ document.addEventListener("click", e => {
   if ((el = e.target.closest("[data-listchip]"))) { listFilter = el.dataset.listchip; activeLiteView = null; selectedIds.clear(); renderAll(); return; }
   if (e.target.closest("[data-list-more]")) { listMoreOpen = !listMoreOpen; renderMain(); return; }
   if (e.target.closest("[data-list-clear]")) { liteDue = "all"; litePlanned = "all"; listStatus = "all"; renderMain(); return; }
-  if (e.target.closest("[data-goto-overdue]")) { view = "list"; listFilter = "overdue"; activeLiteView = null; listCategory = "all"; liteDue = "all"; litePlanned = "all"; listStatus = "all"; selectedIds.clear(); rememberView(); renderAll(); return; }
+  if (e.target.closest("[data-goto-overdue]")) { view = "list"; listFilter = "overdue"; activeLiteView = null; listCategory = "all"; listProject = "all"; liteDue = "all"; litePlanned = "all"; listStatus = "all"; selectedIds.clear(); rememberView(); renderAll(); return; }
 });
 
 /* ===== 今天語意、延續整理及日曆追蹤 ===== */
@@ -9173,7 +9189,7 @@ function projectDetailHTML(p) {
   const done = ts.filter(t => t.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
   const pct = s.total ? Math.round(s.done * 100 / s.total) : 0;
   let h = '<div class="planning proj-detail" style="--pc:' + colorBg(p.color) + '" data-proj-detail="' + p.id + '">'
-    + '<button type="button" class="tlink proj-back" data-proj="back">← 全部專案</button>'
+    + '<div class="proj-nav"><button type="button" class="tlink proj-back" data-proj="back">← 全部專案</button><button type="button" class="tlink proj-back" data-proj="list">在清單檢視 →</button></div>'
     + '<div class="proj-head"><span class="proj-dot" aria-hidden="true"></span>'
     + '<input class="proj-name" data-proj-field="name" maxlength="80" value="' + esc(p.name) + '" aria-label="專案名稱"' + (ro ? " readonly" : "") + " />"
     + '<span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>";
@@ -9338,6 +9354,7 @@ document.addEventListener("click", e => {
   if (a === "new") { projectNewOpen = true; renderMain(); const i = document.getElementById("proj-new-name"); if (i) i.focus(); }
   else if (a === "new-cancel") { projectNewOpen = false; renderMain(); }
   else if (a === "back") { projectOpenId = null; projectArchiveAsk = null; renderMain(); }
+  else if (a === "list") { const p = projectById(id); view = "list"; activeLiteView = null; applyLiteCriteria({ project: String(id), filter: p && p.status === "done" ? "done" : "all" }); projectOpenId = null; rememberView(); renderAll(); }
   else if (a === "archive") { const p = projectById(id); if (!p) return; if (projectTasks(id).some(t => !t.done)) { projectArchiveAsk = id; renderMain(); } else archiveProject(id, "done"); }
   else if (a === "archive-done") archiveProject(id, "done");
   else if (a === "archive-detach") archiveProject(id, "detach");
@@ -9527,6 +9544,26 @@ document.addEventListener("click", e => {
   try { localStorage.setItem("paperboard-report-group", modal.group); } catch (x) {}
   renderModal();
 }, true);
+
+/* ---------- 清單：依專案篩選（all / none / 專案 id；專案被刪除時自動回到全部） ---------- */
+function listProjectMatch(t) {
+  if (listProject === "all") return true;
+  if (listProject === "none") return !t.projectId || !projectById(t.projectId);
+  return t.projectId === Number(listProject);
+}
+function listProjectSelectHTML() {
+  const all = projectList();
+  if (listProject !== "all" && listProject !== "none" && !projectById(Number(listProject))) listProject = "all";
+  if (!all.length && listProject === "all") return "";
+  const live = all.filter(p => p.status !== "done"), arch = all.filter(p => p.status === "done");
+  const opt = p => '<option value="' + p.id + '"' + (listProject === String(p.id) ? " selected" : "") + ">" + esc(p.name) + "</option>";
+  return '<select class="sel" aria-label="依專案篩選" data-listselect="project">'
+    + '<option value="all"' + (listProject === "all" ? " selected" : "") + ">全部專案</option>"
+    + '<option value="none"' + (listProject === "none" ? " selected" : "") + ">不屬於專案</option>"
+    + (live.length ? '<optgroup label="進行中">' + live.map(opt).join("") + "</optgroup>" : "")
+    + (arch.length ? '<optgroup label="已歸檔">' + arch.map(opt).join("") + "</optgroup>" : "")
+    + "</select>";
+}
 </script>
 </body>
 </html>
