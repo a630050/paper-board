@@ -889,6 +889,17 @@ body.tray-open .stepprompt{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) +
 .caltrack.caltrack-sub{border-left-style:dashed}
 .subwait-pill{color:#0369a1;font-weight:600}
 .subwait-pill.due{color:#b91c1c}
+.dcol.side .quickdates.pb-qd{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px}
+.quickdates.pb-qd button{flex-shrink:0}
+.quickdates.pb-qd button.on{background:var(--accent,#d9622b);color:#fff;box-shadow:none}
+.quickdates.pb-qd button.qd-x{padding:2px 7px;color:var(--dim)}
+.quickdates.pb-qd button:disabled{opacity:.4;cursor:default}
+.pb-remind .remind-row{display:flex;gap:6px}
+.pb-remind .remind-row input[type=date]{flex:1;min-width:0}
+.pb-remind .remind-row input[type=time]{width:124px;flex-shrink:0}
+.remind-pill{color:#b45309;font-weight:600}
+.grab-ok,.grab-ok *{cursor:grab!important}
+body.is-dragging{user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -1279,6 +1290,8 @@ function normalizeTask(t) {
     completedAt: done ? (toMs(t.completedAt) || createdAt) : null,
     updatedAt: toMs(t.updatedAt) || toMs(t.completedAt) || createdAt,
     keepUntil: toMs(t.keepUntil) || null,
+    remindAt: toMs(t.remindAt) || null,
+    remindDone: !!t.remindDone && !!toMs(t.remindAt),
     stepAnchor: isDateKey(t.stepAnchor) ? t.stepAnchor : null,
     order: Number.isFinite(Number(t.order)) && t.order !== null && t.order !== "" ? Number(t.order) : createdAt
   };
@@ -4525,6 +4538,16 @@ function runSelfTest() {
     finally { state.tasks = keep; }
   });
 
+  test("提醒：時間換算、到期挑選、已完成或已提醒不再提醒", () => {
+    const ms = remindMs("2026-12-20", "08:30"), p = remindParts(ms);
+    eq([p.date, p.time], ["2026-12-20", "08:30"]);
+    const now = remindMs("2026-12-20", "09:00");
+    const list = [normalizeTask({ id: 341, title: "a", remindAt: ms }), normalizeTask({ id: 342, title: "b", remindAt: ms, remindDone: true }),
+      normalizeTask({ id: 343, title: "c", remindAt: ms, done: true }), normalizeTask({ id: 344, title: "d", remindAt: now + 60000 })];
+    eq(remindersDue(list, now).map(t => t.id), [341]);
+    eq(normalizeTask({ id: 345, title: "e", remindDone: true }).remindDone, false, "沒有提醒時間就不算已提醒");
+  });
+
   const pass = results.filter(r => r.ok).length;
   console.log("[selftest]", pass + "/" + results.length + " 通過", results);
   const box = document.createElement("div");
@@ -5340,7 +5363,7 @@ function finishRowDrag(e) {
   clearDayHighlights();
   document.querySelectorAll(".calcell.dropping").forEach(c => c.classList.remove("dropping"));
   if (!d.started) {
-    if (!d.cal && e && e.type === "pointerup") {
+    if (!d.cal && !d.blank && e && e.type === "pointerup") {
       if (d.multi) toggleRowSelect(d.id);
       else if (assignMenu && assignMenu.id === d.id) closeAssignMenu(false);
       else openAssignMenu(d.id, d.grip);
@@ -8387,6 +8410,207 @@ findWorkMatches = function(query) {
 };
 const s4OldMeta = searchTaskMeta;
 searchTaskMeta = function(t) { const w = subWaits(t); return s4OldMeta(t) + (w.length ? " · 子任務等待 " + w.length : ""); };
+
+/* ===================== 詳情面板日期快捷鈕（簡短、一列）與提醒 =====================
+   - 啟動日／截止日快捷鈕：今天(三)、明天(四)、後天(五)、下週(三)，有日期時尾端 ✕ 取消；一列不換行。
+   - 提醒（選填）：日期＋時間，快捷「截止前 1／3／7 天」；時間到時跳出瀏覽器通知，看板開著時也會在頁內提示。
+     沒開看板的期間錯過的提醒，下次打開時補提醒一次。 */
+const QD_WD = ["日", "一", "二", "三", "四", "五", "六"];
+function qdLabel(name, k) { return name + "(" + QD_WD[keyToDate(k).getDay()] + ")"; }
+function qdButtons(kind, cur, clearLabel) {
+  const tk = todayKey(), base = keyToDate(tk);
+  const opts = [["今天", tk], ["明天", dateKey(addDays(base, 1))], ["後天", dateKey(addDays(base, 2))], ["下週", dateKey(addDays(base, 7))]];
+  return opts.map(([n, k]) => '<button type="button" class="' + (k === cur ? "on" : "") + '" data-qd-' + kind + '="' + k + '" title="' + esc(fmtDueLong(k)) + '"' + (k === cur ? ' aria-pressed="true"' : "") + ">" + qdLabel(n, k) + "</button>").join("")
+    + (cur ? '<button type="button" class="qd-x" data-qd-' + kind + '="" title="' + clearLabel + '" aria-label="' + clearLabel + '">✕</button>' : "");
+}
+function qdReplace(input, kind, cur, clearLabel) {
+  if (!input) return;
+  let row = input.parentElement && input.parentElement.querySelector(".quickdates");
+  if (!row) { row = document.createElement("div"); input.after(row); }
+  row.className = "quickdates pb-qd";
+  row.innerHTML = qdButtons(kind, cur, clearLabel);
+}
+
+/* ----- 提醒的資料與計算 ----- */
+function remindParts(ms) { if (!ms) return { date: "", time: "09:00" }; const d = new Date(ms); return { date: dateKey(d), time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") }; }
+function remindMs(date, time) {
+  if (!isDateKey(date)) return null;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(time || "") || [0, "9", "00"], d = keyToDate(date);
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  return d.getTime();
+}
+function remindLabel(ms) { const p = remindParts(ms); return fmtDue(p.date) + "（" + QD_WD[keyToDate(p.date).getDay()] + "）" + p.time; }
+function remindersDue(list, now) { return list.filter(t => !t.done && t.remindAt && !t.remindDone && t.remindAt <= now); }
+function remindPermission() {
+  if (!("Notification" in window)) return Promise.resolve("unsupported");
+  if (Notification.permission !== "default") return Promise.resolve(Notification.permission);
+  try { return Promise.resolve(Notification.requestPermission()); } catch (e) { return Promise.resolve("denied"); }
+}
+function setReminder(id, ms) {
+  const t = taskById(id);
+  if (!t) return;
+  if ((t.remindAt || null) === (ms || null) && !(ms && t.remindDone)) return;
+  updateTask(id, { remindAt: ms || null, remindDone: false }, { undoLabel: ms ? "設定提醒" : "取消提醒" });
+  if (!ms) { toast("已取消提醒", { actionLabel: "復原", onAction: undo }); return; }
+  const past = ms <= Date.now();
+  remindPermission().then(p => {
+    let msg = "將在 " + remindLabel(ms) + " 提醒" + (past ? "（時間已過，會立刻提醒）" : "");
+    if (p === "denied") msg += " · 瀏覽器封鎖了通知，只會在看板開著時於頁內提示";
+    else if (p === "unsupported") msg += " · 這個瀏覽器不支援通知，只會在頁內提示";
+    toast(msg, { actionLabel: "復原", onAction: undo });
+    if (past) setTimeout(checkReminders, 400);
+  });
+}
+
+/* ----- 到時提醒：看板開著時每 30 秒檢查一次；錯過的在下次打開時補提醒 ----- */
+function fireReminder(t, many) {
+  const body = (t.dueDate ? "截止 " + fmtDueLong(t.dueDate) + " · " : "") + (nextStep(t) ? "下一步：" + nextStep(t).text : t.nextAction ? "下一步：" + t.nextAction : "點一下開啟工作");
+  if ("Notification" in window && Notification.permission === "granted" && !many) {
+    try {
+      const n = new Notification("🔔 " + (t.title || "未命名工作"), { body: body, tag: "pb-remind-" + t.id });
+      n.onclick = () => { try { window.focus(); } catch (e) { /* ignore */ } openDrawer(t.id); n.close(); };
+    } catch (e) { /* 部分環境不允許直接建立通知 */ }
+  }
+  toast("🔔 提醒：" + (t.title || "未命名工作"), { actionLabel: "開啟", onAction: () => openDrawer(t.id) });
+}
+function checkReminders() {
+  if (!pb.booted || readOnly || !state || !Array.isArray(state.tasks)) return;
+  const due = remindersDue(state.tasks, Date.now());
+  if (!due.length) return;
+  const many = due.length > 3;
+  due.forEach(t => { t.remindDone = true; t.updatedAt = Date.now(); });
+  saveState();
+  if (many && "Notification" in window && Notification.permission === "granted") {
+    try { const n = new Notification("🔔 " + due.length + " 個工作提醒", { body: due.slice(0, 5).map(t => "・" + (t.title || "未命名工作")).join("\n"), tag: "pb-remind-batch" }); n.onclick = () => { try { window.focus(); } catch (e) { /* ignore */ } n.close(); }; } catch (e) { /* ignore */ }
+  }
+  due.slice(0, 3).forEach(t => fireReminder(t, many));
+  if (many) toast("另有 " + (due.length - 3) + " 個提醒已到時間");
+  if (drawerId != null && due.some(t => t.id === drawerId)) renderDrawer();
+}
+setInterval(checkReminders, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminders(); });
+setTimeout(function remindStart() { if (pb.booted) checkReminders(); else setTimeout(remindStart, 1000); }, 1500);
+
+/* 重複工作：下一期的提醒跟截止日平移同樣天數 */
+const remindOldSpawn = spawnNextRepeat;
+spawnNextRepeat = function(t) {
+  const next = remindOldSpawn(t);
+  if (next && t.remindAt && isDateKey(t.dueDate) && isDateKey(next.dueDate)) {
+    const p = remindParts(t.remindAt);
+    next.remindAt = remindMs(dateKey(addDays(keyToDate(p.date), dayDiff(t.dueDate, next.dueDate))), p.time);
+    next.remindDone = false;
+  }
+  return next;
+};
+
+/* ----- 詳情面板：快捷鈕換成簡短一列；截止日下方加「提醒（選填）」 ----- */
+function remindSectionHTML(t) {
+  const p = remindParts(t.remindAt), tk = todayKey(), now = Date.now();
+  const quick = [1, 3, 7].map(n => {
+    const k = t.dueDate ? dateKey(addDays(keyToDate(t.dueDate), -n)) : null, ok = k && k >= tk;
+    const on = k && p.date === k;
+    return '<button type="button" class="' + (on ? "on" : "") + '" data-remind-before="' + n + '"' + (ok ? ' title="' + esc(fmtDueLong(k) + " " + p.time) + '"' : " disabled" + (t.dueDate ? ' title="已經過了"' : ' title="先設定截止日"')) + ">截止前" + n + "天</button>";
+  }).join("") + (t.remindAt ? '<button type="button" class="qd-x" data-remind-clear="1" title="取消提醒" aria-label="取消提醒">✕</button>' : "");
+  let hint = "";
+  if (t.remindAt) hint = t.done ? "工作已完成，不會再提醒" : t.remindDone ? "🔔 已提醒（" + remindLabel(t.remindAt) + "）" : "🔔 將在 " + remindLabel(t.remindAt) + " 跳出提醒" + (t.remindAt <= now ? "（時間已過，馬上提醒）" : "");
+  else if (!t.dueDate) hint = "設定截止日後，可用「截止前 N 天」快速設定";
+  return '<label class="flabel" for="d-remind">提醒（選填）</label>'
+    + '<div class="remind-row"><input id="d-remind" type="date" class="finput" data-remind-date="1" aria-label="提醒日期" value="' + esc(p.date) + '" />'
+    + '<input id="d-remind-time" type="time" class="finput" data-remind-time="1" aria-label="提醒時間" value="' + esc(p.time) + '" /></div>'
+    + '<div class="quickdates pb-qd">' + quick + "</div>"
+    + (hint ? '<p class="dhint remind-hint">' + esc(hint) + "</p>" : "");
+}
+const remindOldDrawer = renderDrawer;
+renderDrawer = function() {
+  remindOldDrawer();
+  const t = taskById(drawerId);
+  if (!t) return;
+  qdReplace(document.getElementById("d-start"), "start", t.plannedDate || null, "取消日期安排");
+  const due = document.getElementById("d-due");
+  qdReplace(due, "due", t.dueDate || null, "取消截止日");
+  if (!due || document.querySelector(".pb-remind")) return;
+  const sec = document.createElement("section");
+  sec.className = "pb-remind";
+  sec.innerHTML = remindSectionHTML(t);
+  (due.parentElement || due).after(sec);
+};
+document.addEventListener("click", e => {
+  if (drawerId == null || !e.target.closest) return;
+  const s = e.target.closest("[data-qd-start]"), d = e.target.closest("[data-qd-due]");
+  if (s) { e.stopPropagation(); assignDay([drawerId], s.dataset.qdStart || null, { allowPast: true }); return; }
+  if (d) { e.stopPropagation(); updateTask(drawerId, { dueDate: d.dataset.qdDue || null }, { undoLabel: d.dataset.qdDue ? "變更截止日" : "取消截止日" }); return; }
+  const before = e.target.closest("[data-remind-before]");
+  if (before && !before.disabled) {
+    const t = taskById(drawerId);
+    if (!t || !t.dueDate) return;
+    const time = (document.getElementById("d-remind-time") || {}).value || remindParts(t.remindAt).time;
+    setReminder(drawerId, remindMs(dateKey(addDays(keyToDate(t.dueDate), -Number(before.dataset.remindBefore))), time));
+    return;
+  }
+  if (e.target.closest("[data-remind-clear]")) setReminder(drawerId, null);
+}, true);
+document.addEventListener("change", e => {
+  if (drawerId == null || !e.target.matches || !e.target.matches("[data-remind-date],[data-remind-time]")) return;
+  const date = (document.getElementById("d-remind") || {}).value, time = (document.getElementById("d-remind-time") || {}).value;
+  if (e.target.matches("[data-remind-time]") && !date) return; // 只改時間、還沒選日期：等選了日期再存
+  setReminder(drawerId, date ? remindMs(date, time) : null);
+});
+
+/* 清單／今天的列：有待提醒時標 🔔 */
+function remindPill(t) { return t.remindAt && !t.remindDone && !t.done ? '<span class="remind-pill" title="' + esc("提醒 " + remindLabel(t.remindAt)) + '">🔔 ' + esc(remindLabel(t.remindAt)) + "</span>" : ""; }
+const remindOldListRow = listRowHTML;
+listRowHTML = function(t, tk, kw) { const h = remindOldListRow(t, tk, kw), p = remindPill(t); return p ? h.replace(/(<span class="rowmeta">[\s\S]*?)(<\/span><\/button>)/, "$1" + p + "$2") : h; };
+const remindOldTodayRow = todayRow;
+todayRow = function(t, kind, index) { const h = remindOldTodayRow(t, kind, index), p = remindPill(t); return p ? h.replace('<div class="plan-meta">', '<div class="plan-meta">' + p) : h; };
+
+/* ===================== 列的空白處按住即可拖曳 =====================
+   收件匣、清單、今天：除了 ⋮⋮ 握把，按住列上的空白處（不在文字、勾選框、按鈕或子任務上）也能拖到日期格或調整順序。
+   沒有移動就放開＝一般點擊（照常開啟詳情），不會跳出分派選單。觸控裝置保留原本的捲動。 */
+function pbOverText(row, x, y) {
+  const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() && !(n.parentElement && n.parentElement.closest("[data-grip]")) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const range = document.createRange(), pad = 4;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    range.selectNodeContents(n);
+    const rects = range.getClientRects();
+    for (let i = 0; i < rects.length; i++) { const r = rects[i]; if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return true; }
+  }
+  return false;
+}
+function pbBlankDragRow(target, x, y) {
+  if (!target || !target.closest || (view === "focus" && carryMode)) return null;
+  const row = target.closest("[data-plan-row],[data-row]");
+  if (!row || !row.querySelector("[data-grip]")) return null;
+  if (target.closest('[data-grip],input,select,textarea,a,label,summary,details,[contenteditable="true"],.tsubs,.carry-choice,.roundcheck,.calcheck,.stepref')) return null;
+  const btn = target.closest("button");
+  if (btn && !btn.matches(".rowmain,.plan-title")) return null;
+  /* 靠近按鈕、勾選框、日期標記（6px 內）也不算空白 */
+  const near = row.querySelectorAll('button:not(.rowmain):not(.plan-title),input,a,label,.startmark,.due,.pill,.remind-pill');
+  for (let i = 0; i < near.length; i++) { const r = near[i].getBoundingClientRect(); if (r.width && x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) return null; }
+  return pbOverText(row, x, y) ? null : row;
+}
+document.addEventListener("pointerdown", e => {
+  if (rdrag || e.button !== 0 || e.pointerType === "touch" || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const row = pbBlankDragRow(e.target, e.clientX, e.clientY);
+  if (!row) return;
+  const grip = row.querySelector("[data-grip]"), rect = row.getBoundingClientRect();
+  rdrag = { id: Number(grip.dataset.grip), cal: false, blank: true, grip, multi: false, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, offX: e.clientX - rect.left, offY: e.clientY - rect.top, row, rect, started: false, ghost: null, ph: null, target: null };
+});
+document.addEventListener("pointermove", e => {
+  if (rdrag && rdrag.blank && rdrag.started) { const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); }
+});
+/* 游標提示：可以拖的空白處顯示手掌 */
+let pbGrabRow = null, pbGrabRaf = 0;
+document.addEventListener("mousemove", e => {
+  if (rdrag || pbGrabRaf) return;
+  const x = e.clientX, y = e.clientY, target = e.target;
+  pbGrabRaf = requestAnimationFrame(() => {
+    pbGrabRaf = 0;
+    const row = pbBlankDragRow(target, x, y);
+    if (pbGrabRow && pbGrabRow !== row) pbGrabRow.classList.remove("grab-ok");
+    if (row) row.classList.add("grab-ok");
+    pbGrabRow = row;
+  });
+});
 
 </script>
 </body>
