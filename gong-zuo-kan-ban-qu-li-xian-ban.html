@@ -900,6 +900,17 @@ body.tray-open .stepprompt{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) +
 .remind-pill{color:#b45309;font-weight:600}
 .grab-ok,.grab-ok *{cursor:grab!important}
 body.is-dragging{user-select:none;-webkit-user-select:none}
+/* 收件匣：雙欄氣泡卡片 */
+.plan-section.inbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;border:0;background:transparent;padding:0}
+.inbox-grid .plan-row,.inbox-grid .plan-row:last-child{flex-wrap:wrap;align-items:center;gap:5px 8px;padding:9px 12px 10px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:0}
+.inbox-grid .plan-row:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+.inbox-grid .plan-title{font-size:14px;line-height:1.4}
+.inbox-grid .plan-next,.inbox-grid .plan-meta{margin-top:2px}
+.inbox-grid .plan-meta:empty{display:none}
+.inbox-grid .plan-actions{width:100%;max-width:none;justify-content:flex-start;padding-left:20px;gap:5px}
+.inbox-grid .plan-actions .btn.sm{min-height:26px;padding:3px 11px;font-size:11.5px}
+.inbox-grid .plan-empty{grid-column:1/-1;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px}
+@media(max-width:700px){.plan-section.inbox-grid{grid-template-columns:minmax(0,1fr)}.inbox-grid .plan-actions .btn.sm{min-height:34px}}
 </style>
 </head>
 <body>
@@ -4727,7 +4738,7 @@ focusHTML = function(visible, kw) {
 const planSections = new Set();
 document.addEventListener('toggle', e=>{if(e.target.dataset && e.target.dataset.section) { if(e.target.open) planSections.add(e.target.dataset.section); else planSections.delete(e.target.dataset.section); }},true);
 function inboxHTML(tasks,kw) {
-  return '<div class="planning"><div class="plan-heading"><div><h2>收件匣</h2><p>'+tasks.length+' 件待整理 · 先記下，再決定下一步</p></div><button class="btn primary" data-plan="capture">多行記錄／辨識語法</button></div><form id="inbox-capture-form" class="inbox-capture-form"><label class="sr-only" for="inbox-capture">記下新工作或想法</label><input id="inbox-capture" class="finput" placeholder="記下新工作或想法，Enter 儲存（保留原文）" maxlength="500" autocomplete="off" /><button class="btn primary" type="submit">記下</button></form><section class="plan-section">'+(tasks.length?tasks.map(t=>planRow(t,"inbox")).join(''):'<div class="plan-empty">'+(kw?'沒有符合搜尋的記錄。':'收件匣已清空。新工作與想法可以隨時從「快速記錄」加入。')+'</div>')+'</section></div>';
+  return '<div class="planning"><div class="plan-heading"><div><h2>收件匣</h2><p>'+tasks.length+' 件待整理 · 先記下，再決定下一步</p></div><button class="btn primary" data-plan="capture">多行記錄／辨識語法</button></div><form id="inbox-capture-form" class="inbox-capture-form"><label class="sr-only" for="inbox-capture">記下新工作或想法</label><input id="inbox-capture" class="finput" placeholder="記下新工作或想法，Enter 儲存（保留原文）" maxlength="500" autocomplete="off" /><button class="btn primary" type="submit">記下</button></form><section class="plan-section inbox-grid">'+(tasks.length?tasks.map(t=>planRow(t,"inbox")).join(''):'<div class="plan-empty">'+(kw?'沒有符合搜尋的記錄。':'收件匣已清空。新工作與想法可以隨時從「快速記錄」加入。')+'</div>')+'</section></div>';
 }
 let planningReturnFocus=null;
 function openCapture() { planningReturnFocus=document.activeElement;modal={kind:"capture"}; renderModal(); document.getElementById('capture-text').focus(); }
