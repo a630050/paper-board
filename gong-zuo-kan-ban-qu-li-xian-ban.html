@@ -1161,7 +1161,7 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
 .proj-ov-main{display:flex;flex-direction:column;gap:12px;min-width:0}
 .proj-ov-main>*{margin-top:0!important}
 .proj-ov-main>:last-child{flex:1}
-@media(min-width:900px){.drawer .dcols.three #d-detail{min-height:200px}}
+@media(min-width:900px){.drawer .dcols.four #d-detail{min-height:200px}}
 .proj-ov-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .proj-ov-side .proj-desc{flex:1;display:flex;flex-direction:column}
 .proj-ov-side .proj-desc textarea.finput{flex:1;width:100%;resize:vertical;line-height:1.6;min-height:72px;background:var(--surface)}
@@ -1178,13 +1178,39 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
   body.drawer-open[data-traypos=center] .trayfab{left:50%}
   body.drawer-open #trayroot .tray{right:0}
   .dbody{padding:18px 22px 22px}
-  .dcols.three{grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr) minmax(270px,1.05fr);gap:20px}
+  .dcols.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+  .dcols.four>.dcol{min-width:0}
+  .dcols.four>.dcol+.dcol{border-left:1px solid var(--border);padding-left:20px}
 }
-@media(min-width:900px) and (max-width:1099px){
-  .dcols.three{grid-template-columns:minmax(0,1.2fr) minmax(250px,1fr)}
-  .dcols.three>.dcol.main{grid-row:span 2}
-  .dcols.three>.dcol.third{grid-column:2;border-top:1px solid var(--border);padding-top:12px}
+@media(min-width:900px) and (max-width:1279px){
+  .dcols.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dcols.four>.dcol:nth-child(3){border-left:0;padding-left:0}
+  .dcols.four>.dcol:nth-child(n+3){border-top:1px solid var(--border);padding-top:14px}
 }
+/* 第二欄（日期與提醒）：每一段間距一致 */
+.dcols.four>.dcol.dates{display:flex;flex-direction:column;gap:18px}
+.dcols.four>.dcol.dates>*{margin:0!important}
+.dcols.four>.dcol.dates .quickdates{margin-top:6px}
+.dcols.four>.dcol.third>:first-child,.dcols.four>.dcol.fourth>:first-child{margin-top:0;padding-top:0;border-top:0}
+/* 分類放在底部「重要・緊急」旁，做成標籤樣式 */
+.dfoot .dfoot-cat{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
+.dfoot .dfoot-cat .tagic{position:absolute;left:10px;pointer-events:none;color:var(--dim);font-size:12px;font-weight:700}
+.dfoot .dfoot-cat input{height:32px;min-height:32px;width:128px;padding:0 10px 0 24px;border-radius:999px;border:1px solid var(--border);background:var(--surface2,var(--surface));font-size:11.5px;box-sizing:border-box;color:var(--text)}
+.dfoot .dfoot-cat input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.dfoot .dfoot-cat input:not(:placeholder-shown){border-color:color-mix(in srgb,var(--accent) 45%,var(--border));font-weight:700}
+/* 詳情左上角：可點擊切換的重要・緊急標籤 */
+.dhead{position:relative}
+.dhead .qb-pick{border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:inherit;line-height:1.4}
+.dhead .qb-pick:hover{filter:brightness(1.08)}
+.dhead .qb-pick:focus-visible{outline:2px solid #292524;outline-offset:2px}
+.dhead .qb-pick.unset{background:#fbf7ee;color:#57534e;border-color:rgba(0,0,0,.18)}
+.dhead .qb-caret{font-size:10px;opacity:.85}
+.qpick-menu{position:absolute;top:calc(100% - 4px);left:12px;z-index:5;min-width:170px;padding:5px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px;cursor:default}
+.qpick-opt{display:flex;align-items:center;gap:8px;padding:7px 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.qpick-opt:hover,.qpick-opt:focus-visible{background:var(--surface2,color-mix(in srgb,var(--text) 6%,transparent));outline:none}
+.qpick-opt.on{font-weight:700}
+.qpick-dot{width:10px;height:10px;border-radius:999px;flex:none}
+.qpick-check{margin-left:auto;color:var(--accent)}
 /* 專案模板對話框 */
 .ptpl-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 .ptpl-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer}
@@ -1196,6 +1222,13 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
 .ptpl-check{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13px;line-height:1.5}
 .ptpl-check input{margin-top:3px}
 .tplinfo .ptpl-rename{padding:4px 8px;min-height:30px;font-weight:700;margin-bottom:2px}
+/* 行事曆同步設定 */
+.ical-urlrow{display:flex;gap:8px;align-items:center}.ical-urlrow .finput{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.ical-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.ical-grid small{display:block;margin-top:4px;color:var(--dim);font-size:11.5px}
+.ical-check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}
+.ical-status{margin-top:10px}.ical-status.err{color:var(--danger)}
+@media(max-width:640px){.ical-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1595,8 +1628,14 @@ function normalizeTask(t) {
     predecessorIds: (Number.isSafeInteger(Number(t.projectId)) && Number(t.projectId) > 0 && Array.isArray(t.predecessorIds))
       ? uniq(t.predecessorIds.map(Number).filter(x => Number.isSafeInteger(x) && x > 0 && x !== id))
       : [],
+    ical: normalizeIcalRef(t.ical),
     order: Number.isFinite(Number(t.order)) && t.order !== null && t.order !== "" ? Number(t.order) : createdAt
   };
+}
+/* 從 iCal 行事曆匯入的對應資料：事件鍵、匯入時的日期與名稱（用來判斷使用者是否改過） */
+function normalizeIcalRef(r) {
+  if (!r || typeof r !== "object" || typeof r.key !== "string" || !r.key.trim()) return null;
+  return { key: r.key.trim().slice(0, 400), date: isDateKey(r.date) ? r.date : null, title: typeof r.title === "string" ? r.title.slice(0, 500) : "" };
 }
 /* 正規化一批工作：丟掉無效項目、修正重複 id；keepArrayOrder 用於舊版（陣列順序即顯示順序） */
 function normalizeTaskList(arr, keepArrayOrder) {
@@ -3612,6 +3651,7 @@ function renderModal() {
     { id: "categories", label: "常用分類", icon: "tag" },
     { id: "templates", label: "工作範本", icon: "bookmark" },
     { id: "data", label: "資料與備份", icon: "database" },
+    { id: "calendar", label: "行事曆同步", icon: "calclock" },
     { id: "shortcuts", label: "語法與快捷鍵", icon: "keyboard" }
   ];
   root.innerHTML = '<div class="overlay" data-modal-bg="1"><div class="modal wide" role="dialog" aria-modal="true" aria-label="設定">'
@@ -9794,7 +9834,7 @@ function projectTagHTML(t) {
 function projectCardHTML(p, tk, now) {
   const s = projectStats(p, tk, now), pct = s.total ? Math.round(s.done * 100 / s.total) : 0;
   const todo = s.open.filter(t => t.status !== "waiting").sort(projectNearSort), next = todo.slice(0, PROJ_CARD_ITEMS);
-  return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" aria-label="專案「' + esc(p.name) + '」，雙擊或按 Enter 開啟" title="雙擊開啟專案">'
+  return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" aria-label="專案「' + esc(p.name) + '」，點擊或按 Enter 開啟" title="點擊開啟專案">'
     + '<div class="proj-top"><h3>' + highlight(p.name, search) + '</h3><span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>"
     + '<div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
     + '<div class="proj-nums"><span>完成 ' + s.done + "/" + s.total + "</span>"
@@ -9804,7 +9844,7 @@ function projectCardHTML(p, tk, now) {
     + (p.lastStop ? '<p class="proj-stop"><b>上次停在</b>' + esc(p.lastStop) + "</p>" : "")
     + (next.length ? '<ul class="proj-next">' + next.map(t => projectCardItemHTML(t, tk)).join("")
       + (todo.length > next.length ? '<li class="proj-more">還有 ' + (todo.length - next.length) + " 件</li>" : "") + "</ul>" : "")
-    + '<span class="proj-hint" aria-hidden="true">雙擊開啟</span>'
+    + '<span class="proj-hint" aria-hidden="true">點擊開啟</span>'
     + "</article>";
 }
 /* 專案標籤圓點用同色系深色，貼在同色便利貼上也看得清楚，不會像空心的核取方塊 */
@@ -10057,9 +10097,7 @@ document.addEventListener("click", e => {
   const card = e.target.closest("[data-proj-open]");
   if (card) {
     if (e.target.closest("button,a,input,select,textarea,label")) return;
-    const pid = Number(card.dataset.projOpen), at = Date.now();
-    if (projCardTap.id === pid && at - projCardTap.at < 450) { projCardTap.id = null; openProjectCard(pid); }
-    else projCardTap = { id: pid, at: at };
+    openProjectCard(Number(card.dataset.projOpen));
     return;
   }
   const tab = e.target.closest("[data-proj-tab]");
@@ -12800,7 +12838,7 @@ projectCardHTML = function(p, tk, now) {
   const restOpen = s.open.filter(t => t.status !== "waiting" && !readyIds.has(t.id)).sort(projectNearSort);
   const todo = nextInfo.ready.concat(restOpen);
   const next = todo.slice(0, PROJ_CARD_ITEMS);
-  return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" aria-label="專案「' + esc(p.name) + '」，雙擊或按 Enter 開啟" title="雙擊開啟專案">'
+  return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" aria-label="專案「' + esc(p.name) + '」，點擊或按 Enter 開啟" title="點擊開啟專案">'
     + '<div class="proj-top"><h3>' + highlight(p.name, search) + '</h3><span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>"
     + '<div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
     + '<div class="proj-nums">'
@@ -12818,7 +12856,7 @@ projectCardHTML = function(p, tk, now) {
       return li;
     }).join("")
       + (todo.length > next.length ? '<li class="proj-more">還有 ' + (todo.length - next.length) + " 件</li>" : "") + "</ul>" : "")
-    + '<span class="proj-hint" aria-hidden="true">雙擊開啟</span>'
+    + '<span class="proj-hint" aria-hidden="true">點擊開啟</span>'
     + "</article>";
 };
 
@@ -13305,14 +13343,108 @@ renderDrawer = function() {
   const side = document.querySelector(".drawer .dcols > .dcol.side");
   if (!side) return;
   const cols = side.parentElement;
-  cols.classList.add("three");
-  const third = document.createElement("div");
+  cols.classList.add("four");
+  side.classList.add("dates");
+  const third = document.createElement("div"), fourth = document.createElement("div");
   third.className = "dcol side third";
-  Array.from(side.children).filter(el => el.matches(".proj-field, .d-pflow, .lite-section, .loclink-section")).forEach(el => third.append(el));
+  fourth.className = "dcol side fourth";
+  Array.from(side.children).forEach(el => {
+    if (el.matches(".proj-field, .d-pflow")) third.append(el);
+    else if (el.matches(".lite-section, .loclink-section")) fourth.append(el);
+  });
+  // 截止日與提醒原本包在同一個 grid2，拆成同層，讓每段間距一致
+  side.querySelectorAll(":scope > .grid2").forEach(g => { g.replaceWith(...Array.from(g.children)); });
+  // 重要・緊急：底部選單併到左上角標籤，點一下就能切換；收件匣（未分類）顯示米白色「未設定重要性」
+  const foot = document.querySelector(".drawer .dfoot");
+  const t = taskById(drawerId);
+  if (foot) { const qs = foot.querySelector("[data-dquad-sel]"); if (qs) qs.remove(); }
+  const qb = document.querySelector(".drawer .dhead .qb");
+  if (qb && t) {
+    const q = quadrantOf(t.quadrant), unset = !!t.inbox;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "qb qb-pick" + (unset ? " unset" : "");
+    btn.dataset.qpick = "toggle";
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-expanded", qpickOpen ? "true" : "false");
+    btn.title = "點擊切換重要性與緊急程度";
+    btn.style.background = unset ? "" : q.accent;
+    btn.innerHTML = esc(unset ? "未設定重要性" : q.title) + '<span class="qb-caret" aria-hidden="true">▾</span>';
+    qb.replaceWith(btn);
+    if (qpickOpen) {
+      const menu = document.createElement("div");
+      menu.className = "qpick-menu";
+      menu.setAttribute("role", "menu");
+      menu.setAttribute("aria-label", "重要性與緊急程度");
+      menu.innerHTML = state.settings.quadrants.map(qq => {
+        const on = !unset && t.quadrant === qq.id;
+        return '<button type="button" role="menuitemradio" aria-checked="' + on + '" class="qpick-opt' + (on ? " on" : "") + '" data-qpick="' + qq.id + '">'
+          + '<span class="qpick-dot" style="background:' + qq.accent + '"></span>' + esc(qq.title) + (on ? '<span class="qpick-check" aria-hidden="true">✓</span>' : "") + "</button>";
+      }).join("");
+      btn.after(menu);
+      const first = menu.querySelector(".on") || menu.querySelector("button");
+      if (first && document.activeElement === document.body) first.focus();
+    }
+  }
+  // 分類像標籤：移到底部狀態選單旁
   const cat = side.querySelector(":scope > .wf-category");
-  if (cat) side.append(cat);
-  if (third.children.length) cols.append(third);
+  const catInput = cat && cat.querySelector("#d-cat");
+  if (cat && catInput && foot) {
+    const wrap = document.createElement("span");
+    wrap.className = "dfoot-cat";
+    wrap.title = "分類（選填）";
+    wrap.innerHTML = '<span class="tagic" aria-hidden="true">#</span>';
+    catInput.placeholder = "分類";
+    catInput.setAttribute("aria-label", "分類（選填）");
+    catInput.classList.remove("finput");
+    wrap.append(catInput);
+    const list = cat.querySelector("datalist");
+    if (list) wrap.append(list);
+    const anchor = foot.querySelector("[data-dstatus-sel]");
+    const endGrp = foot.querySelector(".dfoot-end");
+    if (anchor) anchor.after(wrap); else if (endGrp) endGrp.before(wrap); else foot.append(wrap);
+    cat.remove();
+  }
+  cols.append(third, fourth);
 };
+
+var qpickOpen = false;
+const qpickOldCloseDrawer = closeDrawer;
+closeDrawer = function() { qpickOpen = false; return qpickOldCloseDrawer.apply(this, arguments); };
+const qpickOldOpenDrawer = openDrawer;
+openDrawer = function() { qpickOpen = false; return qpickOldOpenDrawer.apply(this, arguments); };
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-qpick]");
+  if (!b) {
+    if (qpickOpen && !(e.target.closest && e.target.closest(".qpick-menu"))) { qpickOpen = false; renderDrawer(); }
+    return;
+  }
+  e.stopPropagation();
+  const v = b.dataset.qpick;
+  if (v === "toggle") { qpickOpen = !qpickOpen; renderDrawer(); if (qpickOpen) { const m = document.querySelector(".qpick-menu .on, .qpick-menu button"); if (m) m.focus(); } return; }
+  const t = taskById(drawerId);
+  qpickOpen = false;
+  if (!t) return;
+  if (t.inbox) updateTask(t.id, { inbox: false, quadrant: v }, { undoLabel: "設定重要性" });
+  else if (t.quadrant !== v) updateTask(t.id, { quadrant: v }, { undoLabel: "移動象限" });
+  else renderDrawer();
+  const pick = document.querySelector("[data-qpick='toggle']");
+  if (pick) pick.focus();
+}, true);
+document.addEventListener("keydown", e => {
+  if (!qpickOpen) return;
+  if (e.key === "Escape") {
+    e.preventDefault(); e.stopImmediatePropagation();
+    qpickOpen = false; renderDrawer();
+    const pick = document.querySelector("[data-qpick='toggle']"); if (pick) pick.focus();
+  } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const items = Array.from(document.querySelectorAll(".qpick-menu button"));
+    if (!items.length) return;
+    e.preventDefault();
+    const i = items.indexOf(document.activeElement);
+    items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+  }
+}, true);
 
 /* ===================== 專案模板 =====================
    存在 state.templates（kind: "project"），跟工作範本一起同步、匯出匯入與復原。
@@ -13582,6 +13714,318 @@ document.addEventListener("submit", e => {
     createProjectFromTemplate(modal && modal.tplId, form.querySelector("#ptpl-new-name").value, start ? start.value : null);
   }
 });
+
+/* ===================== Google 行事曆同步（iCal 私人網址，只讀） =====================
+   - 由桌面版代抓（/api/ical），網頁版受跨網域限制無法讀取。
+   - 規則：事件標題最後一個「-」後面含篩選字串（預設「佑」）才納入；工作名稱只取「-」前面。
+   - 純事件導向：只取日期放到當天（啟動日），不帶時間。
+   - 每件匯入的工作記錄 ical.key（事件 UID，重複事件再加原始日期）避免重複；
+     使用者刪掉的匯入工作記在本機 seen，不會再被加回來。
+   - 事件改日期、改名：只有在使用者沒改過那件工作時才跟著更新。設定（含網址）只存在這台電腦。 */
+const ICAL_KEY = "pb-ical-v1";
+const ICAL_AHEAD_DAYS = 180;
+const ICAL_AUTO_MS = 30 * 60 * 1000;
+function icalConfig() {
+  let c = {};
+  try { c = JSON.parse(localStorage.getItem(ICAL_KEY) || "{}") || {}; } catch (e) { c = {}; }
+  return {
+    url: typeof c.url === "string" ? c.url : "",
+    keyword: typeof c.keyword === "string" ? c.keyword : "佑",
+    start: isDateKey(c.start) ? c.start : todayKey(),
+    quadrant: QUADRANT_IDS.includes(c.quadrant) ? c.quadrant : "q2",
+    auto: c.auto !== false,
+    seen: c.seen && typeof c.seen === "object" && !Array.isArray(c.seen) ? c.seen : {},
+    last: c.last && typeof c.last === "object" ? c.last : null
+  };
+}
+function icalSaveConfig(patch) {
+  const c = Object.assign(icalConfig(), patch || {});
+  try { localStorage.setItem(ICAL_KEY, JSON.stringify(c)); } catch (e) {}
+  return c;
+}
+
+/* ---------- 解析 ---------- */
+function icalUnescape(v) { return String(v).replace(/\\([\;,nN])/g, (m, c) => c === "n" || c === "N" ? "\n" : c); }
+function icalParseLine(line) {
+  let i = 0, q = false;
+  for (; i < line.length; i++) { const ch = line[i]; if (ch === '"') q = !q; else if (ch === ":" && !q) break; }
+  if (i >= line.length) return null;
+  const head = line.slice(0, i).split(";"), params = {};
+  head.slice(1).forEach(p => { const k = p.indexOf("="); if (k > 0) params[p.slice(0, k).toUpperCase()] = p.slice(k + 1).replace(/^"|"$/g, ""); });
+  return { name: head[0].toUpperCase(), params, value: line.slice(i + 1) };
+}
+/* 取日期（不含時間）：全天事件直接用；有時區或浮動時間取當地日期；UTC（Z 結尾）換成本機日期 */
+function icalDateKey(value) {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/.exec(String(value || "").trim());
+  if (!m) return null;
+  if (m[7]) return dateKey(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))));
+  return m[1] + "-" + m[2] + "-" + m[3];
+}
+function icalParse(text) {
+  const lines = String(text || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n");
+  if (!lines.some(l => /^BEGIN:VCALENDAR/i.test(l))) throw new Error("取得的內容不是 iCal 行事曆，請確認網址");
+  const events = [];
+  let ev = null, depth = 0;
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (/^BEGIN:VEVENT$/i.test(line)) { ev = { exdates: [] }; depth = 0; continue; }
+    if (!ev) continue;
+    if (/^BEGIN:/i.test(line)) { depth++; continue; }
+    if (/^END:VEVENT$/i.test(line)) { if (ev.uid && ev.start) events.push(ev); ev = null; continue; }
+    if (/^END:/i.test(line)) { depth = Math.max(0, depth - 1); continue; }
+    if (depth) continue; // VALARM 等子區塊
+    const p = icalParseLine(line);
+    if (!p) continue;
+    if (p.name === "UID") ev.uid = p.value.trim();
+    else if (p.name === "SUMMARY") ev.summary = icalUnescape(p.value).trim();
+    else if (p.name === "DTSTART") ev.start = icalDateKey(p.value);
+    else if (p.name === "RRULE") ev.rrule = p.value;
+    else if (p.name === "EXDATE") p.value.split(",").forEach(v => { const k = icalDateKey(v); if (k) ev.exdates.push(k); });
+    else if (p.name === "RECURRENCE-ID") ev.recur = icalDateKey(p.value);
+    else if (p.name === "STATUS") ev.status = p.value.trim().toUpperCase();
+  }
+  return events;
+}
+const ICAL_DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+/* 展開重複規則：DAILY / WEEKLY(BYDAY) / MONTHLY(BYMONTHDAY、BYDAY 如 2TU、-1FR) / YEARLY，支援 INTERVAL、COUNT、UNTIL */
+function icalExpand(ev, untilKey) {
+  const r = {};
+  String(ev.rrule).split(";").forEach(kv => { const i = kv.indexOf("="); if (i > 0) r[kv.slice(0, i).toUpperCase()] = kv.slice(i + 1); });
+  const freq = r.FREQ, interval = Math.max(1, parseInt(r.INTERVAL, 10) || 1);
+  const count = parseInt(r.COUNT, 10) || 0;
+  const until = r.UNTIL ? icalDateKey(r.UNTIL) : null;
+  const end = until && until < untilKey ? until : untilKey;
+  const start = keyToDate(ev.start), out = [];
+  let n = 0, guard = 0;
+  const push = k => { if (k < ev.start) return true; n++; if (count && n > count) return false; if (k > end) return false; out.push(k); return true; };
+  const byday = r.BYDAY ? r.BYDAY.split(",").map(x => { const m = /^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/.exec(x.trim().toUpperCase()); return m ? { n: m[1] ? parseInt(m[1], 10) : 0, d: ICAL_DAYS.indexOf(m[2]) } : null; }).filter(Boolean) : [];
+  const bymd = r.BYMONTHDAY ? r.BYMONTHDAY.split(",").map(x => parseInt(x, 10)).filter(x => x) : [];
+  if (freq === "DAILY") {
+    for (let d = start; guard++ < 5000; d = addDays(d, interval)) if (!push(dateKey(d))) break;
+  } else if (freq === "WEEKLY") {
+    const days = (byday.length ? byday.map(b => b.d) : [start.getDay()]).sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+    let wk = addDays(start, -((start.getDay() + 6) % 7)); // 週一
+    outer: for (; guard++ < 3000; wk = addDays(wk, 7 * interval)) {
+      for (const d of days) if (!push(dateKey(addDays(wk, (d + 6) % 7)))) break outer;
+    }
+  } else if (freq === "MONTHLY" || freq === "YEARLY") {
+    const step = freq === "MONTHLY" ? interval : 12 * interval;
+    let y = start.getFullYear(), mo = start.getMonth();
+    outer2: for (; guard++ < 1200; mo += step) {
+      const yy = y + Math.floor(mo / 12), mm = ((mo % 12) + 12) % 12;
+      const dim = new Date(yy, mm + 1, 0).getDate();
+      let ks = [];
+      if (freq === "MONTHLY" && byday.length) {
+        byday.forEach(b => {
+          const hits = [];
+          for (let dd = 1; dd <= dim; dd++) if (new Date(yy, mm, dd).getDay() === b.d) hits.push(dd);
+          const pick = b.n > 0 ? [hits[b.n - 1]] : b.n < 0 ? [hits[hits.length + b.n]] : hits;
+          pick.forEach(dd => { if (dd) ks.push(dateKey(new Date(yy, mm, dd))); });
+        });
+      } else {
+        (bymd.length && freq === "MONTHLY" ? bymd : [start.getDate()]).forEach(dd => {
+          const day = dd < 0 ? dim + dd + 1 : dd;
+          if (day >= 1 && day <= dim) ks.push(dateKey(new Date(yy, mm, day)));
+        });
+      }
+      ks = uniq(ks).sort();
+      for (const k of ks) if (!push(k)) break outer2;
+      if (dateKey(new Date(yy, mm, 1)) > end) break;
+    }
+  } else out.push(ev.start); // 不認得的規則只取第一次
+  return out;
+}
+/* 把事件攤成「每一次」：{ key, date, summary, cancelled } */
+function icalInstances(events, untilKey) {
+  const overrides = new Map();
+  events.filter(e => e.recur).forEach(e => overrides.set(e.uid + "@" + e.recur, e));
+  const out = [];
+  events.forEach(e => {
+    if (e.recur) {
+      out.push({ key: e.uid + "@" + e.recur, date: e.start, summary: e.summary || "", cancelled: e.status === "CANCELLED" });
+      return;
+    }
+    if (!e.rrule) { out.push({ key: e.uid, date: e.start, summary: e.summary || "", cancelled: e.status === "CANCELLED" }); return; }
+    const ex = new Set(e.exdates);
+    icalExpand(e, untilKey).forEach(k => {
+      const key = e.uid + "@" + k;
+      if (overrides.has(key)) return;
+      out.push({ key, date: k, summary: e.summary || "", cancelled: e.status === "CANCELLED" || ex.has(k) });
+    });
+  });
+  return out;
+}
+/* 規則：最後一個「-」（也接受全形－、–、—）後面含篩選字串才納入，回傳「-」前面的名稱 */
+function icalRuleTitle(summary, keyword) {
+  const s = String(summary || ""), kw = String(keyword || "").trim();
+  if (!kw) return null;
+  let i = -1;
+  ["-", "－", "–", "—"].forEach(ch => { i = Math.max(i, s.lastIndexOf(ch)); });
+  if (i < 0) return null;
+  const tag = s.slice(i + 1), name = s.slice(0, i).trim();
+  return name && tag.includes(kw) ? name.slice(0, 500) : null;
+}
+
+/* ---------- 匯入 ---------- */
+function icalApply(text, cfg) {
+  const tk = todayKey(), untilKey = dateKey(addDays(keyToDate(tk), ICAL_AHEAD_DAYS));
+  const all = icalInstances(icalParse(text), untilKey);
+  const inRange = all.filter(x => x.date && x.date >= cfg.start && x.date <= untilKey);
+  const matched = inRange.map(x => Object.assign({}, x, { title: icalRuleTitle(x.summary, cfg.keyword) })).filter(x => x.title);
+  const byKey = new Map();
+  state.tasks.forEach(t => { if (t.ical && t.ical.key) byKey.set(t.ical.key, t); });
+  const seen = Object.assign({}, cfg.seen);
+  const adds = [], updates = [], cancelled = [];
+  matched.forEach(x => {
+    const t = byKey.get(x.key);
+    if (x.cancelled) { if (t && !t.done) cancelled.push(t); return; }
+    if (t) {
+      const patch = {};
+      if (!t.done && t.ical.date && t.plannedDate === t.ical.date && x.date !== t.ical.date) patch.plannedDate = x.date;
+      if (!t.done && t.title === t.ical.title && x.title !== t.ical.title) patch.title = x.title;
+      if (Object.keys(patch).length || t.ical.date !== x.date || t.ical.title !== x.title) updates.push({ t, patch, ref: { key: x.key, date: x.date, title: x.title } });
+      seen[x.key] = x.date;
+      return;
+    }
+    if (seen[x.key]) return; // 匯入過、後來被刪掉
+    adds.push(x);
+    seen[x.key] = x.date;
+  });
+  const liveKeys = new Set(inRange.filter(x => !x.cancelled).map(x => x.key));
+  const removed = state.tasks.filter(t => t.ical && !t.done && t.ical.date >= cfg.start && t.ical.date <= untilKey && !liveKeys.has(t.ical.key) && !cancelled.includes(t));
+  const changed = adds.length + updates.filter(u => Object.keys(u.patch).length).length;
+  if (adds.length || updates.length) {
+    if (changed) pushUndo("行事曆同步");
+    const now = Date.now();
+    updates.forEach(u => {
+      const t = taskById(u.t.id); if (!t) return;
+      Object.assign(t, u.patch, { ical: u.ref });
+      if (Object.keys(u.patch).length) t.updatedAt = now;
+    });
+    const q = quadrantOf(cfg.quadrant);
+    adds.forEach(x => {
+      const t = normalizeTask({ id: newTaskId(), title: x.title, quadrant: q.id, color: q.defaultColor, plannedDate: x.date, status: "todo", inbox: false,
+        createdAt: now, updatedAt: now, order: nextOrderInQuad(q.id), ical: { key: x.key, date: x.date, title: x.title } });
+      if (t) state.tasks.push(t);
+    });
+    saveState();
+    renderAll();
+  }
+  // seen 只留近一年，避免無限長大
+  const keep = dateKey(addDays(keyToDate(tk), -400));
+  Object.keys(seen).forEach(k => { if (!(seen[k] >= keep)) delete seen[k]; });
+  return { seen, added: adds.length, updated: updates.filter(u => Object.keys(u.patch).length).length, cancelled: cancelled.length, removed: removed.length, matched: matched.length, events: inRange.length };
+}
+var icalBusy = false;
+async function icalSync(manual) {
+  const cfg = icalConfig();
+  if (icalBusy) return;
+  if (!isDesktop()) { if (manual) toast("行事曆同步需要在桌面版（PaperBoard.exe）使用"); return; }
+  if (!cfg.url) { if (manual) toast("請先貼上 iCal 私人網址"); return; }
+  if (!String(cfg.keyword).trim()) { if (manual) toast("請先填寫篩選字串"); return; }
+  icalBusy = true;
+  icalRefreshPane();
+  try {
+    let r;
+    try { r = await pbdPost("/api/ical", { url: cfg.url }); }
+    catch (e) { if (e.status === 404 && /not found/i.test(e.message)) throw new Error("桌面版太舊，請更新 PaperBoard.exe 到 1.2 以上"); throw e; }
+    const text = new TextDecoder().decode(await r.arrayBuffer());
+    const res = icalApply(text, cfg);
+    icalSaveConfig({ seen: res.seen, last: { at: Date.now(), ok: true, added: res.added, updated: res.updated, cancelled: res.cancelled, removed: res.removed, matched: res.matched, events: res.events } });
+    const parts = [];
+    if (res.added) parts.push("新增 " + res.added + " 件");
+    if (res.updated) parts.push("更新 " + res.updated + " 件");
+    if (res.cancelled + res.removed) parts.push((res.cancelled + res.removed) + " 件在行事曆已取消或移除，請自行確認");
+    if (parts.length) toast("行事曆同步：" + parts.join("，"), res.added || res.updated ? { actionLabel: "復原", onAction: undo } : undefined);
+    else if (manual) toast("行事曆同步完成，沒有新的工作（符合規則 " + res.matched + " 件）");
+  } catch (e) {
+    icalSaveConfig({ last: { at: Date.now(), ok: false, msg: String(e && e.message || e) } });
+    if (manual) toast("行事曆同步失敗：" + (e && e.message || e), { type: "error" });
+  } finally {
+    icalBusy = false;
+    icalRefreshPane();
+  }
+}
+function icalRefreshPane() { if (modal && modal.kind === "settings" && modal.tab === "calendar") renderModal(); }
+function icalStatusHTML(cfg) {
+  if (icalBusy) return '<p class="desc ical-status">同步中…</p>';
+  const l = cfg.last;
+  if (!l) return '<p class="desc ical-status">尚未同步。</p>';
+  const when = new Date(l.at).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  if (!l.ok) return '<p class="desc ical-status err">上次同步（' + esc(when) + '）失敗：' + esc(l.msg || "") + "</p>";
+  return '<p class="desc ical-status">上次同步：' + esc(when) + " · 範圍內事件 " + (l.events || 0) + " 件，符合規則 " + (l.matched || 0) + " 件"
+    + (l.added ? "，新增 " + l.added : "") + (l.updated ? "，更新 " + l.updated : "")
+    + ((l.cancelled || 0) + (l.removed || 0) ? "，已取消或移除 " + ((l.cancelled || 0) + (l.removed || 0)) : "") + "</p>";
+}
+function icalPaneHTML() {
+  const cfg = icalConfig(), dis = isDesktop() ? "" : " disabled";
+  const imported = state.tasks.filter(t => t.ical).length;
+  return '<div class="card"><h3>Google 行事曆同步（iCal，只讀）</h3>'
+    + '<p class="desc">定時讀取指定行事曆，事件標題「-」後面含篩選字串的，就以「-」前面的文字建立工作，放到事件當天（只看日期、不帶時間）。例如「月報彙整-承佑」→ 在當天加入「月報彙整」。</p>'
+    + (isDesktop() ? "" : '<p class="desc ical-status err">這個功能需要在桌面版（PaperBoard.exe）使用；網頁版受瀏覽器限制，無法直接讀取 Google 行事曆。</p>')
+    + '<div class="ical-form">'
+    + '<label class="flabel" for="ical-url">iCal 私人網址</label>'
+    + '<div class="ical-urlrow"><input id="ical-url" class="finput" type="password" data-ical-field="url" autocomplete="off" spellcheck="false" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" value="' + esc(cfg.url) + '"' + dis + ' />'
+    + '<button type="button" class="btn sm" data-ical="reveal"' + dis + ">顯示</button></div>"
+    + '<p class="desc">取得方式：電腦版 Google 日曆 → 設定 → 左側點選該行事曆 →「整合日曆」→ 複製「iCal 格式的私人網址」。網址等同鑰匙，只存在這台電腦，不會寫進同步資料夾或匯出檔。</p>'
+    + '<div class="ical-grid">'
+    + '<div><label class="flabel" for="ical-kw">篩選字串</label><input id="ical-kw" class="finput" data-ical-field="keyword" maxlength="30" value="' + esc(cfg.keyword) + '"' + dis + ' /><small>「-」後面含這段文字才加入</small></div>'
+    + '<div><label class="flabel" for="ical-start">起始日期</label><input id="ical-start" class="finput" type="date" data-ical-field="start" value="' + cfg.start + '"' + dis + ' /><small>從這天起，到未來 ' + ICAL_AHEAD_DAYS + " 天</small></div>"
+    + '<div><label class="flabel" for="ical-q">加入象限</label><select id="ical-q" class="finput" data-ical-field="quadrant"' + dis + ">"
+    + state.settings.quadrants.map(q => '<option value="' + q.id + '"' + (q.id === cfg.quadrant ? " selected" : "") + ">" + esc(q.title) + "</option>").join("") + "</select></div>"
+    + "</div>"
+    + '<label class="ical-check"><input type="checkbox" data-ical-field="auto"' + (cfg.auto ? " checked" : "") + dis + " /> 自動同步（開啟時與每 30 分鐘）</label>"
+    + '<div class="lite-actions" style="margin-top:12px"><button type="button" class="btn primary" data-ical="sync"' + (icalBusy ? " disabled" : dis) + ">" + (icalBusy ? "同步中…" : "立即同步") + "</button>"
+    + (cfg.url ? '<button type="button" class="btn" data-ical="clear">清除網址</button>' : "") + "</div>"
+    + icalStatusHTML(cfg)
+    + '<p class="desc">已匯入的工作：' + imported + " 件。匯入後可自由修改；你改過日期或名稱的，之後行事曆變動不會覆蓋。刪掉的匯入工作不會再被加回來；行事曆取消的事件不會自動刪除工作，只會提醒。</p>"
+    + "</div></div>";
+}
+const icalOldSettingsPane = settingsPaneHTML;
+settingsPaneHTML = function(tab) { return tab === "calendar" ? icalPaneHTML() : icalOldSettingsPane(tab); };
+document.addEventListener("change", e => {
+  const el = e.target.closest && e.target.closest("[data-ical-field]");
+  if (!el) return;
+  const k = el.dataset.icalField;
+  if (k === "url") icalSaveConfig({ url: el.value.trim() });
+  else if (k === "keyword") icalSaveConfig({ keyword: el.value.trim() });
+  else if (k === "start") { if (isDateKey(el.value)) icalSaveConfig({ start: el.value }); else el.value = icalConfig().start; }
+  else if (k === "quadrant") icalSaveConfig({ quadrant: el.value });
+  else if (k === "auto") { icalSaveConfig({ auto: el.checked }); icalSchedule(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-ical]");
+  if (!b) return;
+  const a = b.dataset.ical;
+  if (a === "sync") {
+    const u = document.getElementById("ical-url"), kw = document.getElementById("ical-kw");
+    if (u) icalSaveConfig({ url: u.value.trim() });
+    if (kw) icalSaveConfig({ keyword: kw.value.trim() });
+    icalSync(true);
+  } else if (a === "reveal") {
+    const u = document.getElementById("ical-url");
+    if (u) { const show = u.type === "password"; u.type = show ? "text" : "password"; b.textContent = show ? "隱藏" : "顯示"; }
+  } else if (a === "clear") {
+    icalSaveConfig({ url: "", last: null });
+    renderModal();
+    toast("已清除 iCal 網址；已匯入的工作保留");
+  }
+});
+var icalTimer = null;
+function icalSchedule() {
+  clearInterval(icalTimer); icalTimer = null;
+  const cfg = icalConfig();
+  if (!isDesktop() || !cfg.url || !cfg.auto) return;
+  icalTimer = setInterval(() => icalSync(false), ICAL_AUTO_MS);
+}
+if (isDesktop()) {
+  setTimeout(() => { const c = icalConfig(); if (c.url && c.auto) icalSync(false); icalSchedule(); }, 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    const c = icalConfig();
+    if (c.url && c.auto && (!c.last || Date.now() - c.last.at > ICAL_AUTO_MS)) icalSync(false);
+  });
+}
 </script>
 </body>
 </html>

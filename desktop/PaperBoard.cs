@@ -5,6 +5,7 @@
 // - 提供本機檔案功能：用預設程式開啟、在檔案總管顯示、挑選檔案或資料夾
 // 安全：只聽 127.0.0.1；每次啟動產生隨機權杖，只寫進本服務送出的頁面；
 //       API 檢查 Host、Origin 與權杖；data 資料夾只允許單純檔名；程式類檔案不直接執行。
+// - 代抓 iCal 行事曆（只接受 https；網頁受跨網域限制無法直接讀 Google 行事曆）
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -22,14 +23,14 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("PaperBoard 紙感工作看板")]
 [assembly: System.Reflection.AssemblyProduct("PaperBoard")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
 
 namespace PaperBoard
 {
     static class Program
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
         public const int BasePort = 47820;
         public static string BaseDir, AppDir, DataDir, ProfileDir;
         public static int Port;
@@ -356,6 +357,7 @@ namespace PaperBoard
                     case "/api/reveal": Reveal(r, s); return;
                     case "/api/stat": Stat(r, s); return;
                     case "/api/pick": Pick(r, s); return;
+                    case "/api/ical": IcalFetch(r, s); return;
                     case "/api/open-data-dir": Process.Start("explorer.exe", "\"" + Program.DataDir + "\""); Send(s, 204, "text/plain", null, null); return;
                 }
                 SendErr(s, 404, "not found");
@@ -458,6 +460,47 @@ namespace PaperBoard
             var p = DataPath(r);
             if (File.Exists(p)) { Backup(p); File.Delete(p); }
             Send(s, 204, "text/plain", null, null);
+        }
+
+        // ---------- iCal 行事曆：只接受 https 網址，最多 10 MB，逾時 25 秒 ----------
+        static void IcalFetch(Req r, NetworkStream s)
+        {
+            if (r.Method != "POST") { SendErr(s, 400, "method"); return; }
+            var url = (Body(r).ContainsKey("url") ? Body(r)["url"] as string : null) ?? "";
+            url = url.Trim();
+            if (url.StartsWith("webcal://", StringComparison.OrdinalIgnoreCase)) url = "https://" + url.Substring(9);
+            Uri uri;
+            if (url.Length > 2000 || !Uri.TryCreate(url, UriKind.Absolute, out uri) || uri.Scheme != Uri.UriSchemeHttps) throw new ArgumentException("請貼上 https:// 開頭的 iCal 網址");
+            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
+            var req = (HttpWebRequest)WebRequest.Create(uri);
+            req.Timeout = 25000; req.ReadWriteTimeout = 25000;
+            req.UserAgent = "PaperBoard/" + Program.Version;
+            req.AllowAutoRedirect = true; req.MaximumAutomaticRedirections = 5;
+            req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+            try
+            {
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                {
+                    if (resp.ResponseUri.Scheme != Uri.UriSchemeHttps) { SendErr(s, 502, "行事曆網址被轉向到非加密連線，已停止"); return; }
+                    using (var st = resp.GetResponseStream())
+                    using (var ms = new MemoryStream())
+                    {
+                        var buf = new byte[65536]; int n;
+                        while ((n = st.Read(buf, 0, buf.Length)) > 0)
+                        {
+                            ms.Write(buf, 0, n);
+                            if (ms.Length > 10 * 1024 * 1024) { SendErr(s, 502, "行事曆檔案超過 10 MB"); return; }
+                        }
+                        Send(s, 200, "text/calendar; charset=utf-8", ms.ToArray(), null);
+                    }
+                }
+            }
+            catch (WebException ex)
+            {
+                var hr = ex.Response as HttpWebResponse;
+                if (hr != null) SendErr(s, 502, "行事曆伺服器回應 HTTP " + (int)hr.StatusCode + ((int)hr.StatusCode == 404 ? "（網址可能已失效或重設）" : ""));
+                else SendErr(s, 502, "無法連到行事曆：" + ex.Message);
+            }
         }
 
         // ---------- 本機檔案 ----------
