@@ -556,6 +556,9 @@ body.subsorting,body.subsorting *{cursor:grabbing!important;user-select:none}
 .capture-form textarea{width:100%;min-height:90px;resize:vertical}.capture-preview{font-size:12px;line-height:1.8;padding:8px 0;color:var(--dim);white-space:pre-line}
 .plan-date-actions{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.plan-date-actions .btn{min-height:32px}
 .modal.modal-date{max-width:460px}
+.list-hideblk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text);cursor:pointer;white-space:nowrap;padding:0 4px}
+.list-hideblk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.list-hideblk-n{min-width:18px;padding:0 6px;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border);font-size:11px;color:var(--dim);text-align:center}
 .plan-date-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .plan-date-foot .plan-date-clear{color:var(--dim)}
 .plan-date-foot .plan-date-clear:hover{color:var(--danger);border-color:var(--danger)}
@@ -2289,6 +2292,8 @@ let leavingId = null;          // 剛打勾離開看板的工作 id
 const selectedIds = new Set(); // 多選的工作 id
 let lastClickedId = null;
 let listFilter = "all", listCategory = "all", listProject = "all", listStatus = "all", listSort = "due";
+/* 清單「隱藏等前置」：預設開啟，記在本機 */
+var listHideBlocked = (function () { try { return localStorage.getItem("pb-list-hide-blocked") !== "0"; } catch (e) { return true; } })();
 let modal = null;              // null | { kind:"settings", tab, exportSettings, exportData, confirmClear } | { kind:"import", parsed, mode, filename, error } | { kind:"palette", q, idx }
 let toastCounter = 0;
 
@@ -5524,6 +5529,7 @@ document.addEventListener('click',e=>{
   if(action==='priority-other'&&modal){const target=modal.id;closeModal();assignDay([target],todayKey());return;}
   if(!t)return;
   if(action==='today'){if(t.status==='waiting')return scheduleTask(id,'followUpDate');if(displayDay(t)===todayKey()){toast('已在今天的清單中');return;}assignDay([id],todayKey());}
+  else if(action==='tomorrow'){if(t.status==='waiting')return scheduleTask(id,'followUpDate');const tmr=dateKey(addDays(new Date(),1));if(t.plannedDate===tmr){toast('已經排在明天');return;}assignDay([id],tmr);}
   else if(action==='priority')promoteTask(id);
   else if(action==='demote')updateTask(id,{focusDate:null});
   else if(action==='unschedule')assignDay([id],null);
@@ -6263,7 +6269,10 @@ function listSortRows(rows) {
 }
 function listRowHTML(t, tk, kw) {
   const q = quadrantOf(t.quadrant), over = isOverdue(t), today = t.dueDate === tk;
-  const planBtn = t.status === "waiting" ? planButton("follow", t.id, "追蹤日") : displayDay(t, tk) === tk ? "" : planButton("today", t.id, "＋今天");
+  /* ＋今天／＋明天：下班前可以先把明天要做的排好；已在那天的就不顯示該按鈕 */
+  const tmr = dateKey(addDays(new Date(), 1)), dd = displayDay(t, tk);
+  const planBtn = t.status === "waiting" ? planButton("follow", t.id, "追蹤日")
+    : (dd === tk ? "" : planButton("today", t.id, "＋今天")) + (t.plannedDate === tmr ? "" : planButton("tomorrow", t.id, "＋明天"));
   return '<li data-row="' + t.id + '"' + (selectedIds.has(t.id) ? ' class="selected"' : "") + ">" + gripHTML(t)
     + '<button type="button" class="roundcheck" style="width:24px;height:24px" data-toggle-done="' + t.id + '" aria-label="標為完成">' + icon("check", 13, 3.5) + "</button>"
     /* 標題區＋右側子任務（最多 3 個未完成，可直接勾選）；空白處點一下一樣開詳情 */
@@ -6300,6 +6309,11 @@ listHTML = function(tasks, kw) {
   src = src.filter(t => (listCategory === "all" || t.category === listCategory) && listProjectMatch(t));
   if (!done) src = src.filter(t => listChipMatch(t, listFilter, tk) && (listStatus === "all" || t.status === listStatus)
     && liteDateMatch(t.dueDate, liteDue) && liteDateMatch(litePlanned === "today" ? displayDay(t) : t.plannedDate, litePlanned));
+  // 隱藏等前置：前置工作還沒完成的後續工作先不列出（搜尋時一律顯示，才找得到）
+  const searching = !!(kw && String(kw).trim());
+  const blockedCount = done ? 0 : src.filter(t => listTaskWaitsPred(t, tk)).length;
+  const hidingBlocked = !done && !searching && listHideBlocked && blockedCount > 0;
+  if (hidingBlocked) src = src.filter(t => !listTaskWaitsPred(t, tk));
   const rows = done ? src.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0)) : listSortRows(src);
   const cats = allCategories();
   let h = '<div class="wrap"><div class="listbar"><div class="chips" role="tablist" aria-label="篩選">'
@@ -6311,6 +6325,7 @@ listHTML = function(tasks, kw) {
     + listProjectSelectHTML()
     + (done ? "" : '<select class="sel" aria-label="排序方式" data-listselect="sort">'
       + [["due", "依截止日"], ["start", "依啟動日"], ["quad", "依象限"], ["created", "依建立時間"]].map(([v, l]) => '<option value="' + v + '"' + (listSort === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>"
+      + '<label class="list-hideblk" title="前置工作還沒完成的後續工作先不列出；搜尋時一律顯示"><input type="checkbox" data-list-hideblk="1"' + (listHideBlocked ? " checked" : "") + ' />隱藏等前置' + (blockedCount && !searching ? '<span class="list-hideblk-n">' + blockedCount + "</span>" : "") + "</label>"
       + '<button type="button" class="btn sm' + (listMoreOpen || extra ? " active" : "") + '" data-list-more="1" aria-expanded="' + listMoreOpen + '">更多篩選' + (extra ? " · " + extra : "") + "</button>")
     + "</div></div>";
   if (listMoreOpen && !done) {
@@ -6325,7 +6340,7 @@ listHTML = function(tasks, kw) {
   }
   if (dirty) h += '<p class="lite-muted">篩選已變更，尚未更新「' + esc(selected.name) + '」。</p>';
   if (done) h += '<p class="lite-muted">已完成的工作，依完成時間排列；標錯可以按「還原」。</p>';
-  if (!rows.length) h += '<p class="nomatch">' + (done ? "目前沒有已完成的工作。" : listFilter === "today" ? "今天沒有安排或到期的工作。" : listFilter === "overdue" ? "沒有逾期的工作 👍" : "這個篩選條件下沒有工作。") + "</p>";
+  if (!rows.length) h += '<p class="nomatch">' + (done ? "目前沒有已完成的工作。" : listFilter === "today" ? "今天沒有安排或到期的工作。" : listFilter === "overdue" ? "沒有逾期的工作 👍" : "這個篩選條件下沒有工作。") + (hidingBlocked ? "（另有 " + blockedCount + " 件等前置已隱藏）" : "") + "</p>";
   else {
     const shown = done ? rows.slice(0, doneLimit) : rows;
     h += '<ul class="rows">' + shown.map(t => done ? listDoneRowHTML(t, kw) : listRowHTML(t, tk, kw)).join("") + "</ul>";
@@ -6334,6 +6349,19 @@ listHTML = function(tasks, kw) {
   if (done && pb.archive.size) h += '<button type="button" class="archive-entry" data-arch-open="1">已封存 · ' + pb.archive.size + " 件<span>完成超過 " + archiveMonths() + " 個月的工作 →</span></button>";
   return h + "</div>";
 };
+function listTaskWaitsPred(t, tk) {
+  if (!t || t.done || !t.projectId || !t.predecessorIds || !t.predecessorIds.length) return false;
+  if (t.status === "in_progress" || t.status === "waiting") return false;   // 已開始或在等人回覆的照常顯示
+  const ev = taskFlowQuickEval(t, tk);
+  return !!(ev && ev.flowState === "blocked_pred");
+}
+document.addEventListener("change", e => {
+  const cb = e.target.closest && e.target.closest("[data-list-hideblk]");
+  if (!cb) return;
+  listHideBlocked = cb.checked;
+  try { localStorage.setItem("pb-list-hide-blocked", listHideBlocked ? "1" : "0"); } catch (err) {}
+  renderMain();
+});
 document.addEventListener("click", e => {
   let el;
   if ((el = e.target.closest("[data-listchip]"))) { listFilter = el.dataset.listchip; activeLiteView = null; selectedIds.clear(); renderAll(); return; }
@@ -12983,7 +13011,10 @@ projectCardHTML = function(p, tk, now) {
   const phases = index.phases;
   const donePh = phases.filter(ph => !!ph.completedAt).length;
   const readyIds = new Set(nextInfo.ready.map(t => t.id));
-  const restOpen = s.open.filter(t => t.status !== "waiting" && !readyIds.has(t.id)).sort(projectNearSort);
+  // 其餘未完成的工作依前後關係連續排列（前一件在前、後續緊接在後），與專案頁「等前置」一致
+  const chainRank = pflowChainRank(index);
+  const restOpen = s.open.filter(t => t.status !== "waiting" && !readyIds.has(t.id))
+    .sort((a, b) => ((chainRank.has(a.id) ? chainRank.get(a.id) : 1e9) - (chainRank.has(b.id) ? chainRank.get(b.id) : 1e9)) || projectNearSort(a, b));
   const todo = nextInfo.ready.concat(restOpen);
   // 依階段分組：每組先保留一格（階段在前、未分階段在後），剩下的格數再依優先順序補滿
   const phaseRank = new Map(phases.map((ph, i) => [ph.id, i]));
