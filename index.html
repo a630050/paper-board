@@ -817,10 +817,13 @@ body.tray-open .pomowrap{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) + 1
 }
 /* ===== 清單篩選列 ===== */
 .listbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
-.listbar .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
-.listbar .selects{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.listbar .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%;min-width:0}
+.listbar .selects{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%;min-width:0;margin-left:0}
+.listbar .selects>*{flex-shrink:0}
+.listbar .selects select{max-width:min(260px,100%);min-width:0;text-overflow:ellipsis}
+.listbar .chips .chip{white-space:nowrap;flex-shrink:0}
 .listbar .btn.active{background:var(--surface-alt);box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--text)}
-.chip.donechip{margin-left:auto}
+.chip.donechip{margin-left:0}
 .chip.saved{border-style:dashed}
 .listmore{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 12px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
 .listmore .spacer{flex:1}
@@ -1204,7 +1207,7 @@ button.loclink-path{all:unset;font-size:11px;color:var(--dim);overflow:hidden;te
   body.drawer-open[data-traypos=center] .trayfab{left:50%}
   body.drawer-open #trayroot .tray{right:0}
   .dbody{padding:18px 22px 22px}
-  .dcols.four{grid-template-columns:minmax(0,1.55fr) minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:20px}
+  .dcols.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
   .dcols.three{grid-template-columns:minmax(0,1.75fr) minmax(0,1.15fr) minmax(0,1fr);gap:22px}
   .dcols.four>.dcol,.dcols.three>.dcol{min-width:0}
   .dcols.four>.dcol+.dcol,.dcols.three>.dcol+.dcol{border-left:1px solid var(--border);padding-left:18px}
@@ -1217,7 +1220,7 @@ button.loclink-path{all:unset;font-size:11px;color:var(--dim);overflow:hidden;te
 /* 第二欄（日期與提醒）：每一段間距一致 */
 .dcols.four>.dcol.dates,.dcols.three>.dcol.dates{display:flex;flex-direction:column;gap:18px}
 .dcols.four>.dcol.dates>*,.dcols.three>.dcol.dates>*{margin:0!important}
-.dcols.four>.dcol.dates .quickdates,.dcols.three>.dcol.dates .quickdates{margin-top:6px;flex-wrap:nowrap;gap:3px;overflow:visible}
+.dcols.four>.dcol.dates .quickdates,.dcols.three>.dcol.dates .quickdates{margin-top:6px;flex-wrap:wrap;gap:3px;overflow:visible}
 .dcol.dates .quickdates button{padding:2px 6px;font-size:10.5px}
 .dcol.dates .quickdates button.qd-x{padding:2px 5px}
 .dcols.four>.dcol.third>:first-child,.dcols.four>.dcol.fourth>:first-child,.dcols.three>.dcol.third>:first-child{margin-top:0;padding-top:0;border-top:0}
@@ -1297,7 +1300,7 @@ body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-colo
 .proj-summary-bar{display:flex;align-items:center;gap:8px}.proj-summary-bar .proj-bar{flex:1;margin:0}.proj-summary-pct{font-size:11.5px;font-weight:800;color:var(--dim);flex:none;min-width:34px;text-align:right}
 .ical-removed-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ical-removed-list .tlink{font-size:12px}
-@media(min-width:900px) and (max-width:1279px){.drawer .dcols.four,.drawer .dcols.three{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.drawer .dcols.four>.third,.drawer .dcols.three>.third{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}.drawer .dcols.four>.fourth{border-top:1px solid var(--border);padding-top:14px}}
+@media(min-width:900px) and (max-width:1049px){.drawer .dcols.four,.drawer .dcols.three{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.drawer .dcols.four>.third,.drawer .dcols.three>.third{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}.drawer .dcols.four>.fourth{border-top:1px solid var(--border);padding-top:14px}}
 .board-filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;flex:none;padding:2px 6px 8px}
 .board-filterhint{font-size:12px;color:var(--dim)}
 .ptpl-preview{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt)}
@@ -1307,6 +1310,10 @@ body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-colo
 .execution-focus .pflow-node.exec-done{opacity:.58}.execution-focus .pflow-node.exec-later{opacity:.78}
 .execution-focus .pflow-node.exec-ready{box-shadow:0 0 0 2px var(--pf-ok)}.execution-focus .pflow-node.exec-active{box-shadow:0 0 0 3px var(--accent)}.execution-focus .pflow-node.exec-blocker{border:2px solid #b45309}
 .execution-focus .pflow-node:hover,.execution-focus .pflow-node:focus-within,.execution-focus .pflow-node.is-selected{opacity:1}
+/* 選取路徑優先於執行重點；滑鼠停留仍保有原本可讀回饋。 */
+.execution-focus .pflow-node.is-related{opacity:1}
+.execution-focus .pflow-node.is-dimmed{opacity:.28}
+.execution-focus .pflow-node.is-selected,.execution-focus .pflow-node:hover,.execution-focus .pflow-node:focus-within{opacity:1}
 </style>
 </head>
 <body>
@@ -6549,7 +6556,9 @@ function collectRecoveryChanges(){
 function travelHistory(from,to,verb){
   if(recovery.conflicts||recovery.external){toast('請先處理另一頁的更新，再使用復原或重做');return;}
   const entry=from.pop();if(!entry){toast('沒有可以'+verb+'的動作');return;}
-  to.push({label:entry.label,state:clone(state)});if(to.length>MAX_UNDO)to.shift();
+  const inverse={label:entry.label,state:clone(state)};
+  if(entry.calendarLocal){const c=icalConfig();inverse.calendarLocal={seen:clone(c.seen),last:clone(c.last)};icalSaveConfig(entry.calendarLocal);}
+  to.push(inverse);if(to.length>MAX_UNDO)to.shift();
   state=clone(entry.state);recovery.travel=true;applyDisplaySettings();saveState();if(drawerId!=null&&!taskById(drawerId))drawerId=null;selectedIds.clear();renderAll();toast('已'+verb+'：'+entry.label,{actionLabel:verb==='復原'?'重做':'復原',onAction:verb==='復原'?redo:undo});
 }
 function safeEqual(a,b){return JSON.stringify(a)===JSON.stringify(b);}
@@ -11666,10 +11675,17 @@ function restoreTrashFlowRefs(taskCopies, remapTasks) {
 }
 
 function pflowFormatUnlockSummary(unlockedReady, unlockedOther) {
-  if (unlockedReady.length === 1) return " · 現在可以處理：「" + (unlockedReady[0].title || "未命名工作") + "」";
-  if (unlockedReady.length > 1) return " · 現在可以處理 " + unlockedReady.length + " 件工作：" + unlockedReady.slice(0, 2).map(x => x.title || "未命名工作").join("、") + (unlockedReady.length > 2 ? " 等" : "");
-  if (unlockedOther.length) return " · 已解除 " + unlockedOther.length + " 件工作的前置限制";
-  return "";
+  const parts = [];
+  if (unlockedReady.length === 1) parts.push('現在可以處理：「' + (unlockedReady[0].title || '未命名工作') + '」');
+  else if (unlockedReady.length > 1) parts.push('現在可以處理 ' + unlockedReady.length + ' 件工作：' + unlockedReady.slice(0, 2).map(x => x.title || '未命名工作').join('、') + (unlockedReady.length > 2 ? ' 等' : ''));
+  if (unlockedOther.length) {
+    const details = unlockedOther.slice(0, 2).map(t => {
+      const ev = buildProjectFlowIndex(t.projectId, state.tasks, state.projects, todayKey()).evalByTask.get(t.id);
+      return '「' + (t.title || '未命名工作') + '」' + (ev ? ev.primaryReason : '尚未可開始');
+    });
+    parts.push(details.join('；') + (unlockedOther.length > 2 ? '，另有 ' + (unlockedOther.length - 2) + ' 件尚未可開始' : ''));
+  }
+  return parts.length ? ' · ' + parts.join(' · ') : '';
 }
 
 /* ---------- 完成／取消完成：提前完成提醒、解鎖合併提示、階段重開與階段可結束提示（第 4.2、7.3、9.3 節） ---------- */
@@ -13921,8 +13937,11 @@ function projectTemplatePreview(projectId, tplId, mode, startKey) {
   if (!p || !tp) return null;
   const start = isDateKey(startKey) ? startKey : null;
   const at = n => start && n != null ? dateKey(addDays(keyToDate(start), n)) : null;
+  // 只從原有階段中一對一配對；同名的第二個階段不能再次沿用第一個。
+  const candidates = projectPhases(p), used = new Set();
   const phases = tp.phases.map(ph => {
-    const existing = projectPhases(p).find(x => x.name === ph.name);
+    const existing = candidates.find(x => x.name === ph.name && !used.has(x.id));
+    if (existing) used.add(existing.id);
     return { name: ph.name, existing, due: existing && existing.dueDate || at(ph.dueOffset),
       reopen: !!(existing && existing.completedAt && tp.tasks.some(t => t.phaseKey === ph.key)) };
   });
@@ -13979,7 +13998,7 @@ function applyTemplateToProject(projectId, tplId, mode, startKey, reopenConfirme
   const phaseIds = new Map();
   let maxOrder = projectPhases(p).reduce((m, ph) => Math.max(m, ph.order), -1);
   tp.phases.forEach((ph, i) => {
-    const same = projectPhases(p).find(x => x.name === ph.name);
+    const same = preview.phases[i].existing;
     if (same) { if (same.completedAt && tp.tasks.some(t => t.phaseKey === ph.key)) { same.completedAt = null; same.updatedAt = now; } phaseIds.set(ph.key, same.id); if (!same.dueDate && at(ph.dueOffset)) { same.dueDate = at(ph.dueOffset); same.updatedAt = now; } return; }
     const id = "ph_" + now.toString(36) + "_" + i + "_" + Math.random().toString(36).slice(2, 6);
     phaseIds.set(ph.key, id);
@@ -14070,7 +14089,7 @@ function ptplModalHTML() {
           + '<label class="ptpl-mode' + (mode === "append" ? " on" : "") + '"><input type="radio" name="ptpl-apply-mode" value="append"' + (mode === "append" ? " checked" : "") + ' /><b>追加</b><small>保留現有工作，模板的工作加在後面</small></label>'
           + '<label class="ptpl-mode danger' + (mode === "overwrite" ? " on" : "") + '"><input type="radio" name="ptpl-apply-mode" value="overwrite"' + (mode === "overwrite" ? " checked" : "") + ' /><b>覆蓋</b><small>現有未完成工作移到「最近刪除」' + (doneN ? "，已完成的 " + doneN + " 件保留" : "") + "</small></label></div>"
         : '<p class="lite-muted" style="margin:10px 0 0">這個專案還沒有未完成的工作，模板的工作會直接加進來。</p>')
-      + '<p class="lite-muted" style="margin:10px 0 0">會加入：' + esc(ptplSummary(tp)) + '，含子任務與前後關係；同名的階段會沿用，專案名稱與顏色不變。</p>'
+      + '<p class="lite-muted" style="margin:10px 0 0">會加入：' + esc(ptplSummary(tp)) + '，含子任務與前後關係；同名階段依順序一對一沿用，不足的新增；專案名稱與顏色不變。</p>'
       + (ptplHasDates(tp)
         ? '<label class="flabel" for="ptpl-apply-start" style="margin-top:10px">起始日（選填）</label><input id="ptpl-apply-start" class="finput" type="date" value="' + esc(m.startKey !== undefined ? m.startKey : todayKey()) + '" />'
           + '<p class="lite-muted" style="margin:6px 0 0">模板裡的啟動日與截止日會依這天推算；清空就不帶日期。</p>'
@@ -14362,7 +14381,10 @@ function icalApply(text, cfg) {
   const removed = state.tasks.filter(t => t.ical && !t.done && t.ical.date >= cfg.start && t.ical.date <= untilKey && !liveKeys.has(t.ical.key) && !cancelled.includes(t));
   const changed = adds.length + updates.filter(u => Object.keys(u.patch).length).length;
   if (adds.length || updates.length) {
-    if (changed) pushUndo("行事曆同步");
+    if (changed) {
+      pushUndo("行事曆同步");
+      undoStack[undoStack.length - 1].calendarLocal = { seen: clone(cfg.seen || {}), last: clone(icalConfig().last) };
+    }
     const now = Date.now();
     updates.forEach(u => {
       if (Object.keys(u.patch).length) changes.push({ id: u.t.id, kind: 'updated', title: u.t.title, before: { title: u.t.title, plannedDate: u.t.plannedDate }, after: { title: u.patch.title || u.t.title, plannedDate: u.patch.plannedDate || u.t.plannedDate } });
