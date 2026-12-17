@@ -990,6 +990,22 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .rep-group{margin-right:8px}
 .proj-nav{display:flex;justify-content:space-between;gap:12px}
 .proj-delete-ask{border-color:#e7b4a8}.proj-archive-ask .proj-ask-note{margin:4px 0 0;font-size:12px}
+.loclink-section h4{display:flex;align-items:center;gap:6px}
+.loclink-section,.proj-body>*,.proj-side>*{min-width:0}
+.today-card.loclink-section h4{margin-top:0}
+.loclinks{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.loclink{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);min-width:0}
+.loclink-ic{flex:none;color:var(--dim);display:flex}
+.loclink-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.loclink-name{all:unset;cursor:default;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{text-decoration:underline}button.loclink-name:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.loclink-path{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loclink-miss{font-size:11px;color:#c2410c;font-weight:600}
+.loclink.missing{border-style:dashed}.loclink.missing .loclink-name{color:var(--dim);text-decoration:line-through}
+.loclink-acts{flex:none;display:flex;gap:4px}.loclink-acts .btn.sm{padding:4px 8px}
+.loclink-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.loclink-paste{display:flex;gap:6px;flex:1 1 100%;min-width:0}.loclink-paste .finput{flex:1;min-width:0;margin:0!important}
+.loclink-note{margin-top:6px}
 </style>
 </head>
 <body>
@@ -3176,23 +3192,18 @@ function settingsPaneHTML(tab) {
     const snaps = readSnapshots();
     const fsSupported = typeof window.showSaveFilePicker === "function";
     return '<div class="noticecard"><b>本機儲存提醒：</b>本看板所有工作、筆記與設定皆僅於本機瀏覽器處理，儲存在瀏覽器本機空間（不會上傳至任何伺服器）。若清除瀏覽器的「Cookie 與其他網站資料」、重置瀏覽器、使用無痕模式或更換瀏覽器／電腦，資料將會清空或無法同步，請養成定期匯出 JSON 備份的習慣。</div>'
-      + '<div class="card"><h3>本機檔案自動存檔（跨電腦同步）</h3>'
-      + '<p class="desc">綁定電腦中的 JSON 檔（建議放在 OneDrive／Google Drive 同步資料夾），之後每次修改都會自動存檔，不怕清除瀏覽器資料，也能跨電腦同步。</p>'
-      + (fsSupported
+      + '<div class="card"><h3>同步資料夾（跨電腦自動存檔）</h3>'
+      + '<p class="desc">選一個放在 Google Drive／OneDrive／pCloud 裡的資料夾，之後每次修改都會自動寫進去，不怕清除瀏覽器資料。另一台電腦綁定同一個資料夾，開啟或切回視窗時會自動合併對方的更新；同一件工作兩邊都改過時，保留較晚修改的版本。</p>'
+      + (typeof window.showDirectoryPicker === "function"
         ? (fileSync.name
-          ? '<p class="desc" style="color:var(--text)">目前綁定：<b>' + esc(fileSync.name) + "</b>（" + (fileSync.ready ? "自動存檔中" : "需重新授權寫入") + (fileSync.lastSaved ? " · 上次 " + fmtDateTime(fileSync.lastSaved) : "") + '）</p>'
+          ? '<p class="desc" style="color:var(--text)">目前綁定：<b>' + esc(fileSync.name) + "</b>（" + (!fileSync.ready ? "需重新授權" : fileSync.incoming ? "有其他電腦的更新，編輯完成後自動合併" : "自動同步中") + (fileSync.lastSaved ? " · 上次 " + fmtDateTime(fileSync.lastSaved) : "") + '）</p>'
             + '<div class="row">'
-            + (!fileSync.ready ? '<button type="button" class="btn sm primary" data-fs="reauth">重新授權繼續存檔</button>' : '<button type="button" class="btn sm" data-fs="save-now">立即寫入</button>')
-            + '<button type="button" class="btn sm" data-fs="reload">從' + (fileSync.kind === "dir" ? "資料夾" : "檔案") + '重新載入</button>'
-            + (fileSync.kind !== "dir" && typeof window.showDirectoryPicker === "function" ? '<button type="button" class="btn sm" data-pb="bind-folder">改為資料夾同步</button>' : "")
+            + (!fileSync.ready ? '<button type="button" class="btn sm primary" data-fs="reauth">重新授權繼續同步</button>' : '<button type="button" class="btn sm" data-fs="save-now">立即同步</button>')
+            + '<button type="button" class="btn sm" data-fs="reload">從資料夾重新載入</button>'
             + '<button type="button" class="btn sm danger" data-fs="unbind">解除綁定</button></div>'
-            + (fileSync.kind !== "dir" && pb.archive.size ? '<p class="desc">單一檔案會連同封存一起寫入，檔案較大；改為資料夾同步後，封存依年份分檔，只有變動的年份才重寫。</p>' : "")
-          : '<div class="row">'
-            + (typeof window.showDirectoryPicker === "function" ? '<button type="button" class="btn primary" data-pb="bind-folder">' + icon("folder", 15) + " 綁定同步資料夾（建議）</button>" : "")
-            + '<button type="button" class="btn" data-fs="bind-new">' + icon("folder", 15) + " 建立並綁定新 JSON 檔</button>"
-            + '<button type="button" class="btn" data-fs="bind-existing">' + icon("folder", 15) + " 綁定現有 JSON 檔</button></div>"
-            + '<p class="desc">資料夾同步會在資料夾裡放 <code>paperboard.json</code>，封存的工作依年份另存為 <code>paperboard-archive-年份.json</code>。</p>')
-        : '<p class="desc" style="font-style:italic">目前瀏覽器不支援本機檔案自動寫入（請使用 Chrome 或 Edge）；仍可透過下方手動匯出／匯入 JSON。</p>')
+          : '<div class="row"><button type="button" class="btn primary" data-pb="bind-folder">' + icon("folder", 15) + " 綁定同步資料夾</button></div>")
+          + '<p class="desc">資料夾裡每種資料各一個檔：<code>settings.json</code>、<code>tasks.json</code>、<code>projects.json</code>、<code>notes.json</code>、<code>trash.json</code>、<code>pomodoro.json</code>；封存的工作依年份存成 <code>archive-年份.json</code>。只有內容變動的檔案才會重寫。</p>'
+        : '<p class="desc" style="font-style:italic">目前瀏覽器不支援資料夾同步（請使用 Chrome 或 Edge）；仍可透過下方手動匯出／匯入 JSON。</p>')
       + "</div>"
       + pbDataCardsHTML()
       + '<div class="card"><h3>匯出 JSON（設定與內容）</h3>'
@@ -4736,6 +4747,19 @@ function runSelfTest() {
     } finally { state.projects = keepP; listProject = keepL; }
   });
 
+  test("本機檔案連結：路徑清理與正規化", () => {
+    eq(cleanLocalPath('"D:\\公文\\簽呈.docx"'), "D:\\公文\\簽呈.docx", "去掉複製路徑帶的引號");
+    eq(cleanLocalPath("\\\\server\\share\\資料夾\\"), "\\\\server\\share\\資料夾", "網路路徑，去掉結尾斜線");
+    eq(cleanLocalPath("file:///D:/a%20b/c.pdf"), "D:\\a b\\c.pdf");
+    eq(cleanLocalPath("notes.txt"), "", "相對路徑不接受");
+    eq(cleanLocalPath("https://example.com/a"), "");
+    const l = normalizeLinks([{ path: "D:\\a\\b.pdf" }, { path: "d:\\A\\B.PDF" }, { path: "x" }, { path: "E:\\專案", kind: "dir", name: "<b>" }]);
+    eq(l.length, 2, "大小寫不同的同一路徑只留一筆，無效路徑略過");
+    eq([l[0].name, l[0].kind, l[1].kind, l[1].name], ["b.pdf", "file", "dir", "<b>"]);
+    eq(normalizeTask({ id: 1, title: "t", links: l }).links.length, 2, "工作保留連結");
+    eq(normalizeProject({ id: 2, name: "p", links: l }).links.length, 2, "專案保留連結");
+  });
+
   const pass = results.filter(r => r.ok).length;
   console.log("[selftest]", pass + "/" + results.length + " 通過", results);
   const box = document.createElement("div");
@@ -5017,7 +5041,7 @@ function renderWorkStatus() {
   const error=readOnly||storageError;
   const needsReauth=!error&&fileSync.handle&&!fileSync.ready;
   let text=error?'無法儲存最新變更 · 立即匯出':'已儲存於此瀏覽器';
-  if(!error&&fileSync.handle) text+=needsReauth?' · 檔案「'+fileSync.name+'」待授權（點此一鍵恢復同步）':fileSync.pending?' · 檔案等待更新':fileSync.lastSaved?' · 檔案已同步 '+new Date(fileSync.lastSaved).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):' · 檔案已綁定';
+  if(!error&&fileSync.handle) text+=needsReauth?' · 檔案「'+fileSync.name+'」待授權（點此一鍵恢復同步）':fileSync.incoming?' · 有其他電腦的更新，編輯完成後自動合併':fileSync.pending?' · 檔案等待更新':fileSync.lastSaved?' · 檔案已同步 '+new Date(fileSync.lastSaved).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):' · 檔案已綁定';
   let last='尚無匯出紀錄';try {const at=Number(localStorage.getItem('work-kanban-last-export'));if(at)last='最近發起匯出：'+fmtDateTime(at);}catch(e){}
   const task=taskById(pomo.focusTaskId);
   const leftAttr=needsReauth?'class="sync-resume" data-fs="reauth" title="點擊重新授權並自動檢查同步檔是否有更新"':'class="'+(error?'storage-error':'')+'" data-plan="storage" title="'+esc(last)+'；瀏覽器快照不等於獨立檔案備份"';
@@ -6175,7 +6199,6 @@ const LS_SIGNAL = "work-kanban-v2-signal", LS_MOVED = "work-kanban-v2-moved-to-i
 const SNAP_DAILY_MAX = 3, SNAP_SAFETY_MAX = 1, DONE_PAGE = 200, ARCHIVE_PAGE = 100;
 const ARCHIVE_MONTH_OPTIONS = [6, 12, 24];
 const PB_ENC_FORMAT = "paperboard-encrypted", PB_ENC_ITER = 600000;
-const SYNC_MAIN_FILE = "paperboard.json";
 const pb = { mode: "ls", dbPromise: null, shared: null, snaps: [], archive: new Map(), archiveDirty: new Set(), yearCache: new Map(), usage: null, booted: false, bootNotice: null };
 let doneLimit = DONE_PAGE;
 
@@ -6611,6 +6634,7 @@ const pbOldExecuteImport = executeImport;
 executeImport = function() {
   const p = modal && modal.kind === "import" ? modal.parsed : null, mode = modal && modal.mode;
   pbOldExecuteImport();
+  if (!modal) renderModal(); // 匯入完成後清掉對話框畫面（renderAll 只在有 modal 時才重畫）
   if (p && p.archive && p.archive.length && mode !== "settingsOnly") pbMergeIncomingArchive(p.archive).then(n => { if (n) toast("已併入封存的工作 " + n + " 件"); });
   else pbReconcileArchive();
 };
@@ -6779,89 +6803,226 @@ function pbHandleGet(key) {
 function pbHandleSet(key, handle) {
   return openFsDb().then(db => new Promise((resolve, reject) => { const tx = db.transaction("handles", "readwrite"), st = tx.objectStore("handles"); if (handle) st.put(handle, key); else st.delete(key); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); }));
 }
-fileSync.kind = "file";
-initFileSync = async function() {
-  if (typeof window.showSaveFilePicker !== "function") return;
-  let h = null, kind = "file";
-  try { h = await pbHandleGet("syncDir"); if (h) kind = "dir"; else h = await idbGetHandle(); } catch (e) { h = null; }
-  if (!h) return;
-  fileSync.handle = h; fileSync.kind = kind;
-  fileSync.name = kind === "dir" ? "資料夾「" + h.name + "」" : (h.name || "已綁定檔案");
-  try { fileSync.ready = (await h.queryPermission({ mode: "readwrite" })) === "granted"; } catch (e) { fileSync.ready = false; }
-  if (modal && modal.kind === "settings") renderModal();
-  renderWorkStatus();
+/* ---------- 同步資料夾：每種資料一個檔，寫入前先確認別台電腦有沒有改過 ----------
+   - 只寫內容有變的檔案；記下每個檔最後一次看到的修改時間與大小（存在瀏覽器資料庫）。
+   - 檔案的修改時間或大小跟記錄不同，就代表別台電腦（或雲端硬碟）改過：先讀進來自動合併，再寫回去。
+   - 使用者正在打字或開著對話框時，合併延後到編輯完成，這段期間不寫檔，避免蓋掉對方的內容。 */
+const SYNC_FILES = { settings: "settings.json", tasks: "tasks.json", projects: "projects.json", notes: "notes.json", trash: "trash.json", pomodoro: "pomodoro.json" };
+const SYNC_MAIN_NAMES = Object.values(SYNC_FILES);
+const SYNC_ARCHIVE_RE = /^archive-(\d{4})\.json$/;
+function pbSyncIsOurs(name) { return SYNC_MAIN_NAMES.includes(name) || SYNC_ARCHIVE_RE.test(name); }
+function pbArchiveFileName(year) { return "archive-" + year + ".json"; }
+function pbHash(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(36) + ":" + text.length;
+}
+const syncSeen = { files: {} };   // 檔名 → { lm, size, hash }
+async function pbLoadSyncSeen() { try { const v = await pbKvGet("syncSeen"); syncSeen.files = v && v.files && typeof v.files === "object" ? v.files : {}; } catch (e) { syncSeen.files = {}; } }
+function pbSaveSyncSeen() { pbKvSet("syncSeen", { files: syncSeen.files }).catch(() => {}); }
+function pbResetSyncSeen() { syncSeen.files = {}; pbSaveSyncSeen(); }
+/* 加密設定改變時：所有檔都要重寫 */
+const pbSyncOldMarkAll = pbMarkAllArchiveDirty;
+pbMarkAllArchiveDirty = function() {
+  pbSyncOldMarkAll();
+  Object.keys(syncSeen.files).forEach(n => { syncSeen.files[n].hash = ""; });
+  pbSaveSyncSeen();
 };
+/* 讀寫排隊：檢查與寫入一次只做一件 */
+let pbSyncChain = Promise.resolve();
+function pbSyncQueue(fn) { const run = pbSyncChain.then(fn, fn); pbSyncChain = run.catch(() => {}); return run; }
+
+/* 手動匯出用：設定＋工作內容（可含封存）合成一個檔 */
 async function pbMainText(includeArchive) {
   const head = JSON.stringify(buildExport({ settings: true, data: true }));
   const years = pbArchiveYears().map(x => x[0]);
-  if (!years.length) return head;
-  if (!includeArchive) return head.slice(0, -1) + ',"archiveYears":' + JSON.stringify(years) + "}";
+  if (!years.length || !includeArchive) return head;
   const parts = [];
   for (const y of years) { const j = await pbArchiveYearJson(y); if (j) parts.push(j); }
   return head.slice(0, -1) + ',"archive":[' + parts.join(",") + "]}";
-}
-async function pbArchiveFileText(year) {
-  return '{"app":' + JSON.stringify(APP_ID) + ',"kind":"paperboard-archive","year":' + year + ',"tasks":[' + (await pbArchiveYearJson(year)) + "]}";
 }
 async function pbWriteHandle(fileHandle, text) {
   const w = await fileHandle.createWritable();
   await w.write(text); await w.close();
 }
 async function pbOut(text) { return pbEnc.cfg.enabled ? pbEncryptText(text) : text; }
-writeSyncFileNow = async function(silent) {
-  await flushRecoveryWrites();
-  if (recovery.conflicts || recovery.external || recovery.error) { if (!silent) toast("請先處理頁面差異或儲存錯誤，再更新同步檔"); return false; }
+function pbSyncPayloads() {
+  const mk = (kind, body) => JSON.stringify(Object.assign({ app: APP_ID, format: "paperboard-folder", schemaVersion: SCHEMA_VERSION, kind: kind }, body));
+  const out = {};
+  out[SYNC_FILES.settings] = mk("settings", { settings: state.settings, savedViews: state.savedViews, templates: state.templates, noteColorIdx: state.noteColorIdx });
+  out[SYNC_FILES.tasks] = mk("tasks", { tasks: state.tasks });
+  out[SYNC_FILES.projects] = mk("projects", { projects: state.projects || [] });
+  out[SYNC_FILES.notes] = mk("notes", { notes: state.notes });
+  out[SYNC_FILES.trash] = mk("trash", { trash: state.trash, deletionMarks: state.deletionMarks });
+  out[SYNC_FILES.pomodoro] = mk("pomodoro", { pomodoroLog: state.pomodoroLog });
+  return out;
+}
+async function pbArchiveFileText(year) {
+  return '{"app":' + JSON.stringify(APP_ID) + ',"format":"paperboard-folder","kind":"archive","year":' + year + ',"tasks":[' + (await pbArchiveYearJson(year)) + "]}";
+}
+/* 資料夾裡屬於看板的檔案：檔名 → { lm, size, file } */
+async function pbFolderStat(dir) {
+  const out = {};
+  for await (const [name, entry] of dir.entries()) {
+    if (entry.kind !== "file" || !pbSyncIsOurs(name)) continue;
+    const f = await entry.getFile();
+    out[name] = { lm: f.lastModified, size: f.size, file: f };
+  }
+  return out;
+}
+function pbSyncChanged(stat) {
+  return Object.keys(stat).filter(n => { const s = syncSeen.files[n]; return !s || s.lm !== stat[n].lm || s.size !== stat[n].size; });
+}
+async function pbReadSyncJson(file, name) {
+  const txt = await file.text();
+  if (!txt.trim()) return null;
+  const plain = (await pbDecryptText(txt, name, true)).replace(/^﻿/, "");
+  let raw;
+  try { raw = JSON.parse(plain); } catch (e) { throw new Error("「" + name + "」不是有效的 JSON"); }
+  if (!raw || typeof raw !== "object" || (raw.app != null && raw.app !== APP_ID)) throw new Error("「" + name + "」不是工作看板的同步檔");
+  return { raw: raw, hash: pbHash(plain) };
+}
+function pbEmptyParsed() { return { kind: "v2", settings: null, tasks: null, notes: null, templates: null, projects: null, savedViews: null, trash: null, deletionMarks: null, pomodoroLog: [], skipped: 0 }; }
+/* 讀資料夾。all = 全部重讀（手動重新載入）；否則只在有檔案變動時讀。
+   回傳 { parsed, seen }，parsed.archive 是變動的封存檔內容；沒有變動回傳 null */
+async function pbReadSyncFolder(dir, all) {
+  const stat = await pbFolderStat(dir);
+  const changed = all ? Object.keys(stat) : pbSyncChanged(stat);
+  if (!changed.length) return null;
+  const seen = {};
+  const data = {}; let settings = null, anyMain = false;
+  if (changed.some(n => SYNC_MAIN_NAMES.includes(n))) {
+    for (const n of SYNC_MAIN_NAMES) {
+      if (!stat[n]) continue;
+      const r = await pbReadSyncJson(stat[n].file, n);
+      seen[n] = { lm: stat[n].lm, size: stat[n].size, hash: r ? r.hash : "" };
+      if (!r) continue;
+      const x = r.raw; anyMain = true;
+      if (n === SYNC_FILES.settings) {
+        if (changed.includes(n) && x.settings && typeof x.settings === "object") settings = x.settings;
+        if (Array.isArray(x.savedViews)) data.savedViews = x.savedViews;
+        if (Array.isArray(x.templates)) data.templates = x.templates;
+        if (typeof x.noteColorIdx === "number") data.noteColorIdx = x.noteColorIdx;
+      } else if (n === SYNC_FILES.tasks) { if (Array.isArray(x.tasks)) data.tasks = x.tasks; }
+      else if (n === SYNC_FILES.projects) { if (Array.isArray(x.projects)) data.projects = x.projects; }
+      else if (n === SYNC_FILES.notes) { if (Array.isArray(x.notes)) data.notes = x.notes; }
+      else if (n === SYNC_FILES.trash) { if (Array.isArray(x.trash)) data.trash = x.trash; if (Array.isArray(x.deletionMarks)) data.deletionMarks = x.deletionMarks; }
+      else if (n === SYNC_FILES.pomodoro) { if (Array.isArray(x.pomodoroLog)) data.pomodoroLog = x.pomodoroLog; }
+    }
+  }
+  /* 番茄鐘紀錄只在有工作清單時合併，這裡補上空清單避免被略過 */
+  if (data.pomodoroLog && !data.tasks) data.tasks = [];
+  const parsed = anyMain ? parseImportText(JSON.stringify({ app: APP_ID, schemaVersion: SCHEMA_VERSION, settings: settings || undefined, data: data })) : pbEmptyParsed();
+  const archive = [];
+  for (const n of changed.filter(n => SYNC_ARCHIVE_RE.test(n))) {
+    try {
+      const r = await pbReadSyncJson(stat[n].file, n);
+      seen[n] = { lm: stat[n].lm, size: stat[n].size, hash: r ? r.hash : "" };
+      if (r && Array.isArray(r.raw.tasks)) archive.push(...normalizeTaskList(r.raw.tasks, false).tasks.filter(t => t.done));
+    } catch (e) { if (/已取消/.test(e.message || "")) throw e; console.warn("封存檔讀取失敗", n, e); }
+  }
+  parsed.archive = archive;
+  return { parsed: parsed, seen: seen };
+}
+function pbSettingsDiffer(parsed) { return !!parsed.settings && JSON.stringify(parsed.settings) !== JSON.stringify(state.settings); }
+function pbUserBusy() {
+  if (modal && modal.kind !== "settings") return true;
+  if (typeof noteModalId !== "undefined" && noteModalId != null) return true;
+  const a = document.activeElement;
+  return !!(a && a.id !== "search" && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));
+}
+/* 把別台電腦的內容合併進來：沿用匯入的合併規則（同一件保留較新的，刪除紀錄會套用） */
+function pbApplyIncoming(parsed) {
+  const keepDrawer = drawerId, keepSel = Array.from(selectedIds), keepModal = modal && modal.kind === "settings" ? modal : null;
+  const realToast = toast; let summary = "";
+  modal = { kind: "import", parsed: parsed, mode: "merge", filename: "同步資料夾", error: "" };
+  toast = function(msg, o) { if (/^匯入完成：/.test(msg)) summary = msg.replace(/^匯入完成：/, "").replace(/（操作歷史.*$/, ""); else realToast(msg, o); };
+  try { executeImport(); } finally { toast = realToast; }
+  if (keepDrawer != null && taskById(keepDrawer)) drawerId = keepDrawer;
+  keepSel.forEach(id => { if (taskById(id)) selectedIds.add(id); });
+  if (keepModal) modal = keepModal;
+  renderAll();
+  toast("已合併其他電腦的更新" + (summary && !/^已套用/.test(summary) ? "：" + summary : ""));
+}
+let pbSyncRetry = null;
+/* 檢查資料夾有沒有別處的更新；有就合併（或等使用者編輯完）。回傳 true 代表這次先不要寫檔 */
+async function pbSyncCheckIncoming() {
   if (!fileSync.handle || !fileSync.ready) return false;
-  if (pbEncLocked()) { fileSync.locked = true; fileSync.pending = true; renderWorkStatus(); if (!silent) toast("同步檔已加密，請先輸入密碼"); return false; }
+  if (pbEncLocked()) { fileSync.locked = true; renderWorkStatus(); return true; }
+  const got = await pbReadSyncFolder(fileSync.handle, false);
+  if (!got) { if (fileSync.incoming) { fileSync.incoming = false; renderWorkStatus(); } return false; }
+  const p = got.parsed;
+  const has = pbHasIncoming(p) || pbSettingsDiffer(p) || (p.archive && p.archive.length);
+  if (has && pbUserBusy()) {
+    fileSync.incoming = true; renderWorkStatus();
+    clearTimeout(pbSyncRetry);
+    pbSyncRetry = setTimeout(() => { pbSyncQueue(pbSyncCheckIncoming).then(held => { if (!held && fileSync.pending) writeSyncFileNow(true); }).catch(() => {}); }, 3000);
+    return true;
+  }
+  fileSync.incoming = false;
+  Object.assign(syncSeen.files, got.seen); pbSaveSyncSeen();
+  if (p.archive && p.archive.length) { const n = await pbMergeIncomingArchive(p.archive); if (n) toast("已併入其他電腦封存的工作 " + n + " 件"); }
+  p.archive = [];
+  if (pbHasIncoming(p) || pbSettingsDiffer(p)) { pbApplyIncoming(p); return true; }
+  renderWorkStatus();
+  return false;
+}
+async function pbWriteSyncFolder(silent) {
+  const dir = fileSync.handle, payloads = pbSyncPayloads();
+  let stat = await pbFolderStat(dir);
+  for (const name of SYNC_MAIN_NAMES) {
+    const text = payloads[name], h = pbHash(text), s = syncSeen.files[name], st = stat[name];
+    if (st && s && s.hash === h && s.lm === st.lm && s.size === st.size) continue;
+    const fh = await dir.getFileHandle(name, { create: true });
+    await pbWriteHandle(fh, await pbOut(text));
+    const f = await fh.getFile();
+    syncSeen.files[name] = { lm: f.lastModified, size: f.size, hash: h };
+  }
+  const years = new Set(pbArchiveYears().map(x => x[0]));
+  years.forEach(y => { if (!stat[pbArchiveFileName(y)]) pb.archiveDirty.add(y); });
+  for (const y of Array.from(pb.archiveDirty)) {
+    const name = pbArchiveFileName(y);
+    if (years.has(y)) {
+      const text = await pbArchiveFileText(y), h = pbHash(text), s = syncSeen.files[name], st = stat[name];
+      if (!(st && s && s.hash === h && s.lm === st.lm && s.size === st.size)) {
+        const fh = await dir.getFileHandle(name, { create: true });
+        await pbWriteHandle(fh, await pbOut(text));
+        const f = await fh.getFile();
+        syncSeen.files[name] = { lm: f.lastModified, size: f.size, hash: h };
+      }
+    } else if (stat[name]) { try { await dir.removeEntry(name); } catch (e) {} delete syncSeen.files[name]; }
+    pb.archiveDirty.delete(y);
+  }
+  if (pb.mode === "idb") pbPut("kv", "archiveDirty", Array.from(pb.archiveDirty)).catch(() => {});
+  pbSaveSyncSeen();
+}
+writeSyncFileNow = function(silent) { return pbSyncQueue(() => pbSyncWriteNow(silent)); };
+async function pbSyncWriteNow(silent) {
+  await flushRecoveryWrites();
+  if (recovery.conflicts || recovery.external || recovery.error) { if (!silent) toast("請先處理頁面差異或儲存錯誤，再更新同步資料夾"); return false; }
+  if (!fileSync.handle || !fileSync.ready) return false;
+  if (pbEncLocked()) { fileSync.locked = true; fileSync.pending = true; renderWorkStatus(); if (!silent) toast("同步資料夾已加密，請先輸入密碼"); return false; }
   fileSync.locked = false;
   try {
-    if (fileSync.kind === "dir") {
-      const main = await fileSync.handle.getFileHandle(SYNC_MAIN_FILE, { create: true });
-      await pbWriteHandle(main, await pbOut(await pbMainText(false)));
-      const years = new Set(pbArchiveYears().map(x => x[0]));
-      for (const y of Array.from(pb.archiveDirty)) {
-        const name = "paperboard-archive-" + y + ".json";
-        if (years.has(y)) await pbWriteHandle(await fileSync.handle.getFileHandle(name, { create: true }), await pbOut(await pbArchiveFileText(y)));
-        else { try { await fileSync.handle.removeEntry(name); } catch (e) {} }
-        pb.archiveDirty.delete(y);
-      }
-      if (pb.mode === "idb") pbPut("kv", "archiveDirty", Array.from(pb.archiveDirty)).catch(() => {});
-    } else {
-      await pbWriteHandle(fileSync.handle, await pbOut(await pbMainText(true)));
-    }
+    if (await pbSyncCheckIncoming()) { fileSync.pending = true; renderWorkStatus(); return false; }
+    await pbWriteSyncFolder(silent);
     fileSync.lastSaved = Date.now(); fileSync.pending = false;
     renderWorkStatus();
     if (modal && modal.kind === "settings" && modal.tab === "data") renderModal();
-    if (!silent) toast("已寫入「" + fileSync.name + "」");
+    if (!silent) toast("已同步到" + fileSync.name);
     return true;
   } catch (e) {
-    console.error("本機自動存檔失敗", e);
+    if (/已取消/.test(e.message || "")) { fileSync.locked = true; renderWorkStatus(); if (!silent) toast(e.message, { type: "error" }); return false; }
+    console.error("同步資料夾寫入失敗", e);
     fileSync.ready = false; renderWorkStatus();
-    if (!silent) toast("寫入同步檔失敗，請重新授權或檢查檔案狀態", { type: "error" });
+    if (!silent) toast("同步資料夾讀寫失敗：" + (e.message || e), { type: "error" });
     return false;
   }
-};
-/* 讀同步來源：單檔，或資料夾裡的主檔＋各年份封存檔。回傳 parsed（含 archive）或 null（空的） */
+}
+/* 手動「從資料夾重新載入」與桌面版沿用：讀整個資料夾 */
 async function pbReadSyncSource() {
-  if (fileSync.kind === "dir") {
-    let mainText = "";
-    try { mainText = await (await (await fileSync.handle.getFileHandle(SYNC_MAIN_FILE)).getFile()).text(); } catch (e) { if (e && e.name !== "NotFoundError") throw e; }
-    if (!mainText.trim()) return null;
-    const parsed = parseImportText(await pbDecryptText(mainText, SYNC_MAIN_FILE, true));
-    const archive = [];
-    for await (const [name, entry] of fileSync.handle.entries()) {
-      if (entry.kind !== "file" || !/^paperboard-archive-\d{4}\.json$/.test(name)) continue;
-      try {
-        const raw = JSON.parse(await pbDecryptText(await (await entry.getFile()).text(), name, true));
-        if (raw && Array.isArray(raw.tasks)) archive.push(...normalizeTaskList(raw.tasks, false).tasks.filter(t => t.done));
-      } catch (e) { if (/已取消/.test(e.message || "")) throw e; console.warn("封存檔讀取失敗", name, e); }
-    }
-    parsed.archive = (parsed.archive || []).concat(archive);
-    return pbFilterIncoming(parsed);
-  }
-  const txt = await (await fileSync.handle.getFile()).text();
-  if (!txt.trim()) return null;
-  return parseImportText(await pbDecryptText(txt, fileSync.name, true));
+  const got = await pbReadSyncFolder(fileSync.handle, true);
+  return got ? got.parsed : null;
 }
 function pbHasIncoming(parsed) {
   const tDiff = parsed.tasks ? mergeTaskLists(state.tasks, parsed.tasks).stats : { added: 0, updated: 0 };
@@ -6873,100 +7034,90 @@ function pbImportModal(parsed, filename) {
   modal = { kind: "import", parsed: parsed, mode: (parsed.tasks || parsed.notes || parsed.savedViews || parsed.trash || parsed.deletionMarks) ? "merge" : "settingsOnly", filename: filename, error: "" };
   renderModal();
 }
-bindSyncFile = async function(existing) {
-  if (typeof window.showSaveFilePicker !== "function") { toast("目前瀏覽器不支援本機檔案綁定", { type: "error" }); return; }
-  try {
-    let handle;
-    if (existing) handle = (await window.showOpenFilePicker({ types: [{ description: "工作看板 JSON", accept: { "application/json": [".json"] } }], multiple: false }))[0];
-    else handle = await window.showSaveFilePicker({ suggestedName: "工作看板同步檔.json", types: [{ description: "工作看板 JSON", accept: { "application/json": [".json"] } }] });
-    if ((await handle.requestPermission({ mode: "readwrite" })) !== "granted") { toast("未取得寫入權限", { type: "error" }); return; }
-    await pbHandleSet("syncDir", null);
-    fileSync.handle = handle; fileSync.kind = "file"; fileSync.name = handle.name; fileSync.ready = true;
-    await idbSetHandle(handle);
-    if (existing) {
-      const parsed = await pbReadSyncSource();
-      if (parsed) {
-        await pbMergeIncomingArchive(parsed.archive);
-        pbImportModal(parsed, handle.name);
-        toast("已綁定「" + handle.name + "」，請確認是否合併現有內容");
-        return;
-      }
+/* 接上資料夾後：先合併資料夾裡已有的內容，再寫入 */
+function pbSyncStart(label) {
+  return pbSyncQueue(async () => {
+    try {
+      const had = Object.keys(await pbFolderStat(fileSync.handle)).length > 0;
+      const held = await pbSyncCheckIncoming();
+      if (label && had) toast(label);
+      if (!held) await pbSyncWriteNow(true);
+    } catch (e) {
+      if (/已取消/.test(e.message || "")) { fileSync.locked = true; renderWorkStatus(); toast(e.message, { type: "error" }); return; }
+      console.error(e); toast("讀取同步資料夾失敗：" + (e.message || e), { type: "error" });
     }
-    await writeSyncFileNow(false);
-    if (modal) renderModal();
-  } catch (e) {
-    if (e && e.name === "AbortError") return;
-    console.error(e); toast("綁定失敗：" + (e.message || e), { type: "error" });
-  }
+    renderWorkStatus(); if (modal && modal.kind === "settings") renderModal();
+  });
+}
+fileSync.kind = "dir";
+initFileSync = async function() {
+  await pbLoadSyncSeen();
+  let h = null, legacy = null;
+  try { h = await pbHandleGet("syncDir"); legacy = await idbGetHandle(); } catch (e) {}
+  if (legacy) { await idbSetHandle(null); if (!h) toast("同步方式已改為「同步資料夾」，請到 設定 → 資料與備份 綁定一個資料夾", { duration: 9000 }); }
+  if (typeof window.showDirectoryPicker !== "function" || !h) return;
+  fileSync.handle = h; fileSync.kind = "dir"; fileSync.name = "資料夾「" + h.name + "」";
+  try { fileSync.ready = (await h.queryPermission({ mode: "readwrite" })) === "granted"; } catch (e) { fileSync.ready = false; }
+  if (modal && modal.kind === "settings") renderModal();
+  renderWorkStatus();
+  if (fileSync.ready && !pbEncLocked()) await pbSyncStart();
 };
 async function bindSyncFolder() {
   if (typeof window.showDirectoryPicker !== "function") { toast("目前瀏覽器不支援資料夾同步，請使用 Chrome 或 Edge", { type: "error" }); return; }
   try {
     const dir = await window.showDirectoryPicker({ id: "paperboard-sync", mode: "readwrite" });
     if ((await dir.requestPermission({ mode: "readwrite" })) !== "granted") { toast("未取得資料夾寫入權限", { type: "error" }); return; }
-    const wasFile = fileSync.handle && fileSync.kind === "file" ? fileSync.handle : null;
-    fileSync.handle = dir; fileSync.kind = "dir"; fileSync.name = "資料夾「" + dir.name + "」"; fileSync.ready = true;
+    fileSync.handle = dir; fileSync.kind = "dir"; fileSync.name = "資料夾「" + dir.name + "」"; fileSync.ready = true; fileSync.lastSaved = null;
     await pbHandleSet("syncDir", dir);
-    await idbSetHandle(null);
+    pbResetSyncSeen();
     pbMarkAllArchiveDirty();
-    /* 從單檔升級：先把舊檔內容讀進來合併，舊檔保留不刪 */
-    if (wasFile) {
-      try {
-        const txt = await (await wasFile.getFile()).text();
-        if (txt.trim()) { const old = parseImportText(await pbDecryptText(txt, wasFile.name, true)); await pbMergeIncomingArchive(old.archive); if (pbHasIncoming(old)) { pbImportModal(old, wasFile.name); toast("已改為資料夾同步；舊同步檔有新內容，請確認合併"); return; } }
-      } catch (e) { console.warn("讀取舊同步檔略過", e); }
-    }
-    const parsed = await pbReadSyncSource();
-    if (parsed) {
-      await pbMergeIncomingArchive(parsed.archive);
-      if (pbHasIncoming(parsed)) { pbImportModal(parsed, SYNC_MAIN_FILE); toast("已綁定資料夾，偵測到裡面已有看板資料，請確認合併"); return; }
-    }
-    await writeSyncFileNow(false);
-    if (modal) renderModal();
+    if (!(await pbEnsureUnlocked())) { fileSync.locked = true; renderWorkStatus(); if (modal) renderModal(); return; }
+    await pbSyncStart("資料夾裡已有看板資料，已與這台電腦的內容合併");
+    toast("已綁定" + fileSync.name + "，之後會自動同步");
   } catch (e) {
     if (e && e.name === "AbortError") return;
     console.error(e); toast("綁定資料夾失敗：" + (e.message || e), { type: "error" });
   }
 }
+bindSyncFile = function() { return bindSyncFolder(); };
 reauthSyncFile = async function() {
   if (!fileSync.handle) return;
   try {
-    const perm = await fileSync.handle.requestPermission({ mode: "readwrite" });
-    fileSync.ready = perm === "granted";
+    fileSync.ready = (await fileSync.handle.requestPermission({ mode: "readwrite" })) === "granted";
     if (!fileSync.ready) { toast("未取得寫入權限", { type: "error" }); renderWorkStatus(); if (modal) renderModal(); return; }
     if (!(await pbEnsureUnlocked())) { fileSync.locked = true; renderWorkStatus(); return; }
-    try {
-      const parsed = await pbReadSyncSource();
-      if (parsed) {
-        const n = await pbMergeIncomingArchive(parsed.archive);
-        if (n) toast("已併入同步檔中的封存工作 " + n + " 件");
-        if (pbHasIncoming(parsed)) { pbImportModal(parsed, fileSync.name); renderWorkStatus(); toast("偵測到同步檔有新內容，請確認合併"); return; }
-      }
-    } catch (e) { if (/已取消/.test(e.message || "")) { toast(e.message, { type: "error" }); return; } console.warn("同步檔預檢略過", e); }
-    await writeSyncFileNow(true);
-    toast("已恢復自動同步「" + fileSync.name + "」");
-    renderWorkStatus(); if (modal) renderModal();
-  } catch (e) { toast("重新授權失敗：" + e.message, { type: "error" }); }
+    await pbSyncStart();
+    toast("已恢復自動同步" + fileSync.name);
+  } catch (e) { toast("重新授權失敗：" + (e.message || e), { type: "error" }); }
 };
 reloadFromSyncFile = async function() {
   if (!fileSync.handle) return;
   try {
     if ((await fileSync.handle.requestPermission({ mode: "read" })) !== "granted") { toast("未取得讀取權限", { type: "error" }); return; }
-    const parsed = await pbReadSyncSource();
-    if (!parsed) { toast("同步檔目前是空的"); return; }
+    const parsed = await pbSyncQueue(() => pbReadSyncSource());
+    if (!parsed || (!parsed.tasks && !parsed.settings && !parsed.notes)) { toast("同步資料夾目前是空的"); return; }
     const n = await pbMergeIncomingArchive(parsed.archive);
     if (n) toast("已併入封存工作 " + n + " 件");
     pbImportModal(parsed, fileSync.name);
   } catch (e) { toast("讀取失敗：" + (e.message || e), { type: "error" }); }
 };
 unbindSyncFile = async function() {
-  fileSync.pending = false; clearTimeout(fileSync.timer);
-  fileSync.handle = null; fileSync.name = ""; fileSync.ready = false; fileSync.lastSaved = null; fileSync.kind = "file"; fileSync.locked = false;
+  fileSync.pending = false; clearTimeout(fileSync.timer); clearTimeout(pbSyncRetry);
+  fileSync.handle = null; fileSync.name = ""; fileSync.ready = false; fileSync.lastSaved = null; fileSync.locked = false; fileSync.incoming = false;
   await idbSetHandle(null); await pbHandleSet("syncDir", null);
+  pbResetSyncSeen();
   if (modal) renderModal();
   renderWorkStatus();
-  toast("已解除同步綁定（檔案本身保留）");
+  toast("已解除同步綁定（資料夾裡的檔案保留）");
 };
+/* 切回這個視窗、或每分鐘一次：看看別台電腦有沒有更新 */
+function pbSyncPoll() {
+  if (!fileSync.handle || !fileSync.ready || pbEncLocked() || document.hidden) return;
+  pbSyncQueue(pbSyncCheckIncoming).then(held => { if (!held && fileSync.pending) writeSyncFileNow(true); }).catch(e => console.warn("同步檢查略過", e));
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pbSyncPoll(); });
+window.addEventListener("focus", pbSyncPoll);
+setInterval(pbSyncPoll, 60000);
 /* 匯入檔案：加密檔先解密 */
 handleImportFile = function(file) {
   file.text().then(async raw => {
@@ -7517,7 +7668,7 @@ const recoveryOldMain=renderMain;renderMain=function(){if(view==='trash'){const 
 const recoveryOldList=listHTML;listHTML=function(tasks,kw){return '<div class="wrap"><div class="lite-actions" style="justify-content:flex-end">'+safeButton('trash-open','最近刪除'+(state.trash.length?' · '+state.trash.length:''))+'</div></div>'+recoveryOldList(tasks,kw);};
 const recoveryOldRenderAll=renderAll;renderAll=function(){recoveryOldRenderAll();renderRecoveryBanner();renderRecoveryStatus();};
 function openRecoveryModal(page,data){safeReturnFocus=document.activeElement;modal={kind:'recovery',page,...data};renderModal();const el=document.querySelector('#modalroot select,#modalroot input,#modalroot .mbody button');if(el)el.focus();}
-function fieldTitle(path){const names={tasks:'工作',notes:'筆記',templates:'範本',projects:'專案',savedViews:'常用清單',settings:'設定',title:'標題',detail:'詳細內容',content:'筆記內容',subtasks:'子任務與順序',plannedDate:'啟動日',dueDate:'截止日',status:'狀態',done:'完成狀態',noteIds:'筆記關聯',splitChildren:'拆分工作',waitingFor:'等待對象',waitingItem:'等待事項',followUpDate:'追蹤日'};let name=names[path[0]]||path[0];if(path[0]!=='settings'){const current=state[path[0]].find(x=>entityIdentity(path[0],x)===path[1])||(recovery.remote&&recovery.remote[path[0]]||[]).find(x=>entityIdentity(path[0],x)===path[1]);if(current)name+='「'+(current.title||current.name||'未命名')+'」';}return name+' · '+(path.length===2?'整筆資料／刪除':names[path[path.length-1]]||path[path.length-1]);}
+function fieldTitle(path){const names={tasks:'工作',notes:'筆記',templates:'範本',projects:'專案',links:'本機檔案',savedViews:'常用清單',settings:'設定',title:'標題',detail:'詳細內容',content:'筆記內容',subtasks:'子任務與順序',plannedDate:'啟動日',dueDate:'截止日',status:'狀態',done:'完成狀態',noteIds:'筆記關聯',splitChildren:'拆分工作',waitingFor:'等待對象',waitingItem:'等待事項',followUpDate:'追蹤日'};let name=names[path[0]]||path[0];if(path[0]!=='settings'){const current=state[path[0]].find(x=>entityIdentity(path[0],x)===path[1])||(recovery.remote&&recovery.remote[path[0]]||[]).find(x=>entityIdentity(path[0],x)===path[1]);if(current)name+='「'+(current.title||current.name||'未命名')+'」';}return name+' · '+(path.length===2?'整筆資料／刪除':names[path[path.length-1]]||path[path.length-1]);}
 function conflictValue(value,path){
   if(value===undefined)return '（此版本已刪除）';if(value===null)return '（未設定）';
   if(typeof value==='boolean')return value?'是':'否';if(typeof value==='string')return value||'（空白）';
@@ -9683,6 +9834,271 @@ function listProjectSelectHTML() {
     + (arch.length ? '<optgroup label="已歸檔">' + arch.map(opt).join("") + "</optgroup>" : "")
     + "</select>";
 }
+
+/* ===================== 桌面版（PaperBoard.exe）與本機檔案連結 =====================
+   - 由 PaperBoard.exe 開啟時，頁面會帶 window.PB_DESKTOP（權杖與資料夾位置）。
+   - 桌面版自動把程式旁的 data 資料夾當成「同步資料夾」：沿用既有的資料夾同步、合併與加密流程，
+     只是把瀏覽器的資料夾權限換成本機服務。
+   - 工作與專案可以連結本機檔案或資料夾；桌面版能開啟、在檔案總管顯示，網頁版只顯示路徑可複製。 */
+var PBD = (window.PB_DESKTOP && typeof window.PB_DESKTOP.token === "string") ? window.PB_DESKTOP : null;
+function isDesktop() { return !!PBD; }
+var pbdWarnAt = 0;
+function pbdServiceLost(msg) {
+  if (Date.now() - pbdWarnAt < 60000) return;
+  pbdWarnAt = Date.now();
+  toast(msg, { type: "error", actionLabel: "重新整理", onAction: () => location.reload() });
+}
+async function pbdFetch(path, opts) {
+  opts = opts || {};
+  let r;
+  try { r = await fetch(path, Object.assign({}, opts, { cache: "no-store", headers: Object.assign({ "X-PB-Token": PBD.token }, opts.headers || {}) })); }
+  catch (e) { pbdServiceLost("PaperBoard 背景服務沒有在執行，修改先存在這個視窗；請重新開啟 PaperBoard.exe"); throw new Error("PaperBoard 背景服務沒有在執行"); }
+  if (r.status === 403) pbdServiceLost("PaperBoard 背景服務已重新啟動，請按「重新整理」讓這個視窗重新連上");
+  if (!r.ok) {
+    let msg = "HTTP " + r.status;
+    try { const j = await r.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    const err = new Error(msg); err.status = r.status;
+    if (r.status === 404 && /NotFound/.test(msg)) err.name = "NotFoundError";
+    throw err;
+  }
+  return r;
+}
+function pbdPost(path, body) {
+  return pbdFetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+}
+
+/* ---------- data 資料夾：模擬瀏覽器的資料夾權杖，讓同步資料夾流程直接沿用 ---------- */
+async function pbdList() { return (await pbdFetch("/api/data/list")).json(); }
+/* 先用清單裡的修改時間與大小；真的要讀內容時才向本機服務拿 */
+function pbdLazyFile(name, mtime, size) {
+  return {
+    name: name, lastModified: mtime, size: size,
+    async text() { const r = await pbdFetch("/api/data/read?name=" + encodeURIComponent(name)); return new TextDecoder().decode(await r.arrayBuffer()); }
+  };
+}
+function pbdFileHandle(name, info) {
+  let known = info || null;
+  return {
+    kind: "file", name: name,
+    queryPermission: async () => "granted", requestPermission: async () => "granted",
+    async getFile() {
+      if (!known) { const f = (await pbdList()).find(x => x.name === name); if (!f) { const e = new Error("找不到 " + name); e.name = "NotFoundError"; throw e; } known = f; }
+      return pbdLazyFile(name, known.mtime, known.size);
+    },
+    async createWritable() {
+      const parts = [];
+      return {
+        write: async d => { parts.push(d); },
+        close: async () => {
+          const res = await (await pbdFetch("/api/data/write?name=" + encodeURIComponent(name), { method: "POST", body: new Blob(parts) })).json();
+          known = res && res.mtime ? { name: name, mtime: res.mtime, size: res.size } : null;
+        }
+      };
+    }
+  };
+}
+var pbdDir = {
+  kind: "directory", name: "data",
+  queryPermission: async () => "granted", requestPermission: async () => "granted",
+  async getFileHandle(name, opts) {
+    const f = (await pbdList()).find(x => x.name === name);
+    if (!f && !(opts && opts.create)) { const e = new Error("找不到 " + name); e.name = "NotFoundError"; throw e; }
+    return pbdFileHandle(name, f || null);
+  },
+  async removeEntry(name) { await pbdFetch("/api/data/delete?name=" + encodeURIComponent(name), { method: "POST" }); },
+  entries: async function* () { for (const f of await pbdList()) yield [f.name, pbdFileHandle(f.name, f)]; }
+};
+const pbdOldInitFileSync = initFileSync;
+initFileSync = async function() {
+  if (!isDesktop()) return pbdOldInitFileSync();
+  await pbLoadSyncSeen();
+  fileSync.handle = pbdDir; fileSync.kind = "dir"; fileSync.name = "桌面版 data 資料夾"; fileSync.ready = true; fileSync.locked = false;
+  renderWorkStatus();
+  if (await pbEnsureUnlocked()) await pbSyncStart();
+  else { fileSync.locked = true; renderWorkStatus(); }
+};
+if (isDesktop()) {
+  /* 桌面版不需要瀏覽器的資料夾綁定與授權 */
+  bindSyncFolder = async function() { toast("桌面版固定使用程式旁的 data 資料夾"); };
+  bindSyncFile = bindSyncFolder;
+  unbindSyncFile = bindSyncFolder;
+  reauthSyncFile = async function() { fileSync.ready = true; await initFileSync(); if (modal) renderModal(); };
+  /* 心跳：讓背景服務知道視窗還開著 */
+  const beat = () => { pbdFetch("/api/heartbeat", { method: "POST" }).catch(() => {}); };
+  beat(); setInterval(beat, 20000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") beat(); });
+}
+/* 設定 → 資料：桌面版改顯示資料夾位置 */
+const pbdOldRenderModal = renderModal;
+renderModal = function() {
+  pbdOldRenderModal();
+  if (!isDesktop() || !modal || modal.kind !== "settings") return;
+  const h = Array.from(document.querySelectorAll("#modalroot .card h3")).find(x => /同步資料夾（跨電腦自動存檔）/.test(x.textContent));
+  const note = document.querySelector("#modalroot .noticecard");
+  if (note && /本機儲存提醒/.test(note.textContent)) note.innerHTML = "<b>桌面版儲存：</b>所有內容都在這台電腦上處理，不會上傳到任何伺服器。資料會自動寫到程式旁的 data 資料夾，視窗本身另外保留一份快取；搬到別台電腦時，帶著整個 PaperBoard 資料夾即可。";
+  if (!h) return;
+  h.parentElement.innerHTML = "<h3>桌面版資料夾（自動存檔）</h3>"
+    + '<p class="desc">所有內容會自動寫到程式旁的 data 資料夾，可以把整個 PaperBoard 資料夾放進 Google Drive／pCloud 帶著走；data\\backups 每天留一份備份。另一台電腦改過資料夾裡的檔案時，會自動合併。</p>'
+    + '<p class="desc" style="color:var(--text)">位置：<code>' + esc(PBD.dataDir || "") + "</code><br>" + (fileSync.locked ? "需要輸入密碼才能繼續存檔" : "自動存檔中") + (fileSync.lastSaved ? " · 上次 " + fmtDateTime(fileSync.lastSaved) : "") + "</p>"
+    + '<div class="row"><button type="button" class="btn sm" data-fs="save-now">立即寫入</button><button type="button" class="btn sm" data-fs="reload">從資料夾重新載入</button><button type="button" class="btn sm" data-desk="open-data">' + icon("folder", 14) + " 開啟資料夾</button></div>";
+};
+
+/* ---------- 本機檔案連結 ---------- */
+const LINK_LIMIT = 50;
+function cleanLocalPath(raw) {
+  let p = String(raw == null ? "" : raw).trim().replace(/^["']+|["']+$/g, "").trim();
+  if (/^file:\/\//i.test(p)) { try { p = decodeURIComponent(p.replace(/^file:\/\/\/?/i, "")).replace(/\//g, "\\"); if (!/^[A-Za-z]:/.test(p)) p = "\\\\" + p.replace(/^\\+/, ""); } catch (e) {} }
+  if (p.length > 1000 || /[\u0000-\u001f]/.test(p)) return "";
+  return /^[A-Za-z]:\\/.test(p) || /^\\\\[^\\]+\\[^\\]+/.test(p) ? p.replace(/\\+$/, "") || p : "";
+}
+function linkBaseName(p) { const parts = p.split("\\").filter(Boolean); return parts[parts.length - 1] || p; }
+function normalizeLinks(raw) {
+  const out = [], seen = new Set();
+  (Array.isArray(raw) ? raw : []).forEach(x => {
+    if (!x || typeof x !== "object") return;
+    const path = cleanLocalPath(x.path);
+    if (!path || seen.has(path.toLowerCase()) || out.length >= LINK_LIMIT) return;
+    seen.add(path.toLowerCase());
+    out.push({ id: cleanStr(x.id, "", 40) || ("l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)), path: path,
+      name: cleanStr(x.name, "", 200) || linkBaseName(path), kind: x.kind === "dir" ? "dir" : "file", addedAt: toMs(x.addedAt) || Date.now() });
+  });
+  return out;
+}
+const linkOldNormalizeTask = normalizeTask;
+normalizeTask = function(t) { const n = linkOldNormalizeTask(t); if (n) n.links = normalizeLinks(t && t.links); return n; };
+const linkOldNormalizeProject = normalizeProject;
+normalizeProject = function(raw) { const p = linkOldNormalizeProject(raw); if (p) p.links = normalizeLinks(raw && raw.links); return p; };
+
+function linkOwner(ref) {
+  const m = /^(task|proj):(\d+)$/.exec(ref || "");
+  if (!m) return null;
+  const id = Number(m[2]);
+  return m[1] === "task" ? { type: "task", id: id, item: taskById(id) } : { type: "proj", id: id, item: projectById(id) };
+}
+function linkSave(o, links, label) {
+  if (o.type === "task") updateTask(o.id, { links: links }, { undoLabel: label });
+  else updateProject(o.id, { links: links }, { undoLabel: label });
+}
+function addLinks(ref, items) {
+  const o = linkOwner(ref); if (!o || !o.item) return;
+  const cur = o.item.links || [], have = new Set(cur.map(l => l.path.toLowerCase()));
+  const add = normalizeLinks(items.map(x => Object.assign({ addedAt: Date.now() }, x))).filter(l => !have.has(l.path.toLowerCase()));
+  if (!add.length) { toast(items.length ? "這些檔案已經連結過了" : "沒有加入任何檔案"); return; }
+  if (cur.length + add.length > LINK_LIMIT) { toast("每件最多連結 " + LINK_LIMIT + " 個檔案或資料夾", { type: "error" }); return; }
+  linkSave(o, cur.concat(add), "連結本機檔案");
+  toast("已連結 " + (add.length === 1 ? "「" + add[0].name + "」" : add.length + " 個項目"), { actionLabel: "復原", onAction: undo });
+}
+function linkRowHTML(ref, l) {
+  const desk = isDesktop();
+  return '<div class="loclink" data-link-row="' + esc(l.id) + '" data-link-path="' + esc(l.path) + '">'
+    + '<span class="loclink-ic" aria-hidden="true">' + icon(l.kind === "dir" ? "folder" : "filetext", 15) + "</span>"
+    + '<span class="loclink-main">' + (desk
+      ? '<button type="button" class="loclink-name" data-link-act="open" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="用預設程式開啟：' + esc(l.path) + '">' + esc(l.name) + "</button>"
+      : '<span class="loclink-name" title="' + esc(l.path) + '">' + esc(l.name) + "</span>")
+    + '<span class="loclink-path">' + esc(l.path) + '</span><span class="loclink-miss" hidden>找不到，可能已移動或改名</span></span>'
+    + '<span class="loclink-acts">'
+    + (desk ? '<button type="button" class="btn sm" data-link-act="reveal" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="在檔案總管中顯示">位置</button>' : "")
+    + '<button type="button" class="btn sm" data-link-act="copy" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="複製路徑">' + icon("copy", 13) + "</button>"
+    + '<button type="button" class="btn sm" data-link-act="remove" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="移除連結（不會刪除檔案）" aria-label="移除連結「' + esc(l.name) + '」">' + icon("x", 13) + "</button>"
+    + "</span></div>";
+}
+function linksSectionHTML(ref, links, readonly) {
+  links = links || [];
+  const desk = isDesktop();
+  let h = '<h4>本機檔案' + (links.length ? " · " + links.length : "") + "</h4>";
+  h += links.length ? '<div class="loclinks">' + links.map(l => linkRowHTML(ref, l)).join("") + "</div>"
+    : '<p class="lite-muted">' + (desk ? "把相關的 Word、PDF 或整個資料夾連結進來，之後一鍵開啟。" : "可貼上檔案或資料夾的完整路徑；用桌面版開啟時能直接開檔。") + "</p>";
+  if (!readonly) {
+    h += '<div class="loclink-add">'
+      + (desk ? '<button type="button" class="btn sm" data-link-act="add-file" data-link-owner="' + ref + '">' + icon("filetext", 13) + " 加入檔案</button>"
+        + '<button type="button" class="btn sm" data-link-act="add-dir" data-link-owner="' + ref + '">' + icon("folder", 13) + " 加入資料夾</button>" : "")
+      + '<form class="loclink-paste" data-link-form="' + ref + '"><input class="finput" maxlength="1000" placeholder="或貼上路徑，例如 D:\\公文\\簽呈.docx" aria-label="貼上檔案或資料夾路徑" autocomplete="off" /><button type="submit" class="btn sm">加入</button></form>'
+      + "</div>";
+  }
+  if (!desk && links.length) h += '<p class="lite-muted loclink-note">網頁版無法直接開啟本機檔案，可複製路徑後貼到檔案總管。</p>';
+  return h;
+}
+/* 桌面版：檢查連結還在不在，找不到的標出來 */
+function checkLinkRows(root) {
+  if (!isDesktop() || !root) return;
+  const rows = Array.from(root.querySelectorAll("[data-link-path]"));
+  if (!rows.length) return;
+  pbdPost("/api/stat", { paths: rows.map(r => r.dataset.linkPath) }).then(r => r.json()).then(res => {
+    rows.forEach((row, i) => { const miss = !(res[i] && res[i].exists); row.classList.toggle("missing", miss); const m = row.querySelector(".loclink-miss"); if (m) m.hidden = !miss; });
+  }).catch(() => {});
+}
+const linkOldDrawer = renderDrawer;
+renderDrawer = function() {
+  linkOldDrawer();
+  const t = taskById(drawerId), col = document.querySelector(".dcol.side") || document.querySelector(".dcol.main");
+  if (!t || !col) return;
+  const sec = document.createElement("section");
+  sec.className = "lite-section loclink-section";
+  sec.innerHTML = linksSectionHTML("task:" + t.id, t.links, false);
+  col.append(sec);
+  checkLinkRows(sec);
+};
+const linkOldProjectDetail = projectDetailHTML;
+projectDetailHTML = function(p) {
+  const h = linkOldProjectDetail(p), mark = '<aside class="proj-side">';
+  if (h.indexOf(mark) < 0) return h;
+  /* 放在「上次停在」之後（手機版側欄第一塊會被提到最上面） */
+  const at = h.indexOf("</section>", h.indexOf(mark));
+  if (at < 0) return h;
+  const cut = at + "</section>".length;
+  return h.slice(0, cut) + '<section class="today-card loclink-section">' + linksSectionHTML("proj:" + p.id, p.links, p.status === "done") + "</section>" + h.slice(cut);
+};
+const linkOldRenderMain = renderMain;
+renderMain = function() { linkOldRenderMain(); if (view === "projects" && projectOpenId) checkLinkRows(document.querySelector(".proj-detail")); };
+
+async function linkAct(btn) {
+  const act = btn.dataset.linkAct, ref = btn.dataset.linkOwner, o = linkOwner(ref);
+  if (!o || !o.item) return;
+  const l = (o.item.links || []).find(x => x.id === btn.dataset.linkId);
+  try {
+    if (act === "add-file" || act === "add-dir") {
+      if (!isDesktop()) return;
+      const res = await (await pbdPost("/api/pick", { kind: act === "add-dir" ? "folder" : "file", multi: true })).json();
+      const paths = (res && res.paths) || [];
+      if (paths.length) addLinks(ref, paths.map(p => ({ path: p, kind: act === "add-dir" ? "dir" : "file" })));
+    } else if (act === "open" && l) {
+      await pbdPost("/api/open", { path: l.path });
+    } else if (act === "reveal" && l) {
+      await pbdPost("/api/reveal", { path: l.path });
+    } else if (act === "copy" && l) {
+      await navigator.clipboard.writeText(l.path);
+      toast("已複製路徑");
+    } else if (act === "remove" && l) {
+      linkSave(o, o.item.links.filter(x => x.id !== l.id), "移除檔案連結");
+      toast("已移除連結「" + l.name + "」（檔案本身沒有刪除）", { actionLabel: "復原", onAction: undo });
+    }
+  } catch (e) {
+    toast(e.status === 404 ? "找不到這個檔案或資料夾，可能已移動或改名" : (e.message || "操作失敗"), { type: "error" });
+  }
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest && e.target.closest("[data-link-act]");
+  if (btn) { e.preventDefault(); e.stopPropagation(); linkAct(btn); return; }
+  const d = e.target.closest && e.target.closest("[data-desk]");
+  if (d && isDesktop() && d.dataset.desk === "open-data") { e.preventDefault(); pbdPost("/api/open-data-dir").catch(err => toast(err.message, { type: "error" })); }
+}, true);
+document.addEventListener("submit", async e => {
+  const f = e.target.closest && e.target.closest("[data-link-form]");
+  if (!f) return;
+  e.preventDefault(); e.stopPropagation();
+  const inp = f.querySelector("input"), path = cleanLocalPath(inp.value);
+  if (!path) { toast("請貼上完整路徑，例如 D:\\公文\\簽呈.docx 或 \\\\伺服器\\分享\\資料夾", { type: "error" }); return; }
+  let kind = /\.[A-Za-z0-9]{1,8}$/.test(linkBaseName(path)) ? "file" : "dir";
+  if (isDesktop()) {
+    try {
+      const st = (await (await pbdPost("/api/stat", { paths: [path] })).json())[0];
+      if (!st || !st.exists) { toast("這台電腦找不到這個路徑，請確認後再加入", { type: "error" }); return; }
+      kind = st.isDir ? "dir" : "file";
+    } catch (err) { toast(err.message, { type: "error" }); return; }
+  }
+  inp.value = "";
+  addLinks(f.dataset.linkForm, [{ path: path, kind: kind }]);
+}, true);
 </script>
 </body>
 </html>
