@@ -22,14 +22,14 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("PaperBoard 紙感工作看板")]
 [assembly: System.Reflection.AssemblyProduct("PaperBoard")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
 
 namespace PaperBoard
 {
     static class Program
     {
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         public const int BasePort = 47820;
         public static string BaseDir, AppDir, DataDir, ProfileDir;
         public static int Port;
