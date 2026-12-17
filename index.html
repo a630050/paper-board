@@ -555,6 +555,10 @@ body.subsorting,body.subsorting *{cursor:grabbing!important;user-select:none}
 .plan-notice summary{cursor:pointer;font-weight:700}.plan-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--dim)}
 .capture-form textarea{width:100%;min-height:90px;resize:vertical}.capture-preview{font-size:12px;line-height:1.8;padding:8px 0;color:var(--dim);white-space:pre-line}
 .plan-date-actions{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.plan-date-actions .btn{min-height:32px}
+.modal.modal-date{max-width:460px}
+.plan-date-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.plan-date-foot .plan-date-clear{color:var(--dim)}
+.plan-date-foot .plan-date-clear:hover{color:var(--danger);border-color:var(--danger)}
 .work-status{border-top:1px solid var(--border);background:var(--surface);padding:3px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;line-height:1.4;color:var(--dim);min-height:0;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap}
 .work-status button{font-size:inherit;line-height:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.work-status button:first-child{flex:1;min-width:0}#work-status-pomo{flex-shrink:0;display:inline-flex;align-items:center;gap:3px}#work-status-pomo svg{color:#dc2626}.work-status .storage-error{color:var(--danger);font-weight:700}
 .work-status .sync-resume{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
@@ -950,6 +954,10 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .proj-next .roundcheck{flex:none}
 .proj-item{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proj-when{flex:none;font-size:11.5px;color:var(--dim)}.proj-when.late{color:#c2410c;font-weight:600}
+.proj-next li.proj-ph{min-height:0;margin:8px 0 1px;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.02em}
+.proj-next li.proj-ph:first-child{margin-top:0}
+.proj-next li.proj-ph::after{content:"";flex:1;height:1px;background:var(--border)}
+.proj-next li.proj-ph.none{font-weight:600;opacity:.85}
 .proj-next li.proj-more{min-height:0;padding-left:26px;font-size:12px;color:var(--dim)}
 .proj-hint{position:absolute;right:14px;bottom:8px;font-size:11px;color:var(--dim);opacity:0;transition:opacity .15s;pointer-events:none}
 .proj-card:hover .proj-hint,.proj-card:focus-visible .proj-hint{opacity:1}
@@ -968,7 +976,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .proj-archive-ask b{flex-basis:100%}.proj-archive-ask p{flex-basis:100%;margin:0 0 4px;font-size:12.5px;color:var(--dim)}
 .proj-archived-bar span{flex:1;font-weight:700;color:var(--dim)}
 .btn.danger-text{color:var(--danger)}
-.proj-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px;align-items:start}
+.proj-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;margin-top:14px;align-items:start}
 .proj-main,.proj-side{display:grid;gap:12px;min-width:0}
 .proj-add{display:flex;gap:8px}.proj-add input{flex:1;min-width:0;background:var(--surface);min-height:42px}
 .proj-side textarea.finput{width:100%;resize:vertical;line-height:1.6;min-height:72px;background:var(--surface)}
@@ -1012,9 +1020,10 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pf-ok:#4ade80;--pf-amber:#fbbf24;--pf-amber-line:#f59e0b;--pf-amber-bg:#f59e0b;--pf-sky:#38bdf8;--pf-danger:#f87171}}
 .pflow-phase-entry{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pflow-phases{margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
-.pflow-phase-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pflow-phase-sep{color:var(--dim);font-size:12px;user-select:none}
-.pflow-phase-pair{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pflow-phase-row{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.pflow-phase-group{display:inline-flex;align-items:center;flex-wrap:wrap;row-gap:8px}
+.pflow-phase-sep{color:var(--dim);font-size:13px;line-height:1;padding:0 3px;user-select:none}
+.pflow-phase-pair{display:inline-flex;align-items:center;gap:0;white-space:nowrap}
 .pflow-phase-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;transition:background .12s,border-color .12s}
 .pflow-phase-chip:hover{border-color:var(--accent)}
 .pflow-phase-chip.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -1157,7 +1166,10 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
 @media (max-width:820px){.pflow-graph-tools [data-pflow="toggle-wide"]{display:none}.pflow-viewport,.proj-detail.flow-wide .pflow-viewport{height:min(440px,62vh)}}
 @media (max-width:700px){.pflow-graph-tools .dhint{flex-basis:100%;order:9}.pflow-graph-tools .spacer{display:none}}
 /* ===== 專案頁上方：左邊階段與下一步、右邊進度與專案說明 ===== */
-.proj-ov{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:12px;align-items:stretch}
+.proj-ov{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;margin-top:12px;align-items:stretch}
+/* 清單模式沒有「下一步」：階段卡不撐高，右欄說明也維持自然高度 */
+.proj-ov.no-next{align-items:start}
+.proj-ov.no-next .proj-ov-main>:last-child{flex:none}
 .proj-ov-main{display:flex;flex-direction:column;gap:12px;min-width:0}
 .proj-ov-main>*{margin-top:0!important}
 .proj-ov-main>:last-child{flex:1}
@@ -1183,14 +1195,14 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
   .dcols.four>.dcol+.dcol{border-left:1px solid var(--border);padding-left:20px}
 }
 @media(min-width:900px) and (max-width:1279px){
-  .dcols.four{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dcols.four>.dcol:nth-child(3){border-left:0;padding-left:0}
-  .dcols.four>.dcol:nth-child(n+3){border-top:1px solid var(--border);padding-top:14px}
+  .dbody{padding:16px 16px 20px}
+  .dcols.four{gap:14px}
+  .dcols.four>.dcol+.dcol{padding-left:13px}
 }
 /* 第二欄（日期與提醒）：每一段間距一致 */
 .dcols.four>.dcol.dates{display:flex;flex-direction:column;gap:18px}
 .dcols.four>.dcol.dates>*{margin:0!important}
-.dcols.four>.dcol.dates .quickdates{margin-top:6px}
+.dcols.four>.dcol.dates .quickdates{margin-top:6px;flex-wrap:wrap;overflow:visible}
 .dcols.four>.dcol.third>:first-child,.dcols.four>.dcol.fourth>:first-child{margin-top:0;padding-top:0;border-top:0}
 /* 分類放在底部「重要・緊急」旁，做成標籤樣式 */
 .dfoot .dfoot-cat{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
@@ -1211,6 +1223,18 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
 .qpick-opt.on{font-weight:700}
 .qpick-dot{width:10px;height:10px;border-radius:999px;flex:none}
 .qpick-check{margin-left:auto;color:var(--accent)}
+/* 專案清單：拖到「＋後續」建立前後關係 */
+.today-row[data-pflow-row]:hover .pflow-grip{opacity:.75}
+body.pflow-linking,body.pflow-linking *{cursor:grabbing!important;user-select:none}
+body.pflow-linking .pflow-row-follow.plink-ok{border:1.5px dashed var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+body.pflow-linking .pflow-row-follow.plink-ok.plink-hover{border-style:solid;background:var(--accent);color:var(--on-accent);transform:scale(1.08);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+body.pflow-linking .pflow-row-follow.plink-no{opacity:.35;text-decoration:line-through}
+body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-color:var(--pf-danger,#c0392b);color:var(--pf-danger,#c0392b)}
+.plink-ghost{position:fixed;left:0;top:0;z-index:91;pointer-events:none;max-width:260px;padding:5px 12px 5px 22px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.plink-ghost::before{content:"⋮⋮";position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:11px;letter-spacing:-3px}
+.plink-tip{position:fixed;left:0;top:0;z-index:91;pointer-events:none;max-width:320px;padding:5px 10px;border-radius:8px;background:#1c1917;color:#fff;font-size:12.5px;font-weight:600;line-height:1.4;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.plink-tip.ok{background:var(--accent);color:var(--on-accent)}
+.plink-tip.no{background:var(--pf-danger,#c0392b)}
 /* 專案模板對話框 */
 .ptpl-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 .ptpl-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer}
@@ -5355,11 +5379,11 @@ function planningModalHTML() {
   } else if(modal.kind==='schedule') {
     const t=taskById(modal.id); if(!t)return '';
     title=modal.field==='followUpDate'?'改追蹤日':'分派日期';
-    body='<p>'+esc(modal.ids ? '分派 '+modal.ids.length+' 件延續工作' : t.title)+'</p>'+(!modal.ids && modal.field==='plannedDate' && t.plannedDate ? '<p class="plan-sub">目前：'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?'，延續至今天':'')+'</p>':'')+'<p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改啟動日，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週',dateKey(addDays(new Date(),7))],[modal.field==='followUpDate'?'取消追蹤日期':'取消日期安排','']].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><button class="btn primary" data-plan="date-save">儲存日期</button>';
+    body='<p>'+esc(modal.ids ? '分派 '+modal.ids.length+' 件延續工作' : t.title)+'</p>'+(!modal.ids && modal.field==='plannedDate' && t.plannedDate ? '<p class="plan-sub">目前：'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?'，延續至今天':'')+'</p>':'')+'<p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改啟動日，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週',dateKey(addDays(new Date(),7))]].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><div class="plan-date-foot"><button class="btn primary" data-plan="date-save">儲存日期</button><button class="btn plan-date-clear" data-plan-date="">'+(modal.field==='followUpDate'?'取消追蹤日期':'取消日期安排')+'</button></div>';
   } else {
     title='今日已有三件重點';body='<p class="plan-sub">選擇要替換的重點；原工作仍保留在今天。</p>'+focusTasks(state.tasks).map(t=>'<p><button class="btn" data-plan-replace="'+t.id+'">取代「'+esc(t.title)+'」</button></p>').join('')+'<button class="btn primary" data-plan="priority-other">放入其他今日安排</button>';
   }
-  return '<div class="overlay" data-modal-bg="1"><div class="modal" role="dialog" aria-modal="true" aria-label="'+title+'"><div class="mhead"><h2>'+title+'</h2><button class="closebtn" data-modal="close" aria-label="關閉">'+icon('x',16)+'</button></div><div class="mbody">'+body+'</div></div></div>';
+  return '<div class="overlay" data-modal-bg="1"><div class="modal'+(modal.kind==='schedule'?' modal-date':'')+'" role="dialog" aria-modal="true" aria-label="'+title+'"><div class="mhead"><h2>'+title+'</h2><button class="closebtn" data-modal="close" aria-label="關閉">'+icon('x',16)+'</button></div><div class="mbody">'+body+'</div></div></div>';
 }
 function capturePreview() {
   const input=document.getElementById('capture-text'), box=document.getElementById('capture-preview');if(!input||!box)return;
@@ -10626,6 +10650,7 @@ const PFLOW_ROW_GAP = 26;
 const PFLOW_LANE_PAD_TOP = 38;
 const PFLOW_LANE_PAD_BOT = 18;
 const PFLOW_PAD_X = 28;
+const PFLOW_BAND_GAP = 56;   // 流程圖換行時，上下兩列之間留給回繞曲線的走道
 
 var pflowConnectFrom = null;
 var pflowExtOpenId = null; // 展開外部前置下拉清單的流程卡片 id（僅介面暫態，不寫入資料）
@@ -11737,7 +11762,7 @@ batchDone = function() {
 };
 
 /* ---------- 自動由左至右流程圖配置（純函式，O(V+E)，狀態變更不位移） ---------- */
-function computeProjectFlowLayout(p, index, phaseFilter) {
+function computeProjectFlowLayout(p, index, phaseFilter, wrapCols) {
   phaseFilter = phaseFilter || "all";
   const scoped = index.tasks.filter(t => {
     if (phaseFilter === "all") return true;
@@ -11804,51 +11829,63 @@ function computeProjectFlowLayout(p, index, phaseFilter) {
     laneDefs.push({ id: phaseFilter, name: label, phase: index.phaseMap.get(phaseFilter) || null, tasks: connected });
   }
 
-  const nodes = [], nodeMap = new Map(), lanes = [];
+  const nodes = [], nodeMap = new Map(), lanes = [], bands = [];
   let curY = 16, maxCol = 0;
   connected.forEach(t => { if (colOf.get(t.id) > maxCol) maxCol = colOf.get(t.id); });
+  // 換行：每 perBand 欄排成一列（band），放不下的欄位往下一列接續，跨列連線再以曲線接回
+  const perBand = Number.isInteger(wrapCols) && wrapCols >= 1 ? Math.min(wrapCols, maxCol + 1) : maxCol + 1;
+  const bandCount = Math.floor(maxCol / perBand) + 1;
+  // 換行時左右各留一條走道給回繞曲線，不壓到階段標籤也不被裁切
+  const padL = bandCount > 1 ? PFLOW_PAD_X + 22 : PFLOW_PAD_X, padR = bandCount > 1 ? PFLOW_PAD_X + 44 : PFLOW_PAD_X;
 
-  laneDefs.forEach(ld => {
-    const byCol = new Map();
-    ld.tasks.forEach(t => {
-      const c = colOf.get(t.id) || 0;
-      if (!byCol.has(c)) byCol.set(c, []);
-      byCol.get(c).push(t);
+  for (let b = 0; b < bandCount; b++) {
+    const bandTop = curY, c0 = b * perBand, c1 = Math.min(maxCol, c0 + perBand - 1);
+    laneDefs.forEach(ld => {
+      const byCol = new Map();
+      ld.tasks.forEach(t => {
+        const c = colOf.get(t.id) || 0;
+        if (c < c0 || c > c1) return;
+        if (!byCol.has(c)) byCol.set(c, []);
+        byCol.get(c).push(t);
+      });
+      if (!byCol.size) return;
+      // 依欄位順序由左到右做輕量重心排序減少交錯，平手以 order / id 穩定排序（與完成狀態無關！）
+      const yHint = new Map();
+      const topPad = ld.name ? PFLOW_LANE_PAD_TOP : 14;
+      let maxColBottom = curY + topPad + PFLOW_NODE_H;
+      for (let c = c0; c <= c1; c++) {
+        const colTasks = byCol.get(c);
+        if (!colTasks || !colTasks.length) continue;
+        colTasks.sort((a, b) => {
+          const avg = t => {
+            const ps = (visPreds.get(t.id) || []).filter(pid => yHint.has(pid));
+            return ps.length ? ps.reduce((s, pid) => s + yHint.get(pid), 0) / ps.length : 1e9;
+          };
+          return (avg(a) - avg(b)) || (a.order - b.order) || (a.id - b.id);
+        });
+        let colY = curY + topPad;
+        colTasks.forEach((t, row) => {
+          const x = padL + (c - c0) * (PFLOW_NODE_W + PFLOW_COL_GAP);
+          const epList = extPreds.get(t.id) || [];
+          // 卡片高度只依結構（是否有外部前置）計算，不依完成狀態，避免勾選後跳位
+          const h = PFLOW_NODE_H + (epList.length > 0 ? 28 : 0);
+          const y = colY;
+          yHint.set(t.id, y + h / 2);
+          const nd = { task: t, x, y, h, col: c, row, band: b, extPreds: epList };
+          nodes.push(nd);
+          nodeMap.set(t.id, nd);
+          colY += h + PFLOW_ROW_GAP;
+        });
+        const colBottom = colY - PFLOW_ROW_GAP;
+        if (colBottom > maxColBottom) maxColBottom = colBottom;
+      }
+      const laneH = (maxColBottom - curY) + PFLOW_LANE_PAD_BOT;
+      lanes.push({ id: ld.id, name: ld.name, phase: ld.phase, y: curY, height: laneH, band: b });
+      curY += laneH;
     });
-    // 依欄位順序由左到右做輕量重心排序減少交錯，平手以 order / id 穩定排序（與完成狀態無關！）
-    const yHint = new Map();
-    const topPad = ld.name ? PFLOW_LANE_PAD_TOP : 14;
-    let maxColBottom = curY + topPad + PFLOW_NODE_H;
-    for (let c = 0; c <= maxCol; c++) {
-      const colTasks = byCol.get(c);
-      if (!colTasks || !colTasks.length) continue;
-      colTasks.sort((a, b) => {
-        const avg = t => {
-          const ps = (visPreds.get(t.id) || []).filter(pid => yHint.has(pid));
-          return ps.length ? ps.reduce((s, pid) => s + yHint.get(pid), 0) / ps.length : 1e9;
-        };
-        return (avg(a) - avg(b)) || (a.order - b.order) || (a.id - b.id);
-      });
-      let colY = curY + topPad;
-      colTasks.forEach((t, row) => {
-        const x = PFLOW_PAD_X + c * (PFLOW_NODE_W + PFLOW_COL_GAP);
-        const epList = extPreds.get(t.id) || [];
-        // 卡片高度只依結構（是否有外部前置）計算，不依完成狀態，避免勾選後跳位
-        const h = PFLOW_NODE_H + (epList.length > 0 ? 28 : 0);
-        const y = colY;
-        yHint.set(t.id, y + h / 2);
-        const nd = { task: t, x, y, h, col: c, row, extPreds: epList };
-        nodes.push(nd);
-        nodeMap.set(t.id, nd);
-        colY += h + PFLOW_ROW_GAP;
-      });
-      const colBottom = colY - PFLOW_ROW_GAP;
-      if (colBottom > maxColBottom) maxColBottom = colBottom;
-    }
-    const laneH = (maxColBottom - curY) + PFLOW_LANE_PAD_BOT;
-    lanes.push({ id: ld.id, name: ld.name, phase: ld.phase, y: curY, height: laneH });
-    curY += laneH;
-  });
+    bands.push({ top: bandTop, bottom: curY });
+    if (b < bandCount - 1) curY += PFLOW_BAND_GAP;
+  }
 
   // 計算所有可視邊的平滑貝茲曲線；同一張卡片的多條連線依對方位置分散出入口，避免疊在一起
   const edges = [];
@@ -11873,6 +11910,7 @@ function computeProjectFlowLayout(p, index, phaseFilter) {
     const span = Math.min(h * 0.5, 16 * (sorted.length - 1));
     return Math.round(nd.y + h / 2 - span / 2 + span * i / (sorted.length - 1));
   };
+  const wrapLanes = new Map();
   connected.forEach(toTask => {
     const toNode = nodeMap.get(toTask.id);
     if (!toNode) return;
@@ -11888,7 +11926,22 @@ function computeProjectFlowLayout(p, index, phaseFilter) {
       const x2 = toNode.x - 2;
       const y2 = portY(inPorts.get(toTask.id), fromTask.id, toNode);
       let d;
-      if (x2 >= x1 - 8) {
+      const fb = fromNode.band || 0, tb = toNode.band || 0;
+      if (tb > fb && !isBack) {
+        // 換到下一列：從卡片右側出來，沿欄間走道往下，在兩列之間的走道往左，再從左側接進目標卡片（圓角曲線）
+        const lane = wrapLanes.get(fb) || 0;
+        wrapLanes.set(fb, lane + 1);
+        const gy = bands[fb].bottom + PFLOW_BAND_GAP / 2 + ((lane % 5) - 2) * 6;
+        const gx = x1 + 34 + (lane % 4) * 7;
+        const lx = Math.max(10, x2 - 30 - (lane % 4) * 5);
+        const r = 22;
+        const r1 = Math.min(r, (gy - y1) / 2), r2 = Math.min(r, (y2 - gy) / 2, Math.abs(gx - lx) / 2);
+        d = "M " + x1 + " " + y1 + " H " + (gx - r1) + " Q " + gx + " " + y1 + " " + gx + " " + (y1 + r1)
+          + " V " + (gy - r1) + " Q " + gx + " " + gy + " " + (gx - r1) + " " + gy
+          + " H " + (lx + r2) + " Q " + lx + " " + gy + " " + lx + " " + (gy + r2)
+          + " V " + (y2 - r2) + " Q " + lx + " " + y2 + " " + (lx + r2) + " " + y2
+          + " H " + x2;
+      } else if (x2 >= x1 - 8 && tb === fb) {
         const dx = Math.max(48, (x2 - x1) * 0.6);
         d = "M " + x1 + " " + y1 + " C " + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2;
       } else {
@@ -11900,20 +11953,59 @@ function computeProjectFlowLayout(p, index, phaseFilter) {
     });
   });
 
-  const width = Math.max(620, PFLOW_PAD_X * 2 + (maxCol + 1) * PFLOW_NODE_W + maxCol * PFLOW_COL_GAP);
-  const height = Math.max(320, curY + 24);
+  const width = Math.max(620, padL + padR + perBand * PFLOW_NODE_W + (perBand - 1) * PFLOW_COL_GAP);
+  const height = Math.max(bandCount > 1 ? 200 : 320, curY + 24);
   independent.sort((a, b) => (a.order - b.order) || (a.id - b.id));
-  return { nodes, nodeMap, edges, lanes, independent, width, height, connectedCount: connected.length };
+  return { nodes, nodeMap, edges, lanes, bands, perBand, wrapped: bandCount > 1, independent, width, height, connectedCount: connected.length };
 }
 
 /* ---------- 專案詳情頁渲染（階段列、下一步、清單分組與自動流程圖） ---------- */
+/* 「等 前一件」：列出尚未完成的前置工作名稱，最多兩件，其餘以件數表示 */
+function pflowWaitLabel(ev) {
+  const names = (ev.unmetPreds || []).map(x => {
+    const nm = String(x.title || "未命名工作");
+    return nm.length > 14 ? nm.slice(0, 13) + "…" : nm;
+  });
+  if (!names.length) return "等前置";
+  return "等 " + names.slice(0, 2).join("、") + (names.length > 2 ? " ＋" + (names.length - 2) : "");
+}
+function pflowWaitTitle(ev) {
+  return "要等這些工作完成：" + (ev.unmetPreds || []).map(x => x.title || "未命名工作").join("、");
+}
+/* 前後關係連續排序：前置排在前面，後續緊接在後，讓一條工作鏈連在一起；
+   同層依 order／id；有循環的工作排到最後，不會卡住 */
+function pflowChainRank(index) {
+  const tasks = index.tasks.slice().sort((a, b) => (a.order - b.order) || (a.id - b.id));
+  const inProj = id => index.taskMap.has(id);
+  const succs = new Map();
+  tasks.forEach(t => (t.predecessorIds || []).forEach(pid => {
+    if (!inProj(pid) || pid === t.id) return;
+    if (!succs.has(pid)) succs.set(pid, []);
+    succs.get(pid).push(t);
+  }));
+  const rank = new Map();
+  const ready = t => (t.predecessorIds || []).every(pid => !inProj(pid) || pid === t.id || rank.has(pid));
+  const visit = start => {
+    const stack = [start];
+    while (stack.length) {
+      const t = stack.pop();
+      if (rank.has(t.id) || !ready(t)) continue;
+      rank.set(t.id, rank.size);
+      const next = (succs.get(t.id) || []).filter(x => !rank.has(x.id));
+      for (let i = next.length - 1; i >= 0; i--) stack.push(next[i]);
+    }
+  };
+  tasks.forEach(visit);
+  tasks.forEach(t => { if (!rank.has(t.id)) rank.set(t.id, rank.size); });
+  return rank;
+}
 function pflowStateBadgeHTML(t, ev) {
   if (!ev) return "";
   if (ev.done) return '<span class="pflow-pill">✓ 已完成</span>';
   if (ev.flowState === "repair") return '<span class="pflow-pill warn">⚠ 關係待修復</span>';
   if (ev.flowState === "in_progress") return '<span class="pflow-pill inprog">▶ 處理中</span>';
   if (ev.flowState === "actionable") return '<span class="pflow-pill ready">● 可處理</span>';
-  if (ev.flowState === "blocked_pred") return '<span class="pflow-pill blocked">⏳ 等前置 ' + ev.unmetPreds.length + '</span>';
+  if (ev.flowState === "blocked_pred") return '<span class="pflow-pill blocked" title="' + esc(pflowWaitTitle(ev)) + '">⏳ ' + esc(pflowWaitLabel(ev)) + '</span>';
   if (ev.flowState === "waiting") return '<span class="pflow-pill">⌛ 等待' + (t.waitingFor ? "：" + esc(t.waitingFor) : "回覆") + '</span>';
   if (ev.flowState === "future") return '<span class="pflow-pill">📅 ' + esc(fmtDue(t.plannedDate)) + ' 啟動</span>';
   return "";
@@ -11948,15 +12040,17 @@ function pflowPhaseBarHTML(p, index, pref, ro) {
   let h = '<section class="pflow-phases" aria-label="專案階段">';
   h += '<div class="pflow-phase-row">';
   h += '<button type="button" class="pflow-phase-chip' + (activeFilter === "all" ? " active" : "") + '" data-pflow-filter="all">全部 ' + index.tasks.length + "</button>";
+  if (phases.length) h += '<span class="pflow-phase-group">';
   phases.forEach((ph, i) => {
     const st = phaseIcon(ph);
     const cnt = index.tasks.filter(t => t.phaseId === ph.id).length;
     h += '<span class="pflow-phase-pair">';
-    if (i > 0) h += '<span class="pflow-phase-sep" aria-hidden="true">／</span>';
+    if (i > 0) h += '<span class="pflow-phase-sep" aria-hidden="true">/</span>';
     h += '<button type="button" class="pflow-phase-chip ' + st.cls + (activeFilter === ph.id ? " active" : "") + '" data-pflow-filter="' + esc(ph.id) + '" title="' + esc(ph.name + "（" + st.title + (ph.dueDate ? " · 截止 " + fmtDue(ph.dueDate) : "") + "）") + '">'
       + esc(ph.name) + ' <span class="pflow-pstate" aria-hidden="true">' + st.ch + "</span>"
       + (cnt ? " <small>" + cnt + "</small>" : "") + "</button></span>";
   });
+  if (phases.length) h += "</span>";
   h += '<button type="button" class="pflow-phase-chip' + (activeFilter === "unphased" ? " active" : "") + '" data-pflow-filter="unphased">未分階段 ' + unphasedCount + "</button>";
   h += "</div>";
 
@@ -12043,8 +12137,10 @@ function pflowProjectRowHTML(t, ev, index, ro) {
   if (badges.length) h = h.replace('<div class="plan-meta">', '<div class="plan-meta">' + badges.join(""));
   if (extraReasons) h = h.replace('</div><div class="plan-actions">', extraReasons + '</div><div class="plan-actions">');
   if (!ro) {
-    const followBtn = '<button type="button" class="btn sm pflow-row-follow" data-pflow="followup-open" data-task-id="' + t.id + '" title="建立接在這件之後的工作">＋後續</button>';
+    const followBtn = '<button type="button" class="btn sm pflow-row-follow" data-pflow="followup-open" data-task-id="' + t.id + '" title="建立接在這件之後的工作；也可以把其他工作拖到這裡">＋後續</button>';
     h = h.replace('<div class="plan-actions">', '<div class="plan-actions">' + followBtn);
+    // 未完成的工作可按住左側握把（或列上空白處）拖到別件的「＋後續」，接在那件之後
+    if (!t.done) h = h.replace('data-plan-row="' + t.id + '">', 'data-plan-row="' + t.id + '" data-pflow-row="' + t.id + '"><span class="grip pflow-grip" data-pflow-grip="' + t.id + '" title="按住拖到其他工作的「＋後續」，就會接在那件之後" aria-hidden="true"></span>');
   }
   return h;
 }
@@ -12131,8 +12227,9 @@ function pflowNodeCardHTML(t, ev, opts, p, index, ro) {
 
 function pflowGraphHTML(p, index, pref, ro) {
   const activeFilter = (pref.phaseFilter === "all" || pref.phaseFilter === "unphased" || index.phaseMap.has(pref.phaseFilter)) ? pref.phaseFilter : "all";
-  const layout = computeProjectFlowLayout(p, index, activeFilter);
-  pflowLastLayout = { projectId: p.id, layout: layout, index: index };
+  const vpGuess = pflowGuessViewportWidth(pref);
+  const layout = computeProjectFlowLayout(p, index, activeFilter, pflowWrapColsFor(vpGuess));
+  pflowLastLayout = { projectId: p.id, layout: layout, index: index, vpWidth: vpGuess };
   const selectedId = (pref.selectedTaskId && index.taskMap.has(pref.selectedTaskId)) ? pref.selectedTaskId : null;
   const srcTask = pflowConnectFrom ? taskById(pflowConnectFrom) : null;
   const connectMap = (srcTask && srcTask.projectId === p.id && !ro) ? pflowBuildConnectMap(srcTask.id, index) : null;
@@ -12154,7 +12251,9 @@ function pflowGraphHTML(p, index, pref, ro) {
   }
 
   if (layout.nodes.length) {
-    h += '<div class="pflow-viewport" id="pflow-viewport" data-pflow-project="' + p.id + '">';
+    // 換行排版時視窗高度跟著內容長高，整張圖不必上下拖曳
+    const vpH = layout.wrapped ? pflowWrappedHeight(layout, pref.flowAuto ? pflowWidthFitZoom(layout, vpGuess) : pref.flowZoom) : 0;
+    h += '<div class="pflow-viewport' + (layout.wrapped ? " wrapped" : "") + '" id="pflow-viewport" data-pflow-project="' + p.id + '"' + (vpH ? ' style="height:' + vpH + 'px"' : "") + ">";
     h += '<div class="pflow-stage" id="pflow-stage" style="width:' + layout.width + 'px;height:' + layout.height + 'px;transform:translate3d(' + pref.flowPanX + 'px,' + pref.flowPanY + 'px,0) scale(' + pref.flowZoom + ')">';
     // 階段泳道標示
     layout.lanes.forEach(ln => {
@@ -12261,12 +12360,55 @@ function pflowApplyTransform(projectId, panX, panY, zoom, keepAuto) {
   setProjectUiPref(projectId, patch);
 }
 
+/* 流程圖換行：以約 65% 縮放能放下的欄數為準（至少 2 欄），超過的欄位往下一列接續 */
+const PFLOW_WRAP_ZOOM = 0.65;
+function pflowWrapColsFor(vw) {
+  if (!vw || vw < 200) return null;
+  // k 欄的寬度 = 左右走道（padL＋padR）＋ k 張卡片 ＋ (k−1) 個欄距
+  const usable = (vw - 24) / PFLOW_WRAP_ZOOM;
+  const pads = PFLOW_PAD_X * 2 + 66;
+  return Math.max(2, Math.floor((usable - pads + PFLOW_COL_GAP) / (PFLOW_NODE_W + PFLOW_COL_GAP)));
+}
+/* 還沒畫出流程圖前先估計視窗寬度：沿用現有視窗，否則依專案頁左欄（3:2）或寬版推算 */
+function pflowGuessViewportWidth(pref) {
+  const vp = document.getElementById("pflow-viewport");
+  if (vp && vp.clientWidth) return vp.clientWidth;
+  const mainCol = document.querySelector(".proj-main");
+  if (mainCol && mainCol.clientWidth) return mainCol.clientWidth - 2;
+  const main = document.getElementById("main");
+  const w = main ? Math.min(main.clientWidth, 1180) - 48 : 900;
+  return pref && pref.flowWide ? w : Math.round((w - 14) * 3 / 5);
+}
+function pflowWidthFitZoom(lay, vw) {
+  return pflowClampZoom(Math.min(1, ((vw || 800) - 24) / lay.width));
+}
+function pflowWrappedHeight(lay, z) {
+  return Math.round(Math.min(1800, Math.max(240, lay.height * z + 24)));
+}
+/* 視窗寬度改變（展開寬版、縮放視窗、側欄變化）導致可放欄數不同時，重新排版一次 */
+function pflowWrapNeedsRelayout(projectId) {
+  const vp = document.getElementById("pflow-viewport");
+  if (!vp || !pflowLastLayout || pflowLastLayout.projectId !== projectId) return false;
+  const want = pflowWrapColsFor(vp.clientWidth), lay = pflowLastLayout.layout;
+  const maxCols = lay.nodes.reduce((m, nd) => Math.max(m, nd.col + 1), 0);
+  const effWant = want ? Math.min(want, maxCols) : maxCols;
+  return effWant !== lay.perBand;
+}
+
 /* auto = 開啟或重繪時自動套用：縮放不低於 60% 以保持字可讀，放不下時從流程起點（左上）開始顯示；
-   按「適合視窗」則一律縮到整張圖放得下 */
+   按「適合視窗」則一律縮到整張圖放得下。換行排版時改以寬度為準，視窗高度跟著內容 */
 function pflowFitView(projectId, auto) {
   const vp = document.getElementById("pflow-viewport");
   if (!vp || !pflowLastLayout || pflowLastLayout.projectId !== projectId) return;
   const lay = pflowLastLayout.layout;
+  if (lay.wrapped) {
+    const zw = pflowWidthFitZoom(lay, vp.clientWidth);
+    vp.style.height = pflowWrappedHeight(lay, zw) + "px";
+    const pxw = Math.max(12, Math.round((vp.clientWidth - lay.width * zw) / 2));
+    pflowApplyTransform(projectId, pxw, 12, zw, true);
+    setProjectUiPref(projectId, { flowAuto: true, flowFitAll: !auto });
+    return;
+  }
   const vw = vp.clientWidth || 800, vh = vp.clientHeight || 520;
   const fit = Math.min((vw - 24) / lay.width, (vh - 24) / lay.height);
   const z = Math.max(auto ? 0.6 : 0.35, Math.min(1, fit));
@@ -12371,8 +12513,8 @@ projectDetailHTML = function(p) {
 
   // 上方左右兩欄：左邊階段列、異常修復提醒、下一步摘要；右邊進度與專案說明
   const donePhTop = index.phases.filter(ph => !!ph.completedAt).length;
-  h += '<div class="proj-ov"><div class="proj-ov-main">'
-    + pflowPhaseBarHTML(p, index, pref, ro) + pflowIssuesBannerHTML(index, ro) + pflowNextStripHTML(p, nextInfo, tk, ro)
+  h += '<div class="proj-ov' + (pref.viewMode === "flow" ? "" : " no-next") + '"><div class="proj-ov-main">'
+    + pflowPhaseBarHTML(p, index, pref, ro) + pflowIssuesBannerHTML(index, ro) + (pref.viewMode === "flow" ? pflowNextStripHTML(p, nextInfo, tk, ro) : "")
     + '</div><aside class="proj-ov-side">'
     + '<section class="today-card proj-summary"><div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
     + "<p>" + (index.phases.length ? "階段完成 " + donePhTop + "/" + index.phases.length + " · " : "") + "工作完成 " + s.done + "/" + s.total + (index.tasks.some(t => t.repeat) ? "（不含重複工作）" : "") + "</p>"
@@ -12414,7 +12556,8 @@ projectDetailHTML = function(p) {
     });
     const readyOrder = new Map(nextInfo.ready.map((t, i) => [t.id, i]));
     groups.ready.sort((a, b) => (readyOrder.has(a.t.id) ? readyOrder.get(a.t.id) : 99999) - (readyOrder.has(b.t.id) ? readyOrder.get(b.t.id) : 99999) || projectTaskSort(a.t, b.t));
-    groups.blocked_pred.sort((a, b) => projectTaskSort(a.t, b.t));
+    const chainRank = pflowChainRank(index);
+    groups.blocked_pred.sort((a, b) => (chainRank.get(a.t.id) - chainRank.get(b.t.id)) || projectTaskSort(a.t, b.t));
     groups.waiting.sort((a, b) => (a.t.followUpDate || "9999").localeCompare(b.t.followUpDate || "9999") || projectTaskSort(a.t, b.t));
     groups.future.sort((a, b) => (a.t.plannedDate || "9999").localeCompare(b.t.plannedDate || "9999") || projectTaskSort(a.t, b.t));
     groups.done.sort((a, b) => (b.t.completedAt || 0) - (a.t.completedAt || 0));
@@ -12485,6 +12628,11 @@ renderMain = function() {
   }
   if (view === "projects" && projectOpenId) {
     const pref = getProjectUiPref(projectOpenId);
+    if (pref.viewMode === "flow" && document.getElementById("pflow-viewport") && pflowWrapNeedsRelayout(projectOpenId) && !pflowWrapRelayoutGuard) {
+      pflowWrapRelayoutGuard = true;
+      try { renderMain(); } finally { pflowWrapRelayoutGuard = false; }
+      return;
+    }
     if (pref.viewMode === "flow" && pref.flowAuto && document.getElementById("pflow-viewport")) pflowFitView(projectOpenId, !pref.flowFitAll);
     if (pref.viewMode === "flow" && pref.selectedTaskId) pflowHighlightSelection(pref.selectedTaskId);
     if (prevMain && prevTop > 0 && document.querySelector('[data-proj-detail="' + projectOpenId + '"]')) {
@@ -12837,7 +12985,28 @@ projectCardHTML = function(p, tk, now) {
   const readyIds = new Set(nextInfo.ready.map(t => t.id));
   const restOpen = s.open.filter(t => t.status !== "waiting" && !readyIds.has(t.id)).sort(projectNearSort);
   const todo = nextInfo.ready.concat(restOpen);
-  const next = todo.slice(0, PROJ_CARD_ITEMS);
+  // 依階段分組：每組先保留一格（階段在前、未分階段在後），剩下的格數再依優先順序補滿
+  const phaseRank = new Map(phases.map((ph, i) => [ph.id, i]));
+  const groupOf = t => (phases.length && t.phaseId && phaseRank.has(t.phaseId)) ? t.phaseId : "";
+  const groupRank = g => g === "" ? 1e6 : phaseRank.get(g);
+  const pickedIds = new Set();
+  if (phases.length) {
+    const firstOf = new Map();
+    todo.forEach(t => { const g = groupOf(t); if (!firstOf.has(g)) firstOf.set(g, t); });
+    Array.from(firstOf.keys()).sort((x, y) => groupRank(x) - groupRank(y)).slice(0, PROJ_CARD_ITEMS).forEach(g => pickedIds.add(firstOf.get(g).id));
+  }
+  todo.forEach(t => { if (pickedIds.size < PROJ_CARD_ITEMS) pickedIds.add(t.id); });
+  const prio = new Map(todo.map((t, i) => [t.id, i]));
+  const next = todo.filter(t => pickedIds.has(t.id)).sort((x, y) => phases.length ? (groupRank(groupOf(x)) - groupRank(groupOf(y))) || (prio.get(x.id) - prio.get(y.id)) : 0);
+  let lastGroup = null;
+  const groupSep = t => {
+    if (!phases.length) return "";
+    const g = groupOf(t);
+    if (g === lastGroup) return "";
+    lastGroup = g;
+    const ph = g ? index.phaseMap.get(g) : null;
+    return '<li class="proj-ph' + (g ? "" : " none") + '">' + esc(ph ? ph.name : "未分階段") + "</li>";
+  };
   return '<article class="proj-card' + (p.status === "done" ? " archived" : "") + '" style="--pc:' + colorBg(p.color) + '" data-proj-open="' + p.id + '" tabindex="0" aria-label="專案「' + esc(p.name) + '」，點擊或按 Enter 開啟" title="點擊開啟專案">'
     + '<div class="proj-top"><h3>' + highlight(p.name, search) + '</h3><span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>"
     + '<div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
@@ -12851,9 +13020,9 @@ projectCardHTML = function(p, tk, now) {
     + (next.length ? '<ul class="proj-next">' + next.map(t => {
       let li = projectCardItemHTML(t, tk);
       const ev = index.evalByTask.get(t.id);
-      if (ev && ev.hasUnmetPreds) li = li.replace("</li>", '<span class="pflow-pill blocked" style="font-size:10px;padding:0 5px">等前置 ' + ev.unmetPreds.length + "</span></li>");
+      if (ev && ev.hasUnmetPreds) li = li.replace("</li>", '<span class="pflow-pill blocked" style="font-size:10px;padding:0 5px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(pflowWaitTitle(ev)) + '">' + esc(pflowWaitLabel(ev)) + "</span></li>");
       else if (ev && ev.inProgress && ev.actionable) li = li.replace("</li>", '<span class="pflow-pill inprog" style="font-size:10px;padding:0 5px">處理中</span></li>');
-      return li;
+      return groupSep(t) + li;
     }).join("")
       + (todo.length > next.length ? '<li class="proj-more">還有 ' + (todo.length - next.length) + " 件</li>" : "") + "</ul>" : "")
     + '<span class="proj-hint" aria-hidden="true">點擊開啟</span>'
@@ -13315,9 +13484,11 @@ document.addEventListener("wheel", e => {
 }, { passive: false });
 // 視窗大小改變時，仍是自動適合視窗的流程圖重新置中縮放
 let pflowResizeTimer = null;
+var pflowWrapRelayoutGuard = false;   // var：renderMain 可能在這行之前就被呼叫
 window.addEventListener("resize", () => {
   clearTimeout(pflowResizeTimer);
   pflowResizeTimer = setTimeout(() => {
+    if (view === "projects" && projectOpenId && document.getElementById("pflow-viewport") && pflowWrapNeedsRelayout(projectOpenId)) { renderMain(); return; }
     if (view === "projects" && projectOpenId && document.getElementById("pflow-viewport") && getProjectUiPref(projectOpenId).flowAuto) pflowFitView(projectOpenId, !getProjectUiPref(projectOpenId).flowFitAll);
   }, 150);
 });
@@ -14026,6 +14197,181 @@ if (isDesktop()) {
     if (c.url && c.auto && (!c.last || Date.now() - c.last.at > ICAL_AUTO_MS)) icalSync(false);
   });
 }
+
+/* ===================== 專案工作清單：拖到「＋後續」建立前後關係 =====================
+   按住未完成工作的握把（滑鼠也可按列上空白處）拖到另一件工作的「＋後續」放開：
+   被拖的工作接在那件之後（加一條前置連線），並把排序放在那件的下一個。
+   會形成循環、已經直接或間接接在後面、自己、跨專案的目標一律擋下並說明原因。 */
+let plink = null, plinkJust = false;
+function plinkProjectTasks(projectId) { return state.tasks.filter(t => t.projectId === projectId); }
+/* dragId 之後（直接或間接）的所有工作：目標若在其中，連回去就會形成循環 */
+function plinkAfterSet(dragId, list) {
+  const succ = new Map();
+  list.forEach(t => (t.predecessorIds || []).forEach(pid => { if (!succ.has(pid)) succ.set(pid, []); succ.get(pid).push(t.id); }));
+  const seen = new Set(), q = [dragId];
+  for (let i = 0; i < q.length; i++) (succ.get(q[i]) || []).forEach(s => { if (!seen.has(s)) { seen.add(s); q.push(s); } });
+  return seen;
+}
+/* dragId 之前（直接或間接）的所有工作 */
+function plinkBeforeSet(dragId, list) {
+  const map = new Map(list.map(t => [t.id, t]));
+  const seen = new Set(), q = [dragId];
+  for (let i = 0; i < q.length; i++) {
+    const t = map.get(q[i]); if (!t) continue;
+    (t.predecessorIds || []).forEach(pid => { if (map.has(pid) && !seen.has(pid)) { seen.add(pid); q.push(pid); } });
+  }
+  return seen;
+}
+function plinkCheck(dragId, targetId) {
+  const drag = taskById(dragId), tgt = taskById(targetId);
+  if (!drag || !tgt) return { ok: false, reason: "找不到這件工作" };
+  const dn = "「" + (drag.title || "未命名工作") + "」", tn = "「" + (tgt.title || "未命名工作") + "」";
+  if (dragId === targetId) return { ok: false, reason: "不能接在自己後面" };
+  if (!drag.projectId || drag.projectId !== tgt.projectId) return { ok: false, reason: "只能接在同一個專案的工作後面" };
+  const proj = projectById(drag.projectId);
+  if (!proj || proj.status === "done") return { ok: false, reason: "已歸檔的專案不能修改" };
+  if (drag.done) return { ok: false, reason: dn + "已完成" };
+  if ((drag.predecessorIds || []).includes(targetId)) return { ok: false, reason: dn + "已經接在" + tn + "之後" };
+  const list = plinkProjectTasks(drag.projectId);
+  if (plinkAfterSet(dragId, list).has(targetId)) return { ok: false, cycle: true, reason: tn + "本身排在" + dn + "之後，再接回去會形成循環" };
+  if (plinkBeforeSet(dragId, list).has(targetId)) return { ok: false, reason: dn + "已經間接排在" + tn + "之後" };
+  const v = validateAddPredecessor(dragId, targetId, state.tasks);
+  return v.ok ? { ok: true, reason: "" } : { ok: false, reason: v.reason };
+}
+function plinkApply(dragId, targetId) {
+  const chk = plinkCheck(dragId, targetId);
+  if (!chk.ok) { toast(chk.reason, { type: "error" }); return false; }
+  const drag = taskById(dragId), tgt = taskById(targetId);
+  const wasNoEdge = buildProjectFlowIndex(drag.projectId, state.tasks, state.projects).edgeCount === 0;
+  pushUndo("接在後面：「" + (tgt.title || "未命名") + "」→「" + (drag.title || "未命名") + "」");
+  drag.predecessorIds = uniq((drag.predecessorIds || []).concat(tgt.id));
+  // 排序放在前置工作的下一個：取前置與下一件之間的值，不動到其他工作
+  const later = plinkProjectTasks(drag.projectId).filter(t => t.id !== drag.id && t.id !== tgt.id && t.order > tgt.order).map(t => t.order);
+  drag.order = later.length ? (tgt.order + Math.min.apply(null, later)) / 2 : tgt.order + 1;
+  drag.updatedAt = Date.now();
+  if (wasNoEdge && getProjectUiPref(drag.projectId).viewMode === "list") pflowFirstEdgeNudge = drag.projectId;
+  saveState();
+  flashId = drag.id;
+  setTimeout(() => { if (flashId === drag.id) flashId = null; }, 1300);
+  renderAll();
+  toast("「" + (drag.title || "未命名工作") + "」已接在「" + (tgt.title || "未命名工作") + "」之後" + (tgt.done ? "" : "，等它完成後才能開始"), { actionLabel: "復原", onAction: undo });
+  return true;
+}
+function plinkCheckCached(id) {
+  if (!plink.checks.has(id)) plink.checks.set(id, plinkCheck(plink.id, id));
+  return plink.checks.get(id);
+}
+function plinkMarkTargets() {
+  document.querySelectorAll(".pflow-row-follow[data-task-id]").forEach(b => {
+    const c = plinkCheckCached(Number(b.dataset.taskId));
+    b.classList.toggle("plink-ok", c.ok);
+    b.classList.toggle("plink-no", !c.ok);
+  });
+}
+function plinkHover(x, y) {
+  const d = plink; if (!d || !d.started) return;
+  const under = document.elementFromPoint(x, y);
+  let btn = under && under.closest ? under.closest(".pflow-row-follow[data-task-id]") : null;
+  if (btn && !btn.classList.contains("plink-ok") && !btn.classList.contains("plink-no")) plinkMarkTargets(); // 中途重繪後補標記
+  document.querySelectorAll(".pflow-row-follow.plink-hover").forEach(b => { if (b !== btn) b.classList.remove("plink-hover"); });
+  const rz = uiZoom();
+  d.tip.style.left = (x + 14) / rz + "px";
+  d.tip.style.top = (y + 44) / rz + "px";
+  if (!btn) {
+    d.target = null; d.hoverNo = null;
+    d.tip.className = "plink-tip"; d.tip.textContent = "拖到某件工作的「＋後續」放開";
+    return;
+  }
+  btn.classList.add("plink-hover");
+  const tid = Number(btn.dataset.taskId), c = plinkCheckCached(tid), tgt = taskById(tid);
+  if (c.ok) {
+    d.target = tid; d.hoverNo = null;
+    d.tip.className = "plink-tip ok"; d.tip.textContent = "放開：接在「" + ((tgt && tgt.title) || "未命名工作") + "」之後";
+  } else {
+    d.target = null; d.hoverNo = c.reason;
+    d.tip.className = "plink-tip no"; d.tip.textContent = "✕ " + c.reason;
+  }
+}
+function plinkAutoScroll() {
+  const d = plink; if (!d || !d.started) return;
+  const main = document.getElementById("main");
+  if (main) {
+    const r = main.getBoundingClientRect(), edge = 70;
+    let dy = 0;
+    if (d.lastY < r.top + edge) dy = -Math.ceil((r.top + edge - d.lastY) / 5);
+    else if (d.lastY > r.bottom - edge) dy = Math.ceil((d.lastY - (r.bottom - edge)) / 5);
+    if (dy) { const before = main.scrollTop; main.scrollTop += dy; if (main.scrollTop !== before) plinkHover(d.lastX, d.lastY); }
+  }
+  d.raf = requestAnimationFrame(plinkAutoScroll);
+}
+function plinkFinish(e, cancel) {
+  if (!plink || (e && e.pointerId != null && e.pointerId !== plink.pointerId)) return;
+  const d = plink; plink = null;
+  if (d.raf) cancelAnimationFrame(d.raf);
+  if (d.ghost) d.ghost.remove();
+  if (d.tip) d.tip.remove();
+  if (d.row) d.row.classList.remove("dragsrc");
+  document.body.classList.remove("pflow-linking");
+  document.querySelectorAll(".pflow-row-follow.plink-ok,.pflow-row-follow.plink-no,.pflow-row-follow.plink-hover").forEach(b => b.classList.remove("plink-ok", "plink-no", "plink-hover"));
+  if (!d.started) return;
+  plinkJust = true; setTimeout(() => { plinkJust = false; }, 120);
+  if (cancel) return;
+  if (d.target) plinkApply(d.id, d.target);
+  else if (d.hoverNo) toast(d.hoverNo, { type: "error" });
+}
+document.addEventListener("pointerdown", e => {
+  if (plink || e.button !== 0 || view !== "projects" || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const tgtEl = e.target;
+  if (!tgtEl || !tgtEl.closest) return;
+  const row = tgtEl.closest("[data-pflow-row]");
+  if (!row) return;
+  const onGrip = !!tgtEl.closest("[data-pflow-grip]");
+  if (!onGrip) {
+    // 列上空白處：只限滑鼠，且避開文字、按鈕與輸入元件，保留選取文字與點擊
+    if (e.pointerType !== "mouse") return;
+    if (tgtEl.closest('button,input,select,textarea,a,label,summary,details,[contenteditable="true"],.tsubs,.roundcheck,.pill,.pflow-pill,.pflow-multi-cond')) return;
+    if (typeof pbOverText === "function" && pbOverText(row, e.clientX, e.clientY)) return;
+  }
+  const id = Number(row.dataset.pflowRow), task = taskById(id);
+  if (!task || task.done) return;
+  const proj = projectById(task.projectId);
+  if (!proj || proj.status === "done") return;
+  e.preventDefault();
+  const rect = row.getBoundingClientRect();
+  plink = { id, row, rect, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, offX: e.clientX - rect.left, offY: e.clientY - rect.top, started: false, ghost: null, tip: null, target: null, hoverNo: null, checks: new Map(), raf: 0 };
+});
+document.addEventListener("pointermove", e => {
+  const d = plink;
+  if (!d || e.pointerId !== d.pointerId) return;
+  d.lastX = e.clientX; d.lastY = e.clientY;
+  if (!d.started) {
+    if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 6) return;
+    d.started = true;
+    document.body.classList.add("pflow-linking");
+    plinkMarkTargets();
+    // 拖曳中只顯示小標籤，不遮住目標的「＋後續」按鈕
+    const g = document.createElement("div"); g.className = "plink-ghost";
+    const dt = taskById(d.id); g.textContent = (dt && dt.title) || "未命名工作";
+    document.body.appendChild(g); d.ghost = g;
+    d.row.classList.add("dragsrc");
+    const tip = document.createElement("div"); tip.className = "plink-tip"; tip.setAttribute("role", "status");
+    document.body.appendChild(tip); d.tip = tip;
+    const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges();
+    d.raf = requestAnimationFrame(plinkAutoScroll);
+  }
+  e.preventDefault();
+  const rz = uiZoom();
+  d.ghost.style.left = (e.clientX + 14) / rz + "px";
+  d.ghost.style.top = (e.clientY + 12) / rz + "px";
+  plinkHover(e.clientX, e.clientY);
+}, { passive: false });
+document.addEventListener("pointerup", e => plinkFinish(e, false));
+document.addEventListener("pointercancel", e => plinkFinish(e, true));
+window.addEventListener("blur", () => plinkFinish(null, true));
+document.addEventListener("keydown", e => {
+  if (plink && plink.started && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); plinkFinish(null, true); }
+}, true);
+document.addEventListener("click", e => { if (plinkJust) { e.stopPropagation(); e.preventDefault(); } }, true);
 </script>
 </body>
 </html>
