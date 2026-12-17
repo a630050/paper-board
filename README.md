@@ -101,7 +101,7 @@
 
 `desktop/` 資料夾是一個小小的 Windows 外殼，讓看板像一般程式一樣開啟，資料直接存成資料夾裡的 JSON 檔。
 
-- **建置**：在 `desktop` 資料夾執行 `build.cmd`，用 Windows 內建的 .NET Framework 編譯，不需要下載任何東西；成品在 `desktop/dist/PaperBoard/`（`PaperBoard.exe`、`app/index.html`、`data/`、`使用說明.txt`）。
+- **建置**：在 `desktop` 資料夾執行 `build.cmd`，用 Windows 內建的 .NET Framework 編譯，不需要下載任何東西；成品在 `desktop/dist/PaperBoard/`（`PaperBoard.exe`、`app/index.html`、`data/`、`使用說明.txt`）。程式圖示 `paperboard.ico` 由 `make-icon.ps1` 繪製（沿用網頁版的四色象限方塊），要改圖示時改這個腳本再重新產生即可。
 - **使用**：雙擊 `PaperBoard.exe`，會用 Edge 的「應用程式視窗」開啟看板；右下角系統匣有圖示，可重新開啟視窗、開啟資料夾或結束。
 - **資料**：自動寫到程式旁的 `data` 資料夾（與同步資料夾相同的檔案結構），`data/backups` 每天留一份、最多 14 份。整個 `PaperBoard` 資料夾可以放進雲端硬碟帶著走；別台電腦改過檔案時會自動合併，不會直接蓋掉；在新電腦第一次開啟時會自動載入資料夾內容。
 - **安全**：服務只開在本機 `127.0.0.1`，每次啟動產生隨機通行碼並檢查來源；檔名有白名單，開啟檔案時拒絕 exe、bat、ps1 等可執行類型。

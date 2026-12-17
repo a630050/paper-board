@@ -84,7 +84,7 @@ namespace PaperBoard
             var th = new Thread(server.Run); th.IsBackground = true; th.Start();
 
             tray = new NotifyIcon();
-            try { tray.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { tray.Icon = SystemIcons.Application; }
+            tray.Icon = TrayIcon();
             tray.Text = "PaperBoard 紙感工作看板";
             var menu = new ContextMenuStrip();
             menu.Items.Add("開啟工作看板", null, delegate { LaunchWindow(Port); });
@@ -117,6 +117,18 @@ namespace PaperBoard
             try { tray.Visible = false; tray.Dispose(); } catch { }
             Application.Exit();
             Environment.Exit(0);
+        }
+
+        /* 系統匣用圖示檔裡的小尺寸版本（只有四色方塊，比縮小的大圖清楚） */
+        static Icon TrayIcon()
+        {
+            try
+            {
+                using (var st = typeof(Program).Assembly.GetManifestResourceStream("PaperBoard.ico"))
+                    if (st != null) return new Icon(st, SystemInformation.SmallIconSize);
+            }
+            catch { }
+            try { return Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { return SystemIcons.Application; }
         }
 
         static string ShortHash(string text)

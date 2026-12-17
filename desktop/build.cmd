@@ -15,7 +15,8 @@ if not exist "%OUT%\app" mkdir "%OUT%\app"
 if not exist "%OUT%\data" mkdir "%OUT%\data"
 
 set "ICON="
-if exist "%HERE%paperboard.ico" set "ICON=/win32icon:%HERE%paperboard.ico"
+rem The icon is drawn by make-icon.ps1; it is also embedded so the tray can use the 16px version.
+if exist "%HERE%paperboard.ico" set ICON=/win32icon:"%HERE%paperboard.ico" /resource:"%HERE%paperboard.ico",PaperBoard.ico
 
 "%CSC%" /nologo /codepage:65001 /optimize+ /target:winexe /platform:anycpu %ICON% ^
   /out:"%OUT%\PaperBoard.exe" ^
