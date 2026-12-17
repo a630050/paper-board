@@ -1156,6 +1156,46 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
 @media (hover:none),(pointer:coarse){.pflow-hint-mouse{display:none}.pflow-hint-touch{display:inline}}
 @media (max-width:820px){.pflow-graph-tools [data-pflow="toggle-wide"]{display:none}.pflow-viewport,.proj-detail.flow-wide .pflow-viewport{height:min(440px,62vh)}}
 @media (max-width:700px){.pflow-graph-tools .dhint{flex-basis:100%;order:9}.pflow-graph-tools .spacer{display:none}}
+/* ===== 專案頁上方：左邊階段與下一步、右邊進度與專案說明 ===== */
+.proj-ov{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:12px;align-items:stretch}
+.proj-ov-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.proj-ov-main>*{margin-top:0!important}
+.proj-ov-main>:last-child{flex:1}
+@media(min-width:900px){.drawer .dcols.three #d-detail{min-height:200px}}
+.proj-ov-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.proj-ov-side .proj-desc{flex:1;display:flex;flex-direction:column}
+.proj-ov-side .proj-desc textarea.finput{flex:1;width:100%;resize:vertical;line-height:1.6;min-height:72px;background:var(--surface)}
+.proj-ov .pflow-phases .pflow-phase-meta .btn,.proj-ov .pflow-phase-info .btn{white-space:nowrap}
+.plan-heading-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:820px){.proj-ov{grid-template-columns:1fr}}
+/* ===== 工作詳情：置中彈窗，三欄（內容｜時間｜專案與連結） ===== */
+@keyframes dlg-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media(min-width:900px){
+  .drawer{inset:0;margin:auto;width:min(1500px,max(calc(80vw / var(--uiz,1)),min(980px,calc(100vw / var(--uiz,1) - 32px))));height:calc(86dvh / var(--uiz,1));border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:dlg-in .18s ease-out}
+  .drawer-backdrop{background:rgba(20,16,12,.42);backdrop-filter:blur(2px)}
+  body.drawer-open .pomowrap{right:16px}
+  body.drawer-open[data-traypos=right] .trayfab{right:12px}
+  body.drawer-open[data-traypos=center] .trayfab{left:50%}
+  body.drawer-open #trayroot .tray{right:0}
+  .dbody{padding:18px 22px 22px}
+  .dcols.three{grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr) minmax(270px,1.05fr);gap:20px}
+}
+@media(min-width:900px) and (max-width:1099px){
+  .dcols.three{grid-template-columns:minmax(0,1.2fr) minmax(250px,1fr)}
+  .dcols.three>.dcol.main{grid-row:span 2}
+  .dcols.three>.dcol.third{grid-column:2;border-top:1px solid var(--border);padding-top:12px}
+}
+/* 專案模板對話框 */
+.ptpl-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.ptpl-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer}
+.ptpl-opt.on,.ptpl-opt:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent)}
+.ptpl-opt input{position:absolute;opacity:0;pointer-events:none}
+.ptpl-dot{width:12px;height:12px;border-radius:999px;background:var(--pc);flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ptpl-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ptpl-info small{color:var(--dim);font-size:12px}
+.ptpl-check{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13px;line-height:1.5}
+.ptpl-check input{margin-top:3px}
+.tplinfo .ptpl-rename{padding:4px 8px;min-height:30px;font-weight:700;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -1616,6 +1656,7 @@ function sortNotes(list) {
 }
 function normalizeTemplate(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (raw.kind === "project") return normalizeProjectTemplate(raw);
   const name = String(raw.name == null ? "" : raw.name).trim().slice(0, 80);
   if (!name) return null;
   const createdAt = toMs(raw.createdAt) || Date.now();
@@ -3359,8 +3400,8 @@ function settingsPaneHTML(tab) {
   if (tab === "templates") {
     return '<div class="card"><h3>工作範本（SOP 一鍵展開）</h3>'
       + '<p class="desc">把常做的流程（含子任務、分類、重複週期）存成範本。點任一張工作便利貼右側詳情底部的「存範本」即可加入。</p>'
-      + (state.templates.length
-        ? '<div class="tpllist">' + state.templates.map(tp =>
+      + (taskTemplates().length
+        ? '<div class="tpllist">' + taskTemplates().map(tp =>
           '<div class="tplitem"><span class="dot" style="background:' + colorBg(tp.color) + '"></span>'
           + '<div class="tplinfo"><b>' + esc(tp.name) + "</b><span>" + esc(quadrantOf(tp.quadrant).title)
           + (tp.category ? " · " + esc(tp.category) : "")
@@ -3474,7 +3515,8 @@ function paletteItems(q) {
     { group: "常用動作", id: "cmd:notes", label: "開啟筆記板", hint: "B", run: () => openNotesBoard() },
     { group: "常用動作", id: "cmd:report", label: "一鍵產出工作週報", hint: "", run: () => openReportModal() },
     { group: "常用動作", id: "cmd:new", label: "新增工作（開啟詳情）", hint: "N", run: () => openNewTask(maxQuad || "q1") },
-    ...state.templates.map(tp => ({ group: "套用工作範本", id: "tpl:" + tp.id, label: "範本：" + tp.name, hint: tp.subtasks.length ? tp.subtasks.length + " 子任務" : "", color: colorBg(tp.color), run: () => createTaskFromTemplate(tp.id) })),
+    ...projectTemplates().map(tp => ({ group: "從專案模板建立", id: "ptpl:" + tp.id, label: "專案模板：" + tp.name, hint: tp.tasks.length + " 件工作", color: colorBg(tp.color), run: () => openProjectFromTemplate(tp.id) })),
+    ...taskTemplates().map(tp => ({ group: "套用工作範本", id: "tpl:" + tp.id, label: "範本：" + tp.name, hint: tp.subtasks.length ? tp.subtasks.length + " 子任務" : "", color: colorBg(tp.color), run: () => createTaskFromTemplate(tp.id) })),
     { group: "常用動作", id: "cmd:export", label: "匯出 JSON（設定與內容）", hint: "", run: () => openSettings("data") },
     { group: "常用動作", id: "cmd:import", label: "匯入 JSON⋯", hint: "", run: () => openImportPicker() },
     { group: "常用動作", id: "cmd:settings", label: "開啟設定中心", hint: "", run: () => openSettings("general") },
@@ -9257,7 +9299,6 @@ spawnNextRepeat = function(t) {
 
 /* ----- 詳情面板：快捷鈕換成簡短一列；截止日下方加「提醒（選填）」 ----- */
 function remindSectionHTML(t) {
-  if (!t.remindAt && !reminderExpanded.has(t.id)) return '<button type="button" class="tlink" data-remind-expand="1" aria-expanded="false">＋ 設定提醒</button>';
   const p = remindParts(t.remindAt), tk = todayKey(), now = Date.now();
   const quick = [1, 3, 7].map(n => {
     const k = t.dueDate ? dateKey(addDays(keyToDate(t.dueDate), -n)) : null, ok = k && k >= tk;
@@ -9475,7 +9516,7 @@ function tplEditorHTML(tp) {
 const tplOldSettingsPane = settingsPaneHTML;
 settingsPaneHTML = function(tab) {
   const h = tplOldSettingsPane(tab);
-  if (tab !== "templates" || !state.templates.length) return h;
+  if (tab !== "templates" || !taskTemplates().length) return h;
   const box = document.createElement("div");
   box.innerHTML = h;
   box.querySelectorAll(".tplitem").forEach(item => {
@@ -9804,7 +9845,7 @@ function projectsHTML(kw) {
   if (q) list = list.filter(p => (p.name + " " + p.lastStop + " " + p.detail).toLowerCase().includes(q));
   let h = '<div class="planning projects">'
     + '<div class="plan-heading"><div><h2>專案</h2><p>' + live.length + " 個進行中 · 長期目標放這裡，工作掛在底下</p></div>"
-    + '<button type="button" class="btn primary" data-proj="new">＋ 新專案</button></div>';
+    + '<div class="plan-heading-acts">' + (projectTemplates().length ? '<button type="button" class="btn" data-ptpl="new-open">從模板建立</button>' : "") + '<button type="button" class="btn primary" data-proj="new">＋ 新專案</button></div></div>';
   if (projectNewOpen) h += '<form class="proj-new" data-proj-new-form><input id="proj-new-name" class="finput" maxlength="80" placeholder="專案名稱，例如：114 年度預算編列" autocomplete="off" value="' + esc(projectDrafts.name) + '" /><button type="submit" class="btn primary">建立</button><button type="button" class="btn" data-proj="new-cancel">取消</button></form>';
   h += '<div class="proj-tabs"><button type="button" class="chip' + (projectTab !== "archived" ? " active" : "") + '" data-proj-tab="active">進行中 ' + live.length + "</button>"
     + '<button type="button" class="chip' + (projectTab === "archived" ? " active" : "") + '" data-proj-tab="archived">已歸檔 ' + archived.length + "</button></div>";
@@ -9827,13 +9868,13 @@ function projectDetailHTML(p) {
     + '<span class="proj-status s-' + p.status + '">' + projectStatusLabel(p.status) + "</span></div>";
   if (ro) {
     h += '<div class="proj-archived-bar"><span>已於 ' + esc(fmtDayShort(dateKey(new Date(p.archivedAt || Date.now())))) + " 結束並歸檔</span>"
-      + '<button type="button" class="btn sm" data-proj="restore">恢復專案</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除專案</button></div>';
+      + '<button type="button" class="btn sm" data-ptpl="save-open" data-project-id="' + p.id + '">存成專案模板</button><button type="button" class="btn sm" data-proj="restore">恢復專案</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除專案</button></div>';
   } else {
     h += '<div class="proj-props">'
       + '<label>狀態<select class="finput" data-proj-field="status">' + ["planning", "active", "blocked"].map(id => '<option value="' + id + '"' + (p.status === id ? " selected" : "") + ">" + projectStatusLabel(id) + "</option>").join("") + "</select></label>"
       + '<label>截止日<input class="finput" type="date" data-proj-field="dueDate" value="' + esc(p.dueDate || "") + '" /></label>'
       + '<div class="proj-colors" role="radiogroup" aria-label="專案顏色">' + COLORS.map(c => '<button type="button" class="tpe-color' + (p.color === c.id ? " on" : "") + '" style="background:' + c.bg + '" data-proj-color="' + c.id + '" role="radio" aria-checked="' + (p.color === c.id) + '" aria-label="' + esc(c.label) + '"></button>').join("") + "</div>"
-      + '<span class="spacer"></span><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除</button></div>';
+      + '<span class="spacer"></span><button type="button" class="btn sm" data-ptpl="save-open" data-project-id="' + p.id + '" title="把這個專案的階段、工作與前後關係存成模板">存成模板</button><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除</button></div>';
     if (p.status === "blocked") h += '<input class="finput proj-blocked" data-proj-field="blockedReason" maxlength="200" value="' + esc(p.blockedReason) + '" placeholder="卡在哪裡？例如：等廠商報價" />';
     if (projectArchiveAsk === p.id) {
       const n = open.length + waiting.length;
@@ -12263,13 +12304,13 @@ projectDetailHTML = function(p) {
 
   if (ro) {
     h += '<div class="proj-archived-bar"><span>已於 ' + esc(fmtDayShort(dateKey(new Date(p.archivedAt || Date.now())))) + " 結束並歸檔</span>"
-      + '<button type="button" class="btn sm" data-proj="restore">恢復專案</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除專案</button></div>';
+      + '<button type="button" class="btn sm" data-ptpl="save-open" data-project-id="' + p.id + '">存成專案模板</button><button type="button" class="btn sm" data-proj="restore">恢復專案</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除專案</button></div>';
   } else {
     h += '<div class="proj-props">'
       + '<label>狀態<select class="finput" data-proj-field="status">' + ["planning", "active", "blocked"].map(id => '<option value="' + id + '"' + (p.status === id ? " selected" : "") + ">" + projectStatusLabel(id) + "</option>").join("") + "</select></label>"
       + '<label>截止日<input class="finput" type="date" data-proj-field="dueDate" value="' + esc(p.dueDate || "") + '" /></label>'
       + '<div class="proj-colors" role="radiogroup" aria-label="專案顏色">' + COLORS.map(c => '<button type="button" class="tpe-color' + (p.color === c.id ? " on" : "") + '" style="background:' + c.bg + '" data-proj-color="' + c.id + '" role="radio" aria-checked="' + (p.color === c.id) + '" aria-label="' + esc(c.label) + '"></button>').join("") + "</div>"
-      + '<span class="spacer"></span><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除</button></div>';
+      + '<span class="spacer"></span><button type="button" class="btn sm" data-ptpl="save-open" data-project-id="' + p.id + '" title="把這個專案的階段、工作與前後關係存成模板">存成模板</button><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除</button></div>';
     if (p.status === "blocked") h += '<input class="finput proj-blocked" data-proj-field="blockedReason" maxlength="200" value="' + esc(p.blockedReason) + '" placeholder="卡在哪裡？例如：等廠商報價" />';
     if (projectArchiveAsk === p.id) {
       const n = index.tasks.filter(t => !t.done).length;
@@ -12290,10 +12331,17 @@ projectDetailHTML = function(p) {
       + '<p class="proj-ask-note">刪除後可按「復原」或 Ctrl+Z 還原；一起刪除的工作也會出現在「最近刪除」。</p></div>';
   }
 
-  // 階段列、異常修復提醒、下一步摘要
-  h += pflowPhaseBarHTML(p, index, pref, ro);
-  h += pflowIssuesBannerHTML(index, ro);
-  h += pflowNextStripHTML(p, nextInfo, tk, ro);
+  // 上方左右兩欄：左邊階段列、異常修復提醒、下一步摘要；右邊進度與專案說明
+  const donePhTop = index.phases.filter(ph => !!ph.completedAt).length;
+  h += '<div class="proj-ov"><div class="proj-ov-main">'
+    + pflowPhaseBarHTML(p, index, pref, ro) + pflowIssuesBannerHTML(index, ro) + pflowNextStripHTML(p, nextInfo, tk, ro)
+    + '</div><aside class="proj-ov-side">'
+    + '<section class="today-card proj-summary"><div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+    + "<p>" + (index.phases.length ? "階段完成 " + donePhTop + "/" + index.phases.length + " · " : "") + "工作完成 " + s.done + "/" + s.total + (index.tasks.some(t => t.repeat) ? "（不含重複工作）" : "") + "</p>"
+    + (s.attn && !ro ? '<p class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</p>" : "") + "</section>"
+    + '<section class="today-card proj-desc"><label class="flabel" for="proj-detail-text">專案說明</label>'
+    + '<textarea id="proj-detail-text" class="finput" rows="4" data-proj-field="detail" placeholder="目標、範圍、聯絡人、相關連結⋯"' + (ro ? " readonly" : "") + ">" + esc(p.detail) + "</textarea></section>"
+    + "</aside></div>";
 
   // 工作區檢視切換（工作清單｜流程圖）
   h += '<div class="pflow-viewbar"><div class="pflow-seg" role="tablist" aria-label="專案工作區檢視">'
@@ -12354,17 +12402,11 @@ projectDetailHTML = function(p) {
     }
   }
 
-  const donePhCount = index.phases.filter(ph => !!ph.completedAt).length;
   h += '</div><aside class="proj-side">'
     + '<section class="today-card"><label class="flabel" for="proj-stop">上次停在</label>'
     + '<textarea id="proj-stop" class="finput" rows="3" data-proj-field="lastStop" maxlength="500" placeholder="停在哪裡、下一步從哪開始？切換回來時一眼接上"' + (ro ? " readonly" : "") + ">" + esc(p.lastStop) + "</textarea>"
     + (p.lastStopAt ? '<p class="dhint">更新於 ' + esc(fmtDayShort(dateKey(new Date(p.lastStopAt)))) + "</p>" : "") + "</section>"
     + '<section class="today-card loclink-section">' + linksSectionHTML("proj:" + p.id, p.links, ro) + "</section>"
-    + '<section class="today-card proj-summary"><div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
-    + "<p>" + (index.phases.length ? "階段完成 " + donePhCount + "/" + index.phases.length + " · " : "") + "工作完成 " + s.done + "/" + s.total + (index.tasks.some(t => t.repeat) ? "（不含重複工作）" : "") + "</p>"
-    + (s.attn && !ro ? '<p class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</p>" : "") + "</section>"
-    + '<section class="today-card"><label class="flabel" for="proj-detail-text">專案說明</label>'
-    + '<textarea id="proj-detail-text" class="finput" rows="6" data-proj-field="detail" placeholder="目標、範圍、聯絡人、相關連結⋯"' + (ro ? " readonly" : "") + ">" + esc(p.detail) + "</textarea></section>"
     + "</aside></div></div>";
   return h;
 };
@@ -13253,6 +13295,293 @@ if (pflowMainEl) {
     pflowScrollTimer = setTimeout(() => { setProjectUiPref(pid, { scrollTop: pflowMainEl.scrollTop }); }, 150);
   }, { passive: true });
 }
+
+/* ===================== 工作詳情：置中彈窗、三欄 =====================
+   第一欄：標題、下一步、詳細內容、子任務；第二欄：啟動日、截止日、提醒、重複週期、分類；
+   第三欄：專案、專案流程、相關筆記、本機檔案。只搬動既有元件位置，事件處理不變。 */
+const dlgOldRenderDrawer = renderDrawer;
+renderDrawer = function() {
+  dlgOldRenderDrawer();
+  const side = document.querySelector(".drawer .dcols > .dcol.side");
+  if (!side) return;
+  const cols = side.parentElement;
+  cols.classList.add("three");
+  const third = document.createElement("div");
+  third.className = "dcol side third";
+  Array.from(side.children).filter(el => el.matches(".proj-field, .d-pflow, .lite-section, .loclink-section")).forEach(el => third.append(el));
+  const cat = side.querySelector(":scope > .wf-category");
+  if (cat) side.append(cat);
+  if (third.children.length) cols.append(third);
+};
+
+/* ===================== 專案模板 =====================
+   存在 state.templates（kind: "project"），跟工作範本一起同步、匯出匯入與復原。
+   保存階段、工作（含子任務、象限、顏色、分類、重複）與前後關係；日期存成相對起始日的天數。 */
+function taskTemplates() { return state.templates.filter(tp => tp.kind !== "project"); }
+function projectTemplates() { return state.templates.filter(tp => tp.kind === "project"); }
+function ptplOffset(v) { const n = Number(v); return v !== null && v !== "" && Number.isInteger(n) && Math.abs(n) <= 3650 ? n : null; }
+function normalizeProjectTemplate(raw) {
+  const name = String(raw.name == null ? "" : raw.name).trim().slice(0, 80);
+  if (!name) return null;
+  const createdAt = toMs(raw.createdAt) || Date.now(), idNum = Number(raw.id);
+  const phases = [], phaseKeys = new Set();
+  (Array.isArray(raw.phases) ? raw.phases : []).slice(0, 60).forEach((ph, i) => {
+    if (!ph || typeof ph !== "object") return;
+    const nm = String(ph.name == null ? "" : ph.name).trim().slice(0, 80);
+    const key = cleanStr(ph.key, "p" + i, 40);
+    if (!nm || phaseKeys.has(key)) return;
+    phaseKeys.add(key);
+    phases.push({ key, name: nm, criteria: cleanStr(ph.criteria, "", 200), dueOffset: ptplOffset(ph.dueOffset) });
+  });
+  const tasks = [], taskKeys = new Set();
+  (Array.isArray(raw.tasks) ? raw.tasks : []).slice(0, 500).forEach((t, i) => {
+    if (!t || typeof t !== "object") return;
+    const key = cleanStr(t.key, "t" + i, 40);
+    if (taskKeys.has(key)) return;
+    taskKeys.add(key);
+    tasks.push({
+      key,
+      title: String(t.title == null ? "" : t.title).trim().slice(0, 500),
+      detail: String(t.detail == null ? "" : t.detail).slice(0, 20000),
+      quadrant: QUADRANT_IDS.includes(t.quadrant) ? t.quadrant : "q2",
+      color: COLOR_IDS.includes(t.color) ? t.color : null,
+      category: String(t.category == null ? "" : t.category).trim().slice(0, 30),
+      estMinutes: normalizeEst(t.estMinutes),
+      repeat: normalizeRepeat(t.repeat),
+      subtasks: (Array.isArray(t.subtasks) ? t.subtasks : []).map(x => typeof x === "string" ? x.trim().slice(0, 300) : "").filter(Boolean),
+      phaseKey: typeof t.phaseKey === "string" && t.phaseKey ? t.phaseKey : null,
+      predKeys: Array.isArray(t.predKeys) ? t.predKeys.filter(k => typeof k === "string") : [],
+      plannedOffset: ptplOffset(t.plannedOffset),
+      dueOffset: ptplOffset(t.dueOffset)
+    });
+  });
+  tasks.forEach(t => {
+    if (t.phaseKey && !phaseKeys.has(t.phaseKey)) t.phaseKey = null;
+    t.predKeys = uniq(t.predKeys.filter(k => k !== t.key && taskKeys.has(k)));
+  });
+  return {
+    id: Number.isSafeInteger(idNum) && idNum > 0 ? idNum : newTaskId(),
+    kind: "project",
+    name,
+    color: COLOR_IDS.includes(raw.color) ? raw.color : "sky",
+    detail: String(raw.detail == null ? "" : raw.detail).slice(0, 20000),
+    phases,
+    tasks,
+    createdAt,
+    updatedAt: toMs(raw.updatedAt) || createdAt
+  };
+}
+function ptplSummary(tp) {
+  const edges = tp.tasks.reduce((n, t) => n + t.predKeys.length, 0);
+  return (tp.phases.length ? tp.phases.length + " 個階段 · " : "") + tp.tasks.length + " 件工作" + (edges ? " · " + edges + " 條前後關係" : "");
+}
+function ptplHasDates(tp) {
+  return tp.phases.some(ph => ph.dueOffset != null) || tp.tasks.some(t => t.plannedOffset != null || t.dueOffset != null);
+}
+/* 依專案目前內容產生模板（工作一律存成未完成）；keepDates 時日期換算成相對最早日期的天數 */
+function buildProjectTemplate(p, name, keepDates) {
+  const phases = projectPhases(p);
+  const phaseRank = new Map(phases.map((ph, i) => [ph.id, i]));
+  const tasks = projectTasks(p.id).slice().sort((a, b) =>
+    ((phaseRank.has(a.phaseId) ? phaseRank.get(a.phaseId) : 999) - (phaseRank.has(b.phaseId) ? phaseRank.get(b.phaseId) : 999))
+    || (a.order - b.order) || (a.id - b.id));
+  const dates = [];
+  if (keepDates) {
+    phases.forEach(ph => { if (isDateKey(ph.dueDate)) dates.push(ph.dueDate); });
+    tasks.forEach(t => { if (isDateKey(t.plannedDate)) dates.push(t.plannedDate); if (isDateKey(t.dueDate)) dates.push(t.dueDate); });
+  }
+  const base = dates.length ? dates.sort()[0] : null;
+  const off = k => base && isDateKey(k) ? dayDiff(base, k) : null;
+  const phaseKey = new Map(phases.map((ph, i) => [ph.id, "p" + i]));
+  const taskKey = new Map(tasks.map((t, i) => [t.id, "t" + i]));
+  return normalizeProjectTemplate({
+    id: newTaskId(), kind: "project", name: name || p.name, color: p.color, detail: p.detail,
+    phases: phases.map((ph, i) => ({ key: "p" + i, name: ph.name, criteria: ph.criteria, dueOffset: off(ph.dueDate) })),
+    tasks: tasks.map((t, i) => ({
+      key: "t" + i, title: t.title, detail: t.detail, quadrant: t.quadrant, color: t.color, category: t.category,
+      estMinutes: t.estMinutes, repeat: clone(t.repeat), subtasks: (t.subtasks || []).map(x => x.text),
+      phaseKey: t.phaseId && phaseKey.has(t.phaseId) ? phaseKey.get(t.phaseId) : null,
+      predKeys: (t.predecessorIds || []).filter(id => taskKey.has(id)).map(id => taskKey.get(id)),
+      plannedOffset: off(t.plannedDate), dueOffset: off(t.dueDate)
+    })),
+    createdAt: Date.now()
+  });
+}
+function saveProjectAsTemplate(projectId, name, keepDates) {
+  const p = projectById(projectId);
+  if (!p) return null;
+  const tp = buildProjectTemplate(p, String(name || "").trim() || p.name, keepDates);
+  if (!tp) return null;
+  pushUndo("存成專案模板「" + tp.name + "」");
+  state.templates.unshift(tp);
+  saveState();
+  renderAll();
+  toast("已存成專案模板「" + tp.name + "」（" + ptplSummary(tp) + "）", { actionLabel: "復原", onAction: undo });
+  return tp;
+}
+/* 從模板建立專案：一次復原即可整個撤銷；起始日留空就不帶日期 */
+function createProjectFromTemplate(tplId, name, startKey) {
+  const tp = projectTemplates().find(x => x.id === tplId);
+  if (!tp) return null;
+  const projName = String(name || "").trim().slice(0, 80) || tp.name;
+  const start = isDateKey(startKey) ? startKey : null;
+  const at = n => start && n != null ? dateKey(addDays(keyToDate(start), n)) : null;
+  const now = Date.now();
+  pushUndo("從模板建立專案「" + projName + "」");
+  const phaseIds = new Map();
+  const phases = tp.phases.map((ph, i) => {
+    const id = "ph_" + now.toString(36) + "_" + i + "_" + Math.random().toString(36).slice(2, 6);
+    phaseIds.set(ph.key, id);
+    return { id, name: ph.name, order: i, dueDate: at(ph.dueOffset), criteria: ph.criteria, completedAt: null, deletedAt: null, updatedAt: now };
+  });
+  const p = normalizeProject({ id: newTaskId(), name: projName, status: "active", color: tp.color, detail: tp.detail, phases, createdAt: now, updatedAt: now, order: now });
+  state.projects.push(p);
+  const taskIds = new Map(tp.tasks.map(t => [t.key, newTaskId()]));
+  tp.tasks.forEach((tt, i) => {
+    const q = quadrantOf(tt.quadrant);
+    state.tasks.push(normalizeTask({
+      id: taskIds.get(tt.key), title: tt.title, detail: tt.detail, quadrant: q.id, color: tt.color || q.defaultColor,
+      category: tt.category, estMinutes: tt.estMinutes, repeat: clone(tt.repeat),
+      subtasks: tt.subtasks.map((txt, j) => ({ id: "s" + now.toString(36) + i + "_" + j, text: txt, done: false })),
+      done: false, status: "todo", projectId: p.id,
+      phaseId: tt.phaseKey && phaseIds.has(tt.phaseKey) ? phaseIds.get(tt.phaseKey) : null,
+      predecessorIds: tt.predKeys.map(k => taskIds.get(k)).filter(Boolean),
+      plannedDate: at(tt.plannedOffset), dueDate: at(tt.dueOffset),
+      createdAt: now, updatedAt: now, order: nextOrderInQuad(q.id)
+    }));
+  });
+  saveState();
+  modal = null;
+  view = "projects"; projectOpenId = p.id; rememberView();
+  renderAll();
+  renderModal();
+  toast("已從模板建立專案「" + p.name + "」（" + ptplSummary(tp) + "）", { actionLabel: "復原", onAction: undo });
+  return p;
+}
+function openProjectFromTemplate(tplId) {
+  const list = projectTemplates();
+  if (!list.length) { toast("還沒有專案模板，可在專案頁按「存成模板」建立"); return; }
+  const tp = list.find(x => x.id === tplId) || list[0];
+  modal = { kind: "ptpl-new", tplId: tp.id };
+  renderModal();
+  const el = document.getElementById("ptpl-new-name");
+  if (el) { el.focus(); el.select(); }
+}
+function ptplModalHTML() {
+  const m = modal;
+  let title = "", body = "";
+  if (m.kind === "ptpl-save") {
+    const p = projectById(m.projectId); if (!p) return "";
+    const preview = buildProjectTemplate(p, p.name, true);
+    const hasDates = preview && ptplHasDates(preview);
+    title = "存成專案模板";
+    body = '<form data-ptpl-form="save" data-project-id="' + p.id + '">'
+      + '<label class="flabel" for="ptpl-save-name">模板名稱</label>'
+      + '<input id="ptpl-save-name" class="finput" maxlength="80" required value="' + esc(p.name) + '" autocomplete="off" />'
+      + '<p class="lite-muted" style="margin:10px 0 0">會保存：' + esc(ptplSummary(preview)) + '，以及每件工作的子任務、象限、顏色、分類與重複設定。工作一律存成未完成；筆記、本機檔案與「上次停在」不會帶入。</p>'
+      + (hasDates ? '<label class="ptpl-check"><input type="checkbox" id="ptpl-save-dates" checked /> 保留日期間隔（建立新專案時依起始日推算啟動日與截止日）</label>' : "")
+      + '<div class="lite-actions" style="margin-top:14px"><button type="submit" class="btn primary">存成模板</button><button type="button" class="btn" data-modal="close">取消</button></div></form>';
+  } else if (m.kind === "ptpl-new") {
+    const list = projectTemplates();
+    const tp = list.find(x => x.id === m.tplId) || list[0];
+    if (!tp) return "";
+    title = "從模板建立專案";
+    body = '<form data-ptpl-form="new">'
+      + '<div class="ptpl-list" role="radiogroup" aria-label="選擇專案模板">' + list.map(x =>
+        '<label class="ptpl-opt' + (x.id === tp.id ? " on" : "") + '" style="--pc:' + colorBg(x.color) + '"><input type="radio" name="ptpl-pick" value="' + x.id + '"' + (x.id === tp.id ? " checked" : "") + ' />'
+        + '<span class="ptpl-dot" aria-hidden="true"></span><span class="ptpl-info"><b>' + esc(x.name) + "</b><small>" + esc(ptplSummary(x)) + "</small></span></label>").join("") + "</div>"
+      + '<label class="flabel" for="ptpl-new-name" style="margin-top:12px">專案名稱</label>'
+      + '<input id="ptpl-new-name" class="finput" maxlength="80" required value="' + esc(tp.name) + '" autocomplete="off" />'
+      + (ptplHasDates(tp)
+        ? '<label class="flabel" for="ptpl-new-start" style="margin-top:10px">起始日（選填）</label><input id="ptpl-new-start" class="finput" type="date" value="' + todayKey() + '" />'
+          + '<p class="lite-muted" style="margin:6px 0 0">模板裡的啟動日與截止日會依這天推算；清空就不帶日期。</p>'
+        : '<p class="lite-muted" style="margin:10px 0 0">這個模板沒有日期，建立後再依需要排日期。</p>')
+      + '<div class="lite-actions" style="margin-top:14px"><button type="submit" class="btn primary">建立專案</button><button type="button" class="btn" data-modal="close">取消</button></div></form>';
+  } else return "";
+  return '<div class="overlay" data-modal-bg="1"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="mhead"><h2>' + esc(title) + '</h2><button class="closebtn" data-modal="close" aria-label="關閉">' + icon("x", 16) + '</button></div><div class="mbody">' + body + "</div></div></div>";
+}
+const ptplOldRenderModal = renderModal;
+renderModal = function() {
+  if (modal && typeof modal.kind === "string" && modal.kind.startsWith("ptpl-")) {
+    document.getElementById("modalroot").innerHTML = ptplModalHTML();
+    return;
+  }
+  ptplOldRenderModal();
+};
+// 設定 → 工作範本：多一張「專案模板」卡片（改名、建立專案、刪除）
+const ptplOldSettingsPane = settingsPaneHTML;
+settingsPaneHTML = function(tab) {
+  const h = ptplOldSettingsPane(tab);
+  if (tab !== "templates") return h;
+  const list = projectTemplates();
+  return h + '<div class="card"><h3>專案模板</h3>'
+    + '<p class="desc">在專案頁按「存成模板」，把階段、工作與前後關係存起來；之後在「專案」頁按「從模板建立」就能一次展開。</p>'
+    + (list.length ? '<div class="tpllist">' + list.map(tp =>
+      '<div class="tplitem"><span class="dot" style="background:' + colorBg(tp.color) + '"></span>'
+      + '<div class="tplinfo"><input class="finput ptpl-rename" data-ptpl-rename="' + tp.id + '" maxlength="80" value="' + esc(tp.name) + '" aria-label="專案模板名稱" /><span>' + esc(ptplSummary(tp)) + (ptplHasDates(tp) ? " · 含日期間隔" : "") + "</span></div>"
+      + '<button type="button" class="btn sm primary" data-ptpl="new-open" data-tpl-id="' + tp.id + '">建立專案</button>'
+      + '<button type="button" class="iconbtn" data-tpl-del="' + tp.id + '" aria-label="刪除專案模板「' + esc(tp.name) + '」">' + icon("trash", 14) + "</button></div>").join("") + "</div>"
+      : '<p class="desc" style="font-style:italic">目前尚無專案模板。</p>')
+    + "</div>";
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-ptpl]");
+  if (!b) return;
+  const act = b.dataset.ptpl;
+  if (act === "save-open") {
+    modal = { kind: "ptpl-save", projectId: Number(b.dataset.projectId) };
+    renderModal();
+    const el = document.getElementById("ptpl-save-name");
+    if (el) { el.focus(); el.select(); }
+  } else if (act === "new-open") {
+    openProjectFromTemplate(Number(b.dataset.tplId) || 0);
+  }
+});
+document.addEventListener("change", e => {
+  const pick = e.target.closest && e.target.closest('input[name="ptpl-pick"]');
+  if (pick && modal && modal.kind === "ptpl-new") {
+    const nameEl = document.getElementById("ptpl-new-name");
+    const prev = projectTemplates().find(x => x.id === modal.tplId);
+    const keepTyped = nameEl && prev && nameEl.value.trim() && nameEl.value.trim() !== prev.name;
+    const typed = keepTyped ? nameEl.value : null;
+    modal.tplId = Number(pick.value);
+    renderModal();
+    const el = document.getElementById("ptpl-new-name");
+    if (el && typed != null) el.value = typed;
+    return;
+  }
+  const ren = e.target.closest && e.target.closest("[data-ptpl-rename]");
+  if (ren) {
+    const id = Number(ren.dataset.ptplRename), tp = state.templates.find(x => x.id === id && x.kind === "project");
+    const nm = ren.value.trim().slice(0, 80);
+    if (!tp) return;
+    if (!nm) { ren.value = tp.name; toast("模板名稱不能空白"); return; }
+    if (nm === tp.name) return;
+    pushUndo("重新命名專案模板「" + tp.name + "」");
+    tp.name = nm; tp.updatedAt = Date.now();
+    saveState();
+    toast("已重新命名為「" + nm + "」", { actionLabel: "復原", onAction: undo });
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches && e.target.matches("[data-ptpl-rename]")) { e.preventDefault(); e.target.blur(); }
+});
+document.addEventListener("submit", e => {
+  const form = e.target.closest && e.target.closest("[data-ptpl-form]");
+  if (!form) return;
+  e.preventDefault();
+  if (form.dataset.ptplForm === "save") {
+    const dates = form.querySelector("#ptpl-save-dates");
+    const keepDates = !!(dates && dates.checked);
+    const name = form.querySelector("#ptpl-save-name").value;
+    const pid = Number(form.dataset.projectId);
+    modal = null; renderModal();
+    saveProjectAsTemplate(pid, name, keepDates);
+  } else if (form.dataset.ptplForm === "new") {
+    const start = form.querySelector("#ptpl-new-start");
+    createProjectFromTemplate(modal && modal.tplId, form.querySelector("#ptpl-new-name").value, start ? start.value : null);
+  }
+});
 </script>
 </body>
 </html>
