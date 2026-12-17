@@ -1300,6 +1300,13 @@ body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-colo
 @media(min-width:900px) and (max-width:1279px){.drawer .dcols.four,.drawer .dcols.three{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.drawer .dcols.four>.third,.drawer .dcols.three>.third{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}.drawer .dcols.four>.fourth{border-top:1px solid var(--border);padding-top:14px}}
 .board-filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;flex:none;padding:2px 6px 8px}
 .board-filterhint{font-size:12px;color:var(--dim)}
+.ptpl-preview{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt)}
+.ptpl-preview summary,.ical-review summary{cursor:pointer;font-weight:700;padding:6px 0}.ptpl-preview li{margin:8px 0;overflow-wrap:anywhere}.ptpl-preview ul{padding-left:20px}
+.handoff-list{display:flex;flex-direction:column;gap:8px;flex:1}.handoff-list>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.handoff-list .dhint{margin:0}
+.ical-review-row{border-top:1px solid var(--border);padding:10px 0;overflow-wrap:anywhere}.ical-review-row b{display:block}.ical-review-row .btn{margin:4px 6px 0 0}
+.execution-focus .pflow-node.exec-done{opacity:.58}.execution-focus .pflow-node.exec-later{opacity:.78}
+.execution-focus .pflow-node.exec-ready{box-shadow:0 0 0 2px var(--pf-ok)}.execution-focus .pflow-node.exec-active{box-shadow:0 0 0 3px var(--accent)}.execution-focus .pflow-node.exec-blocker{border:2px solid #b45309}
+.execution-focus .pflow-node:hover,.execution-focus .pflow-node:focus-within,.execution-focus .pflow-node.is-selected{opacity:1}
 </style>
 </head>
 <body>
@@ -10791,6 +10798,7 @@ function getProjectUiPref(projectId) {
     phaseFilter: typeof v.phaseFilter === "string" && v.phaseFilter ? v.phaseFilter : "all",
     scrollTop: Number.isFinite(Number(v.scrollTop)) ? Number(v.scrollTop) : 0,
     flowWide: !!v.flowWide,
+    flowExecution: v.flowExecution !== false,
     flowAuto: v.flowAuto !== false,
     flowFitAll: !!v.flowFitAll,
     flowPanX: Number.isFinite(Number(v.flowPanX)) ? Number(v.flowPanX) : 20,
@@ -11689,7 +11697,7 @@ toggleDone = function(id, withLeaveAnim, opts) {
     beforeIdx.tasks.forEach(other => {
       if (other.id === t.id || other.done) return;
       const oev = beforeIdx.evalByTask.get(other.id);
-      if (oev && oev.hasUnmetPreds) previouslyBlockedByThis.add(other.id);
+      if ((other.predecessorIds || []).includes(t.id)) previouslyBlockedByThis.add(other.id);
     });
   }
 
@@ -11722,13 +11730,11 @@ toggleDone = function(id, withLeaveAnim, opts) {
         const ot = afterIdx.taskMap.get(oid);
         const oev = afterIdx.evalByTask.get(oid);
         if (!ot || ot.done || !oev) return;
-        if (!oev.hasUnmetPreds && !oev.needsRepair) {
-          if (oev.actionable) unlockedReady.push(ot);
-          else unlockedOther.push(ot);
-        }
+        if (oev.actionable) unlockedReady.push(ot);
+        else unlockedOther.push(ot);
       });
       if (unlockedReady.length || unlockedOther.length) {
-        if (unlockedReady.length) {
+        if (unlockedReady.length || unlockedOther.length) {
           pflowUnlockBanner = {
             projectId: p.id,
             projectIds: [p.id],
@@ -11796,7 +11802,7 @@ batchDone = function() {
     idx.tasks.forEach(other => {
       if (other.done) return;
       const oev = idx.evalByTask.get(other.id);
-      if (oev && oev.hasUnmetPreds) blocked.add(other.id);
+      if ((other.predecessorIds || []).some(id => targetIdSet.has(id))) blocked.add(other.id);
     });
     beforeBlockedByPid.set(pid, blocked);
   });
@@ -11830,10 +11836,8 @@ batchDone = function() {
         const ot = afterIdx.taskMap.get(oid);
         const oev = afterIdx.evalByTask.get(oid);
         if (!ot || ot.done || !oev) return;
-        if (!oev.hasUnmetPreds && !oev.needsRepair) {
-          if (oev.actionable) unlockedReady.push(ot);
-          else unlockedOther.push(ot);
-        }
+        if (oev.actionable) unlockedReady.push(ot);
+        else unlockedOther.push(ot);
       });
     }
     (p.phases || []).forEach(ph => {
@@ -11846,8 +11850,8 @@ batchDone = function() {
 
   let extraMsg = "";
   if (unlockedReady.length || unlockedOther.length) {
-    if (unlockedReady.length) {
-      const readyPids = Array.from(new Set(unlockedReady.map(x => x.projectId).filter(Boolean)));
+    if (unlockedReady.length || unlockedOther.length) {
+      const readyPids = Array.from(new Set(unlockedReady.concat(unlockedOther).map(x => x.projectId).filter(Boolean)));
       pflowUnlockBanner = {
         projectId: readyPids.length === 1 ? readyPids[0] : null,
         projectIds: readyPids,
@@ -12319,11 +12323,13 @@ function pflowNodeCardHTML(t, ev, opts, p, index, ro) {
   }
 
   const posStyle = opts.positioned ? ' style="left:' + opts.x + 'px;top:' + opts.y + 'px' + (opts.h ? ';height:' + opts.h + 'px' : '') + '"' : "";
+  const directBlocker = !t.done && index.tasks.some(other => !other.done && (other.predecessorIds || []).includes(t.id));
+  const executionCls = t.done ? ' exec-done' : ev && ev.inProgress ? ' exec-active' : ev && ev.actionable ? ' exec-ready' : directBlocker ? ' exec-blocker' : ' exec-later';
   const selCls = opts.selectedId === t.id ? " is-selected" : "";
   const repairCls = (ev && ev.needsRepair && ev.flowState !== "repair") ? " st-repair" : "";
   const extCls = extIsOpen ? " ext-open" : "";
 
-  return '<article class="pflow-node st-' + (ev ? ev.flowState : "actionable") + repairCls + selCls + connCls + extCls + '" data-pflow-node="' + t.id + '" tabindex="0"' + posStyle + ' aria-label="' + esc((t.title || "未命名工作") + "，" + (ev ? ev.primaryReason : "")) + '">'
+  return '<article class="pflow-node st-' + (ev ? ev.flowState : "actionable") + repairCls + selCls + connCls + extCls + executionCls + '" data-pflow-node="' + t.id + '" tabindex="0"' + posStyle + ' aria-label="' + esc((t.title || "未命名工作") + "，" + (ev ? ev.primaryReason : "")) + '">'
     + ext
     + '<div class="pflow-node-top">'
     + '<button type="button" class="roundcheck' + (t.done ? " done" : "") + '" style="width:18px;height:18px" data-toggle-done="' + t.id + '" aria-label="' + (t.done ? "標為未完成" : "標為完成") + "「" + esc(t.title || "未命名工作") + '」">' + icon("check", 10, 3.5) + "</button>"
@@ -12348,9 +12354,10 @@ function pflowGraphHTML(p, index, pref, ro) {
   const srcTask = pflowConnectFrom ? taskById(pflowConnectFrom) : null;
   const connectMap = (srcTask && srcTask.projectId === p.id && !ro) ? pflowBuildConnectMap(srcTask.id, index) : null;
 
-  let h = '<section class="pflow-graph-card" aria-label="專案流程圖">';
+  let h = '<section class="pflow-graph-card' + (pref.flowExecution ? ' execution-focus' : '') + '" aria-label="專案流程圖">';
   h += '<div class="pflow-graph-tools">'
     + '<button type="button" class="btn sm" data-pflow="zoom-out" aria-label="縮小">－</button>'
+    + '<button type="button" class="btn sm" data-pflow="execution-toggle" aria-pressed="' + pref.flowExecution + '">' + (pref.flowExecution ? '執行重點' : '完整流程') + '</button>'
     + '<span class="pflow-zoom-val" id="pflow-zoom-val">' + Math.round(pref.flowZoom * 100) + '%</span>'
     + '<button type="button" class="btn sm" data-pflow="zoom-in" aria-label="放大">＋</button>'
     + '<button type="button" class="btn sm" data-pflow="zoom-fit">適合視窗</button>'
@@ -12359,6 +12366,8 @@ function pflowGraphHTML(p, index, pref, ro) {
     + '<span class="dhint"><span class="pflow-hint-mouse">拖曳空白平移 · Ctrl＋滾輪縮放 · 點卡片看上下游</span><span class="pflow-hint-touch">左右拖曳平移 · 雙指縮放與移動 · 點卡片看上下游</span></span>'
     + '<button type="button" class="btn sm" data-pflow="toggle-wide">' + (pref.flowWide ? "顯示右側欄" : "展開寬版") + "</button>"
     + "</div>";
+
+  if (pref.flowExecution) h += '<p class="dhint" style="padding:0 12px">綠框：可開始 · 橘框：處理中 · 琥珀框：前置工作 · 淡色：已完成／稍後（點選可看完整上下游）</p>';
 
   if (srcTask && srcTask.projectId === p.id && !ro) {
     h += '<div class="pflow-connect-bar" role="status"><span>選擇要接在「' + esc(srcTask.title || "未命名工作") + '」後面的工作（按 Esc 取消）</span><button type="button" class="btn sm" data-pflow="connect-cancel">取消連線</button></div>';
@@ -12546,36 +12555,15 @@ function pflowFocusNode(projectId, taskId) {
 }
 
 function pflowUnlockBannerHTML(tk, filterProjectId, skipIds) {
-  if (!pflowUnlockBanner) return "";
-  const idxMap = new Map();
-  const rTasks = (pflowUnlockBanner.readyIds || []).map(id => taskById(id)).filter(t => {
-    if (!t || t.done || !t.projectId) return false;
-    if (filterProjectId && t.projectId !== filterProjectId) return false;
-    if (skipIds && skipIds.has(t.id)) return false;
-    const p = projectById(t.projectId);
-    if (!p || p.status === "done") return false;
-    let idx = idxMap.get(t.projectId);
-    if (!idx) {
-      idx = buildProjectFlowIndex(t.projectId, state.tasks, state.projects, tk);
-      idxMap.set(t.projectId, idx);
-    }
-    const ev = idx.evalByTask.get(t.id);
-    if (ev && !ev.actionable) return false;
-    return true;
-  });
-  if (!rTasks.length) {
-    if (!filterProjectId) pflowUnlockBanner = null;
-    return "";
-  }
-  const shown = rTasks.slice(0, 3);
-  const more = rTasks.length - shown.length;
-  return '<div class="pflow-unlock" role="status"><span>現在可以處理：</span><div class="pflow-unlock-list">'
-    + shown.map(rt => '<span class="pflow-unlock-chip"><b>' + esc(rt.title || "未命名工作") + '</b>'
-      + '<button type="button" class="btn sm" data-open="' + rt.id + '">開啟</button>'
-      + (displayDay(rt, tk) === tk ? '<span class="pill">已在今天</span>' : planButton("today", rt.id, "＋今天"))
-      + "</span>").join("")
-    + (more > 0 ? '<span class="dhint">另有 ' + more + " 件</span>" : "")
-    + '</div><span class="spacer"></span><button type="button" class="btn sm" data-pflow="dismiss-unlock">關閉</button></div>';
+  if (!pflowUnlockBanner) return '';
+  const ids = uniq((pflowUnlockBanner.readyIds || []).concat(pflowUnlockBanner.otherIds || []));
+  const tasks = ids.map(taskById).filter(t => t && !t.done && (!filterProjectId || t.projectId === filterProjectId) && projectById(t.projectId)?.status !== 'done');
+  if (!tasks.length) return '';
+  return '<div class="pflow-unlock" role="status"><b>完成後的下一步</b><div class="handoff-list">' + tasks.map(t => {
+    const ev = taskFlowQuickEval(t, tk) || buildProjectFlowIndex(t.projectId, state.tasks, state.projects, tk).evalByTask.get(t.id);
+    const reason = ev.actionable ? '現在可以開始' : ev.primaryReason || '尚未可開始';
+    return '<div><b>' + esc(t.title) + '</b><span class="dhint">' + esc(reason) + '</span><button type="button" class="btn sm" data-open="' + t.id + '">開啟</button>' + (ev.actionable ? (displayDay(t, tk) === tk ? '<span class="pill">已在今天</span>' : planButton('today', t.id, '＋今天')) : '') + '</div>';
+  }).join('') + '</div><button type="button" class="btn sm" data-pflow="dismiss-unlock">關閉</button></div>';
 }
 
 /* 覆寫 projectDetailHTML：保留所有既有區塊與本機檔案連結，整合階段、下一步、分組清單與流程圖 */
@@ -13257,6 +13245,7 @@ document.addEventListener("click", e => {
     const tid = Number(actBtn.dataset.taskId) || 0;
     const predId = Number(actBtn.dataset.predId) || 0;
 
+    if (act === 'execution-toggle' && pid) { setProjectUiPref(pid, { flowExecution: !getProjectUiPref(pid).flowExecution }); renderMain(); return; }
     if (act === "phase-new" && pid) { modal = { kind: "pflow-phase-new", projectId: pid }; renderModal(); const el = document.getElementById("pflow-phase-name"); if (el) el.focus(); return; }
     if (act === "phase-edit" && pid && phId) { modal = { kind: "pflow-phase-edit", projectId: pid, phaseId: phId }; renderModal(); const el = document.getElementById("pflow-phase-name"); if (el) el.focus(); return; }
     if (act === "phase-manage" && pid) { modal = { kind: "pflow-phase-manage", projectId: pid }; renderModal(); return; }
@@ -13927,9 +13916,44 @@ function createProjectFromTemplate(tplId, name, startKey) {
 }
 /* 對既有專案套用模板：追加＝保留現有工作；覆蓋＝現有未完成工作移到「最近刪除」（已完成的保留當紀錄）。
    階段依名稱合併（同名沿用、沒有的新增）；一次復原即可整個撤銷。 */
-function applyTemplateToProject(projectId, tplId, mode, startKey) {
+function projectTemplatePreview(projectId, tplId, mode, startKey) {
+  const p = projectById(projectId), tp = projectTemplates().find(x => x.id === tplId);
+  if (!p || !tp) return null;
+  const start = isDateKey(startKey) ? startKey : null;
+  const at = n => start && n != null ? dateKey(addDays(keyToDate(start), n)) : null;
+  const phases = tp.phases.map(ph => {
+    const existing = projectPhases(p).find(x => x.name === ph.name);
+    return { name: ph.name, existing, due: existing && existing.dueDate || at(ph.dueOffset),
+      reopen: !!(existing && existing.completedAt && tp.tasks.some(t => t.phaseKey === ph.key)) };
+  });
+  return { phases, tasks: tp.tasks.map(t => ({ title: t.title, phase: (tp.phases.find(ph => ph.key === t.phaseKey) || {}).name || '未分階段',
+    planned: at(t.plannedOffset), due: at(t.dueOffset), predecessors: t.predKeys.map(k => (tp.tasks.find(x => x.key === k) || {}).title || '未命名工作') })),
+    removed: mode === 'overwrite' ? projectTasks(p.id).filter(t => !t.done) : [],
+    removedPhases: mode === 'overwrite' ? projectPhases(p).filter(ph => !tp.phases.some(x => x.name === ph.name) && !projectTasks(p.id).some(t => t.done && t.phaseId === ph.id)) : [],
+    completed: projectTasks(p.id).filter(t => t.done).length };
+}
+function projectTemplatePreviewHTML(v) {
+  if (!v) return '';
+  return '<section class="ptpl-preview"><h3>這次將變更</h3><p>新增 ' + v.tasks.length + ' 件工作 · 沿用 ' + v.phases.filter(x => x.existing).length + ' 個階段 · 新增 ' + v.phases.filter(x => !x.existing).length + ' 個階段</p>'
+    + '<details><summary>查看工作、日期與前後關係</summary><ul>' + v.tasks.map(t => '<li><b>' + esc(t.title) + '</b> · ' + esc(t.phase) + '<br>啟動：' + esc(t.planned || '未安排') + ' · 截止：' + esc(t.due || '未設定') + (t.predecessors.length ? '<br>前置：' + esc(t.predecessors.join('、')) : ' · 獨立工作') + '</li>').join('') + '</ul></details>'
+    + (v.phases.length ? '<details><summary>查看階段</summary><ul>' + v.phases.map(ph => '<li>' + esc(ph.name) + '：' + (ph.existing ? '沿用' : '新增') + (ph.reopen ? '，將重新開啟' : '') + ' · 截止：' + esc(ph.due || '未設定') + '</li>').join('') + '</ul></details>' : '')
+    + (v.removed.length ? '<details><summary class="danger-text">移到最近刪除：' + v.removed.length + ' 件未完成工作</summary><ul>' + v.removed.map(t => '<li>' + esc(t.title) + '</li>').join('') + '</ul><p>原有連線會一併解除；已完成的 ' + v.completed + ' 件保留。可一次復原。</p></details>' : '')
+    + (v.removedPhases.length ? '<p>移除空階段：' + esc(v.removedPhases.map(ph => ph.name).join('、')) + '</p>' : '')
+    + (v.phases.some(x => x.reopen) ? '<label class="ptpl-check"><input type="checkbox" id="ptpl-reopen" required />同意重新開啟已結束階段：' + esc(v.phases.filter(x => x.reopen).map(x => x.name).join('、')) + '</label>' : '') + '</section>';
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'ptpl-apply-start' && modal && modal.kind === 'ptpl-apply') { modal.startKey = e.target.value; refreshProjectTemplatePreview(); }
+});
+function refreshProjectTemplatePreview() {
+  if (!modal || modal.kind !== 'ptpl-apply') return;
+  const start = document.getElementById('ptpl-apply-start'), box = document.getElementById('ptpl-preview');
+  if (box) box.innerHTML = projectTemplatePreviewHTML(projectTemplatePreview(modal.projectId, modal.tplId, modal.mode, start ? start.value : null));
+}
+function applyTemplateToProject(projectId, tplId, mode, startKey, reopenConfirmed) {
   const p = projectById(projectId), tp = projectTemplates().find(x => x.id === tplId);
   if (!p || !tp) return false;
+  const preview = projectTemplatePreview(projectId, tplId, mode, startKey);
+  if (preview.phases.some(ph => ph.reopen) && !reopenConfirmed) { toast('請先同意重新開啟已結束階段'); return false; }
   const overwrite = mode === "overwrite";
   const start = isDateKey(startKey) ? startKey : null;
   const at = n => start && n != null ? dateKey(addDays(keyToDate(start), n)) : null;
@@ -13956,7 +13980,7 @@ function applyTemplateToProject(projectId, tplId, mode, startKey) {
   let maxOrder = projectPhases(p).reduce((m, ph) => Math.max(m, ph.order), -1);
   tp.phases.forEach((ph, i) => {
     const same = projectPhases(p).find(x => x.name === ph.name);
-    if (same) { phaseIds.set(ph.key, same.id); if (!same.dueDate && at(ph.dueOffset)) { same.dueDate = at(ph.dueOffset); same.updatedAt = now; } return; }
+    if (same) { if (same.completedAt && tp.tasks.some(t => t.phaseKey === ph.key)) { same.completedAt = null; same.updatedAt = now; } phaseIds.set(ph.key, same.id); if (!same.dueDate && at(ph.dueOffset)) { same.dueDate = at(ph.dueOffset); same.updatedAt = now; } return; }
     const id = "ph_" + now.toString(36) + "_" + i + "_" + Math.random().toString(36).slice(2, 6);
     phaseIds.set(ph.key, id);
     p.phases.push({ id, name: ph.name, order: ++maxOrder, dueDate: at(ph.dueOffset), criteria: ph.criteria, completedAt: null, deletedAt: null, updatedAt: now });
@@ -14048,9 +14072,10 @@ function ptplModalHTML() {
         : '<p class="lite-muted" style="margin:10px 0 0">這個專案還沒有未完成的工作，模板的工作會直接加進來。</p>')
       + '<p class="lite-muted" style="margin:10px 0 0">會加入：' + esc(ptplSummary(tp)) + '，含子任務與前後關係；同名的階段會沿用，專案名稱與顏色不變。</p>'
       + (ptplHasDates(tp)
-        ? '<label class="flabel" for="ptpl-apply-start" style="margin-top:10px">起始日（選填）</label><input id="ptpl-apply-start" class="finput" type="date" value="' + todayKey() + '" />'
+        ? '<label class="flabel" for="ptpl-apply-start" style="margin-top:10px">起始日（選填）</label><input id="ptpl-apply-start" class="finput" type="date" value="' + esc(m.startKey !== undefined ? m.startKey : todayKey()) + '" />'
           + '<p class="lite-muted" style="margin:6px 0 0">模板裡的啟動日與截止日會依這天推算；清空就不帶日期。</p>'
         : "")
+      + '<div id="ptpl-preview">' + projectTemplatePreviewHTML(projectTemplatePreview(p.id, tp.id, mode, ptplHasDates(tp) ? (m.startKey !== undefined ? m.startKey : todayKey()) : null)) + '</div>'
       + '<div class="lite-actions" style="margin-top:14px"><button type="submit" class="btn primary' + (mode === "overwrite" ? " ptpl-danger" : "") + '">' + (mode === "overwrite" ? "覆蓋並套用" : "套用") + '</button><button type="button" class="btn" data-modal="close">取消</button></div></form>';
   } else return "";
   return '<div class="overlay" data-modal-bg="1"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="mhead"><h2>' + esc(title) + '</h2><button class="closebtn" data-modal="close" aria-label="關閉">' + icon("x", 16) + '</button></div><div class="mbody">' + body + "</div></div></div>";
@@ -14111,6 +14136,7 @@ document.addEventListener("change", e => {
   if (ap && modal && modal.kind === "ptpl-apply") {
     const st = document.getElementById("ptpl-apply-start"), typed = st ? st.value : null;
     if (ap.name === "ptpl-apply-pick") modal.tplId = Number(ap.value); else modal.mode = ap.value;
+    modal.startKey = typed;
     renderModal();
     const st2 = document.getElementById("ptpl-apply-start");
     if (st2 && typed != null) st2.value = typed;
@@ -14148,7 +14174,7 @@ document.addEventListener("submit", e => {
   } else if (form.dataset.ptplForm === "apply") {
     const start = form.querySelector("#ptpl-apply-start");
     const modeEl = form.querySelector('input[name="ptpl-apply-mode"]:checked');
-    applyTemplateToProject(Number(form.dataset.projectId), modal && modal.tplId, modeEl ? modeEl.value : "append", start ? start.value : null);
+    applyTemplateToProject(Number(form.dataset.projectId), modal && modal.tplId, modeEl ? modeEl.value : "append", start ? start.value : null, !!form.querySelector("#ptpl-reopen:checked"));
   } else if (form.dataset.ptplForm === "new") {
     const start = form.querySelector("#ptpl-new-start");
     createProjectFromTemplate(modal && modal.tplId, form.querySelector("#ptpl-new-name").value, start ? start.value : null);
@@ -14316,6 +14342,7 @@ function icalApply(text, cfg) {
   state.tasks.forEach(t => { if (t.ical && t.ical.key) byKey.set(t.ical.key, t); });
   const seen = Object.assign({}, cfg.seen);
   const adds = [], updates = [], cancelled = [];
+  const changes = [];
   matched.forEach(x => {
     const t = byKey.get(x.key);
     if (x.cancelled) { if (t && !t.done) cancelled.push(t); return; }
@@ -14338,6 +14365,7 @@ function icalApply(text, cfg) {
     if (changed) pushUndo("行事曆同步");
     const now = Date.now();
     updates.forEach(u => {
+      if (Object.keys(u.patch).length) changes.push({ id: u.t.id, kind: 'updated', title: u.t.title, before: { title: u.t.title, plannedDate: u.t.plannedDate }, after: { title: u.patch.title || u.t.title, plannedDate: u.patch.plannedDate || u.t.plannedDate } });
       const t = taskById(u.t.id); if (!t) return;
       Object.assign(t, u.patch, { ical: u.ref });
       if (Object.keys(u.patch).length) t.updatedAt = now;
@@ -14346,7 +14374,7 @@ function icalApply(text, cfg) {
     adds.forEach(x => {
       const t = normalizeTask({ id: newTaskId(), title: x.title, quadrant: q.id, color: q.defaultColor, plannedDate: x.date, status: "todo", inbox: false,
         createdAt: now, updatedAt: now, order: nextOrderInQuad(q.id), ical: { key: x.key, date: x.date, title: x.title } });
-      if (t) state.tasks.push(t);
+      if (t) { state.tasks.push(t); changes.push({ id: t.id, kind: 'added', title: t.title, after: { plannedDate: t.plannedDate } }); }
     });
     saveState();
     renderAll();
@@ -14355,7 +14383,8 @@ function icalApply(text, cfg) {
   const keep = dateKey(addDays(keyToDate(tk), -400));
   Object.keys(seen).forEach(k => { if (!(seen[k] >= keep)) delete seen[k]; });
   const removedItems = cancelled.concat(removed).map(t => ({ id: t.id, title: t.title || "未命名工作" }));
-  return { seen, added: adds.length, updated: updates.filter(u => Object.keys(u.patch).length).length, cancelled: cancelled.length, removed: removed.length, removedItems, matched: matched.length, events: inRange.length };
+  changes.push(...removedItems.map(t => ({ ...t, kind: 'cancelled' })));
+  return { changes, seen, added: adds.length, updated: updates.filter(u => Object.keys(u.patch).length).length, cancelled: cancelled.length, removed: removed.length, removedItems, matched: matched.length, events: inRange.length };
 }
 var icalBusy = false;
 async function icalSync(manual) {
@@ -14372,7 +14401,7 @@ async function icalSync(manual) {
     catch (e) { if (e.status === 404 && /not found/i.test(e.message)) throw new Error("桌面版太舊，請更新 PaperBoard.exe 到 1.2 以上"); throw e; }
     const text = new TextDecoder().decode(await r.arrayBuffer());
     const res = icalApply(text, cfg);
-    icalSaveConfig({ seen: res.seen, last: { at: Date.now(), ok: true, added: res.added, updated: res.updated, cancelled: res.cancelled, removed: res.removed, removedItems: res.removedItems || [], matched: res.matched, events: res.events } });
+    icalSaveConfig({ seen: res.seen, last: { at: Date.now(), ok: true, added: res.added, updated: res.updated, cancelled: res.cancelled, removed: res.removed, removedItems: res.removedItems || [], changes: res.changes || [], matched: res.matched, events: res.events } });
     const parts = [];
     if (res.added) parts.push("新增 " + res.added + " 件");
     if (res.updated) parts.push("更新 " + res.updated + " 件");
@@ -14398,16 +14427,22 @@ function icalStatusHTML(cfg) {
   if (!l) return '<p class="desc ical-status">尚未同步。</p>';
   const when = new Date(l.at).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
   if (!l.ok) return '<p class="desc ical-status err">上次同步（' + esc(when) + '）失敗：' + esc(l.msg || "") + "</p>";
-  const rmItems = Array.isArray(l.removedItems) ? l.removedItems.filter(x => x && taskById(x.id) && !taskById(x.id).done) : [];
-  return '<p class="desc ical-status">上次同步：' + esc(when) + " · 範圍內事件 " + (l.events || 0) + " 件，符合規則 " + (l.matched || 0) + " 件"
-    + (l.added ? "，新增 " + l.added : "") + (l.updated ? "，更新 " + l.updated : "")
-    + ((l.cancelled || 0) + (l.removed || 0) ? "，已取消或移除 " + ((l.cancelled || 0) + (l.removed || 0)) : "") + "</p>"
-    + (rmItems.length ? '<div class="ical-removed-list"><span class="desc" style="margin:0">待確認（行事曆已取消／移除）：</span>' + rmItems.map(x => '<button type="button" class="tlink" data-open="' + x.id + '" data-modal="close">' + esc(x.title || "未命名工作") + "</button>").join("") + "</div>" : "");
+  const changes = Array.isArray(l.changes) ? l.changes : (l.removedItems || []).map(x => ({ ...x, kind: 'cancelled' }));
+  return '<p class="desc ical-status">上次同步：' + esc(when) + ' · 新增 ' + (l.added || 0) + ' 件 · 更新 ' + (l.updated || 0) + ' 件 · 取消／移除 ' + ((l.cancelled || 0) + (l.removed || 0)) + ' 件</p>'
+    + '<details class="ical-review"' + (changes.some(x => x.kind === 'cancelled' && taskById(x.id)?.ical) ? ' open' : '') + '><summary>查看本次異動（' + changes.length + '）</summary>'
+    + (changes.length ? changes.map(x => {
+      const t = taskById(x.id), pending = x.kind === 'cancelled' && t && !t.done && t.ical;
+      return '<div class="ical-review-row"><b>' + esc(({added:'新增',updated:'更新',cancelled:'來源取消／移除'})[x.kind] || '異動') + '：' + esc(t ? t.title : x.title) + '</b>'
+        + (x.before ? '<p>原：' + esc(x.before.title) + ' · ' + esc(x.before.plannedDate || '未安排') + '<br>新：' + esc(x.after.title) + ' · ' + esc(x.after.plannedDate || '未安排') + '</p>' : x.after ? '<p>啟動：' + esc(x.after.plannedDate || '未安排') + '</p>' : '')
+        + (t ? '<button type="button" class="btn sm" data-open="' + t.id + '" data-modal="close">開啟工作</button>' : '<span class="dhint">工作已刪除</span>')
+        + (pending ? '<button type="button" class="btn sm" data-ical-review="keep" data-id="' + t.id + '">保留為一般工作</button><button type="button" class="btn sm danger-text" data-ical-review="delete" data-id="' + t.id + '">移到最近刪除</button>' : x.kind === 'cancelled' && t ? '<span class="dhint">已處理</span>' : '') + '</div>';
+    }).join('') : '<p class="desc">這次沒有工作異動。</p>') + '</details>';
+
 }
 function icalPaneHTML() {
   const cfg = icalConfig(), dis = isDesktop() ? "" : " disabled";
   const imported = state.tasks.filter(t => t.ical).length;
-  return '<div class="card"><h3>Google 行事曆同步（iCal，只讀）</h3>'
+  return '<div class="card"><h3>Google 行事曆同步（iCal，只讀）</h3><p class="desc"><b>此電腦專用設定，不隨資料同步。</b>換電腦需重新設定私人網址與規則；事件只帶入日期，不帶時間。</p>'
     + '<p class="desc">定時讀取指定行事曆，事件標題「-」後面含篩選字串的，就以「-」前面的文字建立工作，放到事件當天（只看日期、不帶時間）。例如「月報彙整-承佑」→ 在當天加入「月報彙整」。</p>'
     + (isDesktop() ? "" : '<p class="desc ical-status err">這個功能需要在桌面版（PaperBoard.exe）使用；網頁版受瀏覽器限制，無法直接讀取 Google 行事曆。</p>')
     + '<div class="ical-form">'
@@ -14428,6 +14463,16 @@ function icalPaneHTML() {
     + '<p class="desc">已匯入的工作：' + imported + " 件。匯入後可自由修改；你改過日期或名稱的，之後行事曆變動不會覆蓋。刪掉的匯入工作不會再被加回來；行事曆取消的事件不會自動刪除工作，只會提醒。</p>"
     + "</div></div>";
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ical-review]');
+  if (!b) return;
+  const t = taskById(Number(b.dataset.id)), cfg = icalConfig();
+  const cancelled = cfg.last && (cfg.last.changes || cfg.last.removedItems || []).some(x => x.id === (t && t.id) && (!x.kind || x.kind === 'cancelled'));
+  if (!t || !t.ical || !cancelled) { icalRefreshPane(); return; }
+  if (b.dataset.icalReview === 'keep') { updateTask(t.id, { ical: null }, { undoLabel: '保留為一般工作' }); toast('已保留為一般工作', { actionLabel: '復原', onAction: undo }); }
+  else if (b.dataset.icalReview === 'delete') deleteTasks([t.id]);
+  icalRefreshPane();
+});
 const icalOldSettingsPane = settingsPaneHTML;
 settingsPaneHTML = function(tab) { return tab === "calendar" ? icalPaneHTML() : icalOldSettingsPane(tab); };
 document.addEventListener("change", e => {
