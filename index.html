@@ -1200,7 +1200,7 @@ button.loclink-path{all:unset;font-size:11px;color:var(--dim);overflow:hidden;te
   body.drawer-open[data-traypos=center] .trayfab{left:50%}
   body.drawer-open #trayroot .tray{right:0}
   .dbody{padding:18px 22px 22px}
-  .dcols.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+  .dcols.four{grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:22px}
   .dcols.four>.dcol{min-width:0}
   .dcols.four>.dcol+.dcol{border-left:1px solid var(--border);padding-left:20px}
 }
@@ -1272,6 +1272,17 @@ body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-colo
 .ical-check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}
 .ical-status{margin-top:10px}.ical-status.err{color:var(--danger)}
 @media(max-width:640px){.ical-grid{grid-template-columns:1fr}}
+
+/* 日常操作優先：內容較寬、窄桌面兩欄、專案工作區緊接階段 */
+.drawer #drawer-title{white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+.usability-options summary,.proj-more summary,.proj-desc summary{cursor:pointer;font-weight:600;padding:6px 0}
+.usability-options[open] summary{margin-bottom:8px}
+.proj-more{margin-left:auto;position:relative}.proj-more-items{position:absolute;right:0;top:100%;z-index:12;display:flex;flex-direction:column;gap:8px;padding:12px;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.proj-more-items .btn{white-space:nowrap}
+.proj-desc-preview{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dim);font-size:12px;margin:0}
+.list-blocked-due{margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.list-blocked-due>summary{cursor:pointer;color:var(--pf-danger);font-weight:700}
+@media(min-width:900px) and (max-width:1279px){.drawer .dcols.four{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.drawer .dcols.four>.third{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}.drawer .dcols.four>.fourth{border-top:1px solid var(--border);padding-top:14px}}
 </style>
 </head>
 <body>
@@ -3177,7 +3188,7 @@ function listHTML(visible, kw) {
     + '<option value="quad"' + (listSort === "quad" ? " selected" : "") + ">依象限</option>"
     + '<option value="created"' + (listSort === "created" ? " selected" : "") + ">依建立時間</option>"
     + "</select></div></div>";
-  if (!rows.length) h += '<p class="nomatch">這個篩選條件下沒有工作。</p>';
+  if (!rows.length && !blockedDue.length) h += '<p class="nomatch">這個篩選條件下沒有工作。</p>';
   else {
     h += '<ul class="rows">' + rows.map(t => {
       const q = quadrantOf(t.quadrant), over = isOverdue(t), today = t.dueDate === tk;
@@ -6329,6 +6340,10 @@ listHTML = function(tasks, kw) {
   const searching = !!(kw && String(kw).trim());
   const blockedCount = done ? 0 : src.filter(t => listTaskWaitsPred(t, tk)).length;
   const hidingBlocked = !done && !searching && listHideBlocked && blockedCount > 0;
+  const blockedDue = !done && !searching && (listFilter === "today" || listFilter === "overdue")
+    ? src.filter(t => listTaskWaitsPred(t, tk) && t.dueDate && t.dueDate <= tk) : [];
+  const blockedDueIds = new Set(blockedDue.map(t => t.id));
+  src = src.filter(t => !blockedDueIds.has(t.id));
   if (hidingBlocked) src = src.filter(t => !listTaskWaitsPred(t, tk));
   const rows = done ? src.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0)) : listSortRows(src);
   const cats = allCategories();
@@ -6362,6 +6377,7 @@ listHTML = function(tasks, kw) {
     h += '<ul class="rows">' + shown.map(t => done ? listDoneRowHTML(t, kw) : listRowHTML(t, tk, kw)).join("") + "</ul>";
     if (done && rows.length > shown.length) h += '<div class="more-row"><button type="button" class="btn sm" data-done-more="1">載入更多（還有 ' + (rows.length - shown.length) + " 件）</button></div>";
   }
+  if (blockedDue.length) h += '<details class="list-blocked-due"><summary>到期但受阻 ' + blockedDue.length + ' 件</summary><p class="lite-muted">這些工作已到期，需先完成前置工作。</p><ul class="rows">' + listSortRows(blockedDue).map(t => listRowHTML(t, tk, kw)).join("") + '</ul></details>';
   if (done && pb.archive.size) h += '<button type="button" class="archive-entry" data-arch-open="1">已封存 · ' + pb.archive.size + " 件<span>完成超過 " + archiveMonths() + " 個月的工作 →</span></button>";
   return h + "</div>";
 };
@@ -12233,7 +12249,7 @@ function pflowProjectRowHTML(t, ev, index, ro) {
     const followBtn = '<button type="button" class="btn sm pflow-row-follow" data-pflow="followup-open" data-task-id="' + t.id + '" title="建立接在這件之後的工作；也可以把其他工作拖到這裡">＋後續</button>';
     h = h.replace('<div class="plan-actions">', '<div class="plan-actions">' + followBtn);
     // 未完成的工作可按住左側握把（或列上空白處）拖到別件的「＋後續」，接在那件之後
-    if (!t.done) h = h.replace('data-plan-row="' + t.id + '">', 'data-plan-row="' + t.id + '" data-pflow-row="' + t.id + '"><span class="grip pflow-grip" data-pflow-grip="' + t.id + '" title="按住拖到其他工作的「＋後續」，就會接在那件之後" aria-hidden="true"></span>');
+    if (!t.done) h = h.replace('data-plan-row="' + t.id + '">', 'data-plan-row="' + t.id + '" data-pflow-row="' + t.id + '"><span class="grip pflow-grip" data-pflow-grip="' + t.id + '" title="拖曳建立前後關係：拖到前置工作的「＋後續」" aria-hidden="true"></span>');
   }
   return h;
 }
@@ -12582,7 +12598,7 @@ projectDetailHTML = function(p) {
     h += '<div class="proj-props">'
       + '<label>狀態<select class="finput" data-proj-field="status">' + ["planning", "active", "blocked"].map(id => '<option value="' + id + '"' + (p.status === id ? " selected" : "") + ">" + projectStatusLabel(id) + "</option>").join("") + "</select></label>"
       + '<label>截止日<input class="finput" type="date" data-proj-field="dueDate" value="' + esc(p.dueDate || "") + '" /></label>'
-      + '<span class="spacer"></span><button type="button" class="btn sm" data-ptpl="apply-open" data-project-id="' + p.id + '" title="把模板的階段、工作與子任務加進這個專案（可追加或覆蓋）">套用模板</button><button type="button" class="btn sm" data-ptpl="save-open" data-project-id="' + p.id + '" title="把這個專案的階段、工作與前後關係存成模板">存成模板</button><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除</button></div>';
+      + '<details class="proj-more"><summary class="btn sm">更多</summary><div class="proj-more-items"><button type="button" class="btn sm" data-ptpl="apply-open" data-project-id="' + p.id + '" title="把模板的階段、工作與子任務加進這個專案（可追加或覆蓋）">套用模板</button><button type="button" class="btn sm" data-ptpl="save-open" data-project-id="' + p.id + '" title="把這個專案的階段、工作與前後關係存成模板">存成模板</button><button type="button" class="btn sm" data-proj="archive">結束並歸檔</button><button type="button" class="btn sm danger-text" data-proj="delete">刪除</button></div></details></div>';
     if (p.status === "blocked") h += '<input class="finput proj-blocked" data-proj-field="blockedReason" maxlength="200" value="' + esc(p.blockedReason) + '" placeholder="卡在哪裡？例如：等廠商報價" />';
     if (projectArchiveAsk === p.id) {
       const n = index.tasks.filter(t => !t.done).length;
@@ -12603,18 +12619,10 @@ projectDetailHTML = function(p) {
       + '<p class="proj-ask-note">刪除後可按「復原」或 Ctrl+Z 還原；一起刪除的工作也會出現在「最近刪除」。</p></div>';
   }
 
-  // 上方左右兩欄：左邊階段列、異常修復提醒、下一步摘要；右邊進度與專案說明
   const donePhTop = index.phases.filter(ph => !!ph.completedAt).length;
-  h += '<div class="proj-ov' + (pref.viewMode === "flow" ? "" : " no-next") + '"><div class="proj-ov-main">'
-    + pflowPhaseBarHTML(p, index, pref, ro) + pflowIssuesBannerHTML(index, ro) + (pref.viewMode === "flow" ? pflowNextStripHTML(p, nextInfo, tk, ro) : "")
-    + '</div><aside class="proj-ov-side">'
-    + '<section class="today-card proj-summary"><div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
-    + "<p>" + (index.phases.length ? "階段完成 " + donePhTop + "/" + index.phases.length + " · " : "") + "工作完成 " + s.done + "/" + s.total + (index.tasks.some(t => t.repeat) ? "（不含重複工作）" : "") + "</p>"
-    + (s.attn && !ro ? '<p class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</p>" : "") + "</section>"
-    + '<section class="today-card proj-desc"><label class="flabel" for="proj-detail-text">專案說明</label>'
-    + '<textarea id="proj-detail-text" class="finput" rows="4" data-proj-field="detail" placeholder="目標、範圍、聯絡人、相關連結⋯"' + (ro ? " readonly" : "") + ">" + esc(p.detail) + "</textarea></section>"
-    + "</aside></div>";
-
+  h += '<div class="proj-body"><div class="proj-main">'
+    + pflowPhaseBarHTML(p, index, pref, ro) + pflowIssuesBannerHTML(index, ro)
+    + (pref.viewMode === "flow" ? pflowNextStripHTML(p, nextInfo, tk, ro) : "");
   // 工作區檢視切換（工作清單｜流程圖）
   h += '<div class="pflow-viewbar"><div class="pflow-seg" role="tablist" aria-label="專案工作區檢視">'
     + '<button type="button" role="tab" aria-selected="' + (pref.viewMode !== "flow") + '" class="' + (pref.viewMode !== "flow" ? "on" : "") + '" data-pflow-view="list">工作清單</button>'
@@ -12630,7 +12638,6 @@ projectDetailHTML = function(p) {
     h += pflowUnlockBannerHTML(tk, p.id, new Set(nextInfo.ready.slice(0, 3).map(t => t.id)));
   }
 
-  h += '<div class="proj-body"><div class="proj-main">';
   if (!ro) {
     const curPh = (pref.phaseFilter && pref.phaseFilter !== "all" && pref.phaseFilter !== "unphased" && index.phaseMap.has(pref.phaseFilter)) ? index.phaseMap.get(pref.phaseFilter) : null;
     h += '<form class="proj-add" data-proj-add-form><input id="proj-add-input" class="finput" maxlength="500" placeholder="' + esc(curPh ? "新增工作到「" + curPh.name + "」，Enter 儲存" : "新增工作到這個專案，Enter 儲存") + '" autocomplete="off" value="' + esc(projectDrafts.tasks[p.id] || "") + '" /><button type="submit" class="btn primary">新增</button></form>';
@@ -12679,6 +12686,12 @@ projectDetailHTML = function(p) {
     + '<section class="today-card"><label class="flabel" for="proj-stop">上次停在</label>'
     + '<textarea id="proj-stop" class="finput" rows="3" data-proj-field="lastStop" maxlength="500" placeholder="停在哪裡、下一步從哪開始？切換回來時一眼接上"' + (ro ? " readonly" : "") + ">" + esc(p.lastStop) + "</textarea>"
     + (p.lastStopAt ? '<p class="dhint">更新於 ' + esc(fmtDayShort(dateKey(new Date(p.lastStopAt)))) + "</p>" : "") + "</section>"
+    + '<section class="today-card proj-summary"><div class="proj-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+    + "<p>" + (index.phases.length ? "階段完成 " + donePhTop + "/" + index.phases.length + " · " : "") + "工作完成 " + s.done + "/" + s.total + (index.tasks.some(t => t.repeat) ? "（不含重複工作）" : "") + "</p>"
+    + (s.attn && !ro ? '<p class="proj-attn' + (s.hot ? " hot" : "") + '">' + esc(s.attn) + "</p>" : "") + "</section>"
+    + '<section class="today-card proj-desc"><p class="proj-desc-preview">' + esc((p.detail || '').slice(0, 100)) + ((p.detail || '').length > 100 ? '…' : '') + '</p><details><summary>' + (p.detail ? '編輯專案說明' : '＋補充專案說明') + '</summary><label class="flabel" for="proj-detail-text">專案說明</label>'
+    + '<textarea id="proj-detail-text" class="finput" rows="4" data-proj-field="detail" placeholder="目標、範圍、聯絡人、相關連結⋯"' + (ro ? " readonly" : "") + ">" + esc(p.detail) + "</textarea></details></section>"
+
     + '<section class="today-card loclink-section">' + linksSectionHTML("proj:" + p.id, p.links, ro) + "</section>"
     + "</aside></div></div>";
   return h;
@@ -12944,9 +12957,11 @@ function pflowModalHTML() {
     const pred = taskById(m.predId), p = pred && projectById(pred.projectId);
     if (!pred || !p) return "";
     const phases = projectPhases(p);
-    title = "新增後續工作";
+    const existing = projectTasks(p.id).filter(t => plinkCheck(t.id, pred.id).ok);
+    title = "新增或連結後續工作";
     body = '<form data-pflow-form="pflow-followup" data-pred-id="' + pred.id + '">'
       + '<p class="lite-muted">前置工作：<b>' + esc(pred.title || "未命名工作") + "</b>（完成後解鎖這件新工作）</p>"
+      + '<details class="usability-options"><summary>連結既有工作</summary>' + (existing.length ? '<select id="pflow-existing" class="finput" aria-label="既有後續工作">' + existing.map(t => '<option value="' + t.id + '">' + esc(t.title || "未命名工作") + '</option>').join("") + '</select><button type="button" class="btn sm" data-pflow="link-existing" data-pred-id="' + pred.id + '">建立連線</button>' : '<p>目前沒有可連結的既有工作。</p>') + '</details>'
       + '<label class="flabel" for="pflow-followup-title">後續工作名稱（按 Enter 立即建立）</label>'
       + '<input id="pflow-followup-title" class="finput" maxlength="500" required placeholder="例如：整理報價比較表" autocomplete="off" />'
       + (phases.length ? '<label class="flabel" for="pflow-followup-phase" style="margin-top:10px">所屬階段（預設沿用前置工作的階段）</label><select id="pflow-followup-phase" class="finput"><option value="">未分階段</option>' + phases.map(ph => '<option value="' + esc(ph.id) + '"' + (pred.phaseId === ph.id ? " selected" : "") + ">" + esc(ph.name) + (ph.completedAt ? "（已結束，新增將重新開啟）" : "") + "</option>").join("") + "</select>" : "")
@@ -13249,6 +13264,7 @@ document.addEventListener("click", e => {
     if (act === "phase-reopen" && pid && phId) { reopenProjectPhase(pid, phId); if (modal && modal.kind === "pflow-phase-manage") renderModal(); return; }
     if (act === "phase-delete" && pid && phId) { deleteProjectPhase(pid, phId); if (modal && modal.kind === "pflow-phase-manage") renderModal(); return; }
 
+    if (act === "link-existing" && predId) { const sel = document.getElementById("pflow-existing"); if (sel && plinkApply(Number(sel.value), predId)) closeModal(); return; }
     if (act === "followup-open" && tid) { modal = { kind: "pflow-followup", predId: tid }; renderModal(); const el = document.getElementById("pflow-followup-title"); if (el) el.focus(); return; }
     if (act === "add-pred" && tid && predId) { if (addPredecessorRelation(tid, predId)) { pflowDrawerSearch[tid] = ""; pflowDrawerSearch._openFor = null; renderDrawer(); } return; }
     if (act === "rm-pred" && tid && predId) { removePredecessorRelation(tid, predId); return; }
@@ -13672,7 +13688,26 @@ renderDrawer = function() {
     cat.remove();
   }
   cols.append(third, fourth);
+  if (t) {
+    const remind = side.querySelector("#d-remind");
+    const repeat = side.querySelector("[data-drepeat]");
+    function foldSettings(anchor, label, expanded) {
+      if (!anchor) return;
+      let box = anchor; while (box.parentElement && box.parentElement !== side) box = box.parentElement;
+      if (box === side || box.parentElement !== side) return;
+      const fold = document.createElement("details"); fold.className = "usability-options"; fold.open = expanded;
+      const cap = document.createElement("summary"); cap.textContent = label; fold.append(cap); box.before(fold); fold.append(box);
+    }
+    foldSettings(remind, "提醒設定", !!t.remindAt);
+    foldSettings(repeat, "重複週期", !!t.repeat);
+    autoGrowTextarea(document.getElementById("drawer-title"));
+  }
 };
+
+window.addEventListener("resize", () => {
+  const title = document.getElementById("drawer-title");
+  if (title) requestAnimationFrame(() => { if (title.isConnected) autoGrowTextarea(title); });
+});
 
 var qpickOpen = false;
 const qpickOldCloseDrawer = closeDrawer;
@@ -14454,7 +14489,7 @@ function plinkApply(dragId, targetId) {
   flashId = drag.id;
   setTimeout(() => { if (flashId === drag.id) flashId = null; }, 1300);
   renderAll();
-  toast("「" + (drag.title || "未命名工作") + "」已接在「" + (tgt.title || "未命名工作") + "」之後" + (tgt.done ? "" : "，等它完成後才能開始"), { actionLabel: "復原", onAction: undo });
+  toast("已建立：「" + (tgt.title || "未命名工作") + "」→「" + (drag.title || "未命名工作") + "」", { actionLabel: "復原", onAction: undo });
   return true;
 }
 function plinkCheckCached(id) {
@@ -14486,7 +14521,7 @@ function plinkHover(x, y) {
   const tid = Number(btn.dataset.taskId), c = plinkCheckCached(tid), tgt = taskById(tid);
   if (c.ok) {
     d.target = tid; d.hoverNo = null;
-    d.tip.className = "plink-tip ok"; d.tip.textContent = "放開：接在「" + ((tgt && tgt.title) || "未命名工作") + "」之後";
+    d.tip.className = "plink-tip ok"; d.tip.textContent = "先完成「" + ((tgt && tgt.title) || "未命名工作") + "」，才能開始「" + (taskById(d.id).title || "未命名工作") + "」";
   } else {
     d.target = null; d.hoverNo = c.reason;
     d.tip.className = "plink-tip no"; d.tip.textContent = "✕ " + c.reason;
