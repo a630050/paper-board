@@ -1364,6 +1364,11 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
 .rows .rowdates .remind-pill{white-space:nowrap;font-size:12px;cursor:pointer}
 .rows .rowright{flex-direction:row;align-items:center;gap:6px}
 .rows .tsubs{gap:4px 16px}
+/* 有子任務的列：標題區固定寬度，子任務（含進度格）從同一條線靠左開始；標題太長就在欄內換行 */
+.rows{container-type:inline-size}
+.rows .rowbody:has(.tsubs) .rowmain{flex:0 0 clamp(240px,36cqw,480px);width:clamp(240px,36cqw,480px)}
+.rows .rowbody:has(.tsubs) .rowtitle{white-space:normal;overflow-wrap:anywhere}
+.rows .rowbody .tsubs{flex:1 1 0;min-width:0}
 .rows .tsubs li{font-size:13.5px;max-width:20em}
 .rows .tsubs .tsub-date,.rows .tsubs .tsub-wait{font-size:11.5px}
 .tsubs li.tsub-next .tsub-text{font-weight:700}
@@ -1372,7 +1377,7 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
   .rows>li .rowacts .btn{opacity:.55;transition:opacity .12s}
   .rows>li:hover .rowacts .btn,.rows>li:focus-within .rowacts .btn,.rows>li.selected .rowacts .btn{opacity:1}
 }
-@media(max-width:700px){.rows>li{padding:10px 12px}.rows .rowtitle{white-space:normal;overflow-wrap:anywhere}.rows .rowbody{align-items:flex-start}}
+@media(max-width:700px){.rows>li{padding:10px 12px}.rows .rowtitle{white-space:normal;overflow-wrap:anywhere}.rows .rowbody{align-items:flex-start}.rows .rowbody:has(.tsubs) .rowmain{flex:1 1 100%;width:auto}.rows .rowbody .tsubs{flex-basis:100%}}
 /* 子任務進度：小格（實心＝已完成）＋已完成/總數，不會被看成日期 */
 .subprog{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 .subprog-segs{display:inline-flex;align-items:center;gap:2px}
@@ -1673,7 +1678,8 @@ function defaultSettings() {
     pomodoro: { focus: 25, short: 5, long: 15 },
     display: { density: "comfortable", layout: "grid2x2", theme: "auto", scale: "smaller", trayPos: "left" },
     notifications: false,
-    skipWeekend: false,
+    skipWeekend: true,
+    skipWeekendV2: true,
     archiveMonths: 12
   };
 }
@@ -1707,7 +1713,9 @@ function normalizeSettings(raw) {
     },
     dailyCapacity: clampInt(s.dailyCapacity, 0, 1440, 240),
     notifications: !!s.notifications,
-    skipWeekend: !!s.skipWeekend,
+    /* 跳過週末預設開啟：舊資料（沒有 V2 記號）一律開一次，之後照使用者的選擇 */
+    skipWeekend: s.skipWeekendV2 ? !!s.skipWeekend : true,
+    skipWeekendV2: true,
     archiveMonths: [6, 12, 24].includes(Number(s.archiveMonths)) ? Number(s.archiveMonths) : 12
   };
 }
@@ -3424,8 +3432,8 @@ function renderDrawer() {
   const q = quadrantOf(t.quadrant);
   const cats = allCategories();
   const pomoCount = state.pomodoroLog.filter(x => x.taskId === t.id).length;
-  const tk = todayKey(), tm = quickDayKey(1);
-  const nextWeek = quickDayKey(7);
+  const tk = todayKey(), tm = dateKey(addDays(keyToDate(tk), 1));
+  const nextWeek = dateKey(addDays(keyToDate(tk), 7));
   root.innerHTML = '<div class="drawer-backdrop" data-drawer="close"></div>'
     + '<aside class="drawer" role="dialog" aria-label="工作詳情" style="--nc:' + colorBg(t.color) + '">'
     + '<div class="dhead" data-drawer-head="1" title="點擊切換便利貼顏色">'
@@ -3579,7 +3587,7 @@ function settingsPaneHTML(tab) {
       + '<div class="card"><h3>「分派」按鈕位置</h3><p class="desc">收件匣、象限、清單底部的「分派」按鈕要放在哪一側，依你的使用習慣選擇。</p><div class="seg">'
       + TRAY_POSITIONS.map(d => '<button type="button" class="segbtn' + ((s.display.trayPos || "left") === d.id ? " sel" : "") + '" data-straypos="' + d.id + '">' + d.label + "</button>").join("")
       + "</div></div>"
-      + '<div class="card"><h3>快捷日期</h3><p class="desc">「＋明天」、分派日期，以及啟動日、截止日的「明天／後天／7 天後」等快捷按鈕，遇到週六、日時改到下一個工作日：週五按「明天」是下週一、「後天」是下週二。手動挑日期、拖到日曆或分派托盤仍可選週末。</p>'
+      + '<div class="card"><h3>快捷日期</h3><p class="desc">「＋明天」、分派日期，以及啟動日的「明天／後天／7 天後」等快捷按鈕，遇到週六、日時改到下一個工作日：週五按「明天」是下週一、「後天」是下週二。截止日的快捷按鈕照實際日期（可以是週末）；手動挑日期、拖到日曆或分派托盤仍可選週末。</p>'
       + '<label class="checkline"><input type="checkbox" data-sskipweekend="1"' + (s.skipWeekend ? " checked" : "") + " /> 快捷日期跳過週末（六、日）</label></div>"
       + '<div class="card"><h3>外觀主題</h3><div class="seg">'
       + THEMES.map(t => '<button type="button" class="segbtn' + (s.display.theme === t.id ? " sel" : "") + '" data-stheme="' + t.id + '">' + t.label + "</button>").join("")
@@ -4930,7 +4938,7 @@ function runSelfTest() {
     const c = normalizeNote({ id: 3, title: "C", openCount: 0, pinned: true, createdAt: 300 });
     eq(sortNotes([a, b, c]).map(x => x.title), ["C", "B", "A"]);
   });
-  test("快捷日期跳過週末：明天／後天數工作日，7 天後遇週末順延", () => {
+  test("快捷日期跳過週末：明天／後天數工作日，7 天後遇週末順延；截止日不跳過；舊資料預設開啟", () => {
     const prev = state.settings.skipWeekend;
     try {
       state.settings.skipWeekend = false;
@@ -4945,7 +4953,13 @@ function runSelfTest() {
       eq(quickDayLabel(1, "2026-12-18", "2026-12-17"), "明天");
       eq(quickDayLabel(7, "2026-12-28", "2026-12-19"), "下下週一");
       eq(normalizeSettings({ skipWeekend: 1 }).skipWeekend, true);
-      eq(normalizeSettings({}).skipWeekend, false);
+      eq(normalizeSettings({}).skipWeekend, true);
+      eq(normalizeSettings({ skipWeekend: false }).skipWeekend, true);
+      eq(normalizeSettings({ skipWeekend: false, skipWeekendV2: true }).skipWeekend, false);
+      const tk0 = todayKey(), real1 = dateKey(addDays(keyToDate(tk0), 1)), real2 = dateKey(addDays(keyToDate(tk0), 2));
+      const dueHtml = qdButtons("due", null, ""), startHtml = qdButtons("start", null, "");
+      eq([dueHtml.includes('data-qd-due="' + real1 + '"'), dueHtml.includes('data-qd-due="' + real2 + '"')], [true, true]);
+      eq(startHtml.includes('data-qd-start="' + quickDayKey(1, tk0) + '"'), true);
     } finally { state.settings.skipWeekend = prev; }
   });
   test("常駐筆記：合併匯入與布局設定正規化", () => {
@@ -9543,10 +9557,11 @@ const QD_WD = ["日", "一", "二", "三", "四", "五", "六"];
 function qdLabel(name, k) { return name + "(" + QD_WD[keyToDate(k).getDay()] + ")"; }
 function qdButtons(kind, cur, clearLabel) {
   const tk = todayKey(), base = keyToDate(tk);
-  /* 啟動日與截止日的快捷鈕都依「快捷日期跳過週末」推算 */
+  /* 啟動日的快捷鈕依「快捷日期跳過週末」推算；截止日照實際日期（截止可以落在週末） */
+  const skip = kind !== "due";
   const opts = [[0, "今天"], [1, "明天"], [2, "後天"], [7, "7天後"]].map(([o, n]) => {
-    const k = quickDayKey(o, tk);
-    return [n, k, quickDayShifted(o, k, tk) ? quickDayLabel(o, k, tk) : null];
+    const k = skip ? quickDayKey(o, tk) : dateKey(addDays(base, o));
+    return [n, k, skip && quickDayShifted(o, k, tk) ? quickDayLabel(o, k, tk) : null];
   }).filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i);
   return opts.map(([n, k, shiftedLabel]) => '<button type="button" class="' + (k === cur ? "on" : "") + '" data-qd-' + kind + '="' + k + '" title="' + esc(fmtDueLong(k)) + '"' + (k === cur ? ' aria-pressed="true"' : "") + ">" + (shiftedLabel || qdLabel(n, k)) + "</button>").join("")
     + (cur ? '<button type="button" class="qd-x" data-qd-' + kind + '="" title="' + clearLabel + '" aria-label="' + clearLabel + '">✕</button>' : "");
