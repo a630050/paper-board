@@ -926,6 +926,7 @@ body.tray-open .stepprompt{bottom:calc(var(--tray-h,0px) + var(--footer-h,0px) +
 .pb-remind .remind-row input[type=date]{flex:1;min-width:0}
 .pb-remind .remind-row input[type=time]{width:124px;flex-shrink:0}
 .remind-pill{color:#b45309;font-weight:600}
+.rows .rowright .remind-pill{white-space:nowrap;font-size:11.5px;cursor:pointer}
 .grab-ok,.grab-ok *{cursor:grab!important}
 body.is-dragging{user-select:none;-webkit-user-select:none}
 /* 收件匣：雙欄氣泡卡片 */
@@ -957,7 +958,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .tlink.suggest-more{display:block;margin:6px auto 0;padding:4px 10px}
 .ptag{display:inline-flex;align-items:center;gap:4px;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text)}
 .ptag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--pcd,var(--pc))}
-.rowmeta .ptag{margin-right:6px}
+.rowmeta .ptag{margin-right:6px;max-width:100%;white-space:normal}
 .tagrow .ptag{font-size:inherit;font-weight:700}
 .projects .proj-tabs{display:flex;gap:6px;margin:14px 0 12px}
 .proj-new{display:flex;gap:8px;margin:14px 0 0}.proj-new input{flex:1;min-width:0;background:var(--surface);min-height:42px}
@@ -1270,6 +1271,10 @@ body.pflow-linking .today-row.plink-row-ok.plink-row-hover{outline:2px solid var
 body.pflow-linking .today-row.plink-row-no.plink-row-hover{outline:1.5px dashed var(--pf-danger,#c0392b);outline-offset:-1px}
 body.pflow-linking .pflow-row-follow.plink-ok.plink-hover{border-style:solid;background:var(--accent);color:var(--on-accent);transform:scale(1.06);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 body.pflow-linking .pflow-row-follow.plink-no{opacity:.35;text-decoration:line-through}
+body.pflow-linking .pflow-phase-chip.plink-ok{border:1.5px dashed var(--accent)}
+body.pflow-linking .pflow-phase-chip.plink-ok.plink-hover{border-style:solid;background:var(--accent);color:var(--on-accent);transform:scale(1.06);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+body.pflow-linking .pflow-phase-chip.plink-no{opacity:.45}
+body.pflow-linking .pflow-phase-chip.plink-no.plink-hover{opacity:.9;border-color:var(--pf-danger,#c0392b);color:var(--pf-danger,#c0392b)}
 body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-color:var(--pf-danger,#c0392b);color:var(--pf-danger,#c0392b)}
 .plink-ghost{position:fixed;left:0;top:0;z-index:91;pointer-events:none;max-width:260px;padding:5px 12px 5px 22px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .plink-ghost::before{content:"⋮⋮";position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:11px;letter-spacing:-3px}
@@ -1497,6 +1502,11 @@ function fmtDueLong(due) {
 function isOverdue(t) { return !!t.dueDate && !t.done && t.dueDate < todayKey(); }
 /* 逾期統一寫成「逾期 N 天」（日期放在滑鼠提示），與專案卡片一致 */
 function overdueLabel(due, tk) { return "逾期 " + dayDiff(due, tk || todayKey()) + " 天"; }
+/* 清單右側用相對天數：截止「今天到期／明天到期／N 天到期」、啟動「明天開始／N 天後開始」；滑鼠移上仍看得到原日期 */
+function dueInLabel(due, tk) { const n = dayDiff(tk || todayKey(), due); return n <= 0 ? "今天到期" : n === 1 ? "明天到期" : n + " 天到期"; }
+function startInLabel(day, tk) { const n = dayDiff(tk || todayKey(), day); return n <= 0 ? "今天" : n === 1 ? "明天開始" : n + " 天後開始"; }
+var startMarkRelative = false;
+function listStartMarkHTML(t) { startMarkRelative = true; try { return startMarkHTML(t); } finally { startMarkRelative = false; } }
 function todayLabel() { const n = new Date(); return (n.getMonth() + 1) + " 月 " + n.getDate() + " 日 · 星期" + WEEKDAY_ZH[n.getDay()]; }
 function fmtDateTime(ms) {
   if (!ms) return "—";
@@ -6459,8 +6469,8 @@ function listRowHTML(t, tk, kw) {
     + (t.repeat ? "<span>· " + repeatLabel(t.repeat) + "</span>" : "")
     + '</span></button>'
     + (t.subtasks.length ? todaySubsHTML(t) : "")
-    + '</div><div class="rowright"><span class="rowacts">' + planBtn + '</span><span class="rowdates">' + startMarkHTML(t) + followMarkHTML(t, tk)
-    + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + icon("alarm", 11) + " " + (over ? overdueLabel(t.dueDate, tk) : today ? "今天" : fmtDue(t.dueDate)) + "</span>" : "")
+    + '</div><div class="rowright"><span class="rowacts">' + planBtn + '</span><span class="rowdates">' + listStartMarkHTML(t) + followMarkHTML(t, tk)
+    + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + icon("alarm", 11) + " " + (over ? overdueLabel(t.dueDate, tk) : dueInLabel(t.dueDate, tk)) + "</span>" : "")
     + "</span></div></li>";
 }
 function listDoneRowHTML(t, kw) {
@@ -8795,7 +8805,7 @@ startMarkHTML = function(t) {
   let label, kind, tip;
   if (c) { label = c.label; kind = c.cls; tip = c.tip; }
   else if (t.plannedDate === tk) { label = "今天"; kind = "today"; }
-  else { label = fmtDayShort(t.plannedDate); kind = "future"; }
+  else { label = startMarkRelative ? startInLabel(t.plannedDate, tk) : fmtDayShort(t.plannedDate); kind = "future"; }
   tip = tip || (step ? "下一步「" + step.text + "」排在 " : "啟動日 ") + fmtDueLong(t.plannedDate);
   return '<span class="startmark ' + kind + '" title="' + esc(tip) + '">▸ ' + esc(label) + "</span>";
 };
@@ -9640,7 +9650,8 @@ document.addEventListener("change", e => {
 /* 清單／今天的列：有待提醒時標 🔔 */
 function remindPill(t) { return t.remindAt && !t.remindDone && !t.done ? '<span class="remind-pill" data-remind-task="' + t.id + '" title="' + esc("提醒 " + remindLabel(t.remindAt)) + '">🔔 ' + esc(remindLabel(t.remindAt)) + "</span>" : ""; }
 const remindOldListRow = listRowHTML;
-listRowHTML = function(t, tk, kw) { const h = remindOldListRow(t, tk, kw), p = remindPill(t); return p ? h.replace(/(<span class="rowmeta">[\s\S]*?)(<\/span><\/button>)/, "$1" + p + "$2") : h; };
+/* 清單列的提醒放在右側「＋今天」左邊，跟日期、按鈕一起看 */
+listRowHTML = function(t, tk, kw) { const h = remindOldListRow(t, tk, kw), p = remindPill(t); return p ? h.replace('<div class="rowright">', '<div class="rowright">' + p.replace('<span class="remind-pill"', '<span class="remind-pill" data-open="' + t.id + '"')) : h; };
 const remindOldTodayRow = todayRow;
 todayRow = function(t, kind, index) { const h = remindOldTodayRow(t, kind, index), p = remindPill(t); return p ? h.replace('<div class="plan-meta">', '<div class="plan-meta">' + p) : h; };
 
@@ -14770,7 +14781,8 @@ if (isDesktop()) {
 /* ===================== 專案工作清單：拖到「＋後續」建立前後關係 =====================
    按住未完成工作的握把（滑鼠也可按列上空白處）拖到另一件工作的「＋後續」放開：
    被拖的工作接在那件之後（加一條前置連線），並把排序放在那件的下一個。
-   會形成循環、已經直接或間接接在後面、自己、跨專案的目標一律擋下並說明原因。 */
+   會形成循環、已經直接或間接接在後面、自己、跨專案的目標一律擋下並說明原因。
+   拖到上方的階段按鈕放開：把工作加入該階段（「未分階段」＝移回未分階段），不改前後關係。 */
 let plink = null, plinkJust = false;
 function plinkProjectTasks(projectId) { return state.tasks.filter(t => t.projectId === projectId); }
 /* dragId 之後（直接或間接）的所有工作：目標若在其中，連回去就會形成循環 */
@@ -14826,11 +14838,34 @@ function plinkApply(dragId, targetId) {
   toast("已建立：「" + (tgt.title || "未命名工作") + "」→「" + (drag.title || "未命名工作") + "」", { actionLabel: "復原", onAction: undo });
   return true;
 }
+const PLINK_PHASE_CHIP = '.pflow-phase-chip[data-pflow-filter]:not([data-pflow-filter="all"])';
+function plinkPhaseCheck(dragId, filter) {
+  const t = taskById(dragId);
+  if (!t) return { ok: false, reason: "找不到這件工作" };
+  const p = projectById(t.projectId);
+  if (!p || p.status === "done") return { ok: false, reason: "已歸檔的專案不能修改" };
+  const tn = "「" + (t.title || "未命名工作") + "」";
+  if (filter === "unphased") return t.phaseId ? { ok: true, label: "移回未分階段" } : { ok: false, reason: tn + "已在未分階段" };
+  const ph = (p.phases || []).find(x => x && !x.deletedAt && x.id === filter);
+  if (!ph) return { ok: false, reason: "找不到這個階段" };
+  if (t.phaseId === ph.id) return { ok: false, reason: tn + "已在階段「" + ph.name + "」" };
+  return { ok: true, label: "加入階段「" + ph.name + "」" + (ph.completedAt && !t.done ? "（此階段已結束，會重新開啟）" : "") };
+}
+function plinkPhaseCheckCached(filter) {
+  const k = "ph:" + filter;
+  if (!plink.checks.has(k)) plink.checks.set(k, plinkPhaseCheck(plink.id, filter));
+  return plink.checks.get(k);
+}
 function plinkCheckCached(id) {
   if (!plink.checks.has(id)) plink.checks.set(id, plinkCheck(plink.id, id));
   return plink.checks.get(id);
 }
 function plinkMarkTargets() {
+  document.querySelectorAll(PLINK_PHASE_CHIP).forEach(c => {
+    const r = plinkPhaseCheckCached(c.dataset.pflowFilter);
+    c.classList.toggle("plink-ok", r.ok);
+    c.classList.toggle("plink-no", !r.ok);
+  });
   document.querySelectorAll(".pflow-row-follow[data-task-id]").forEach(b => {
     const c = plinkCheckCached(Number(b.dataset.taskId));
     b.classList.toggle("plink-ok", c.ok);
@@ -14845,20 +14880,32 @@ function plinkMarkTargets() {
 function plinkHover(x, y) {
   const d = plink; if (!d || !d.started) return;
   const under = document.elementFromPoint(x, y);
-  let btn = under && under.closest ? under.closest(".pflow-row-follow[data-task-id]") : null;
-  let row = under && under.closest ? under.closest(".today-row[data-pflow-row]") : null;
+  const chip = under && under.closest ? under.closest(PLINK_PHASE_CHIP) : null;
+  let btn = !chip && under && under.closest ? under.closest(".pflow-row-follow[data-task-id]") : null;
+  let row = !chip && under && under.closest ? under.closest(".today-row[data-pflow-row]") : null;
   if (row && Number(row.dataset.pflowRow) === d.id) row = null;
   if (!btn && row) btn = row.querySelector(".pflow-row-follow[data-task-id]");
   const tid = btn ? Number(btn.dataset.taskId) : (row ? Number(row.dataset.pflowRow) : 0);
   if (btn && !btn.classList.contains("plink-ok") && !btn.classList.contains("plink-no")) plinkMarkTargets(); // 中途重繪後補標記
   document.querySelectorAll(".pflow-row-follow.plink-hover").forEach(b => { if (b !== btn) b.classList.remove("plink-hover"); });
   document.querySelectorAll(".today-row.plink-row-hover").forEach(r => { if (r !== row) r.classList.remove("plink-row-hover"); });
+  document.querySelectorAll(".pflow-phase-chip.plink-hover").forEach(c => { if (c !== chip) c.classList.remove("plink-hover"); });
   const rz = uiZoom();
   d.tip.style.left = (x + 14) / rz + "px";
   d.tip.style.top = (y + 44) / rz + "px";
+  d.phaseTarget = null;
+  if (chip) {
+    if (!chip.classList.contains("plink-ok") && !chip.classList.contains("plink-no")) plinkMarkTargets();
+    chip.classList.add("plink-hover");
+    const c = plinkPhaseCheckCached(chip.dataset.pflowFilter);
+    d.target = null;
+    if (c.ok) { d.phaseTarget = chip.dataset.pflowFilter; d.hoverNo = null; d.tip.className = "plink-tip ok"; d.tip.textContent = "放開即" + c.label; }
+    else { d.hoverNo = c.reason; d.tip.className = "plink-tip no"; d.tip.textContent = "✕ " + c.reason; }
+    return;
+  }
   if (!tid) {
     d.target = null; d.hoverNo = null;
-    d.tip.className = "plink-tip"; d.tip.textContent = "拖到任一工作列放開，即可接在它後面";
+    d.tip.className = "plink-tip"; d.tip.textContent = document.querySelector(PLINK_PHASE_CHIP) ? "拖到工作列放開接在它後面；拖到上方階段放開加入該階段" : "拖到任一工作列放開，即可接在它後面";
     return;
   }
   if (btn) btn.classList.add("plink-hover");
@@ -14894,10 +14941,16 @@ function plinkFinish(e, cancel) {
   document.body.classList.remove("pflow-linking");
   document.querySelectorAll(".pflow-row-follow.plink-ok,.pflow-row-follow.plink-no,.pflow-row-follow.plink-hover").forEach(b => b.classList.remove("plink-ok", "plink-no", "plink-hover"));
   document.querySelectorAll(".today-row.plink-row-ok,.today-row.plink-row-no,.today-row.plink-row-hover").forEach(r => r.classList.remove("plink-row-ok", "plink-row-no", "plink-row-hover"));
+  document.querySelectorAll(".pflow-phase-chip.plink-ok,.pflow-phase-chip.plink-no,.pflow-phase-chip.plink-hover").forEach(c => c.classList.remove("plink-ok", "plink-no", "plink-hover"));
   if (!d.started) return;
   plinkJust = true; setTimeout(() => { plinkJust = false; }, 120);
   if (cancel) return;
-  if (d.target) plinkApply(d.id, d.target);
+  if (d.phaseTarget) {
+    const t = taskById(d.id), chk = plinkPhaseCheck(d.id, d.phaseTarget);
+    if (t && chk.ok) { flashId = t.id; setTimeout(() => { if (flashId === t.id) flashId = null; }, 1300); assignTasksToPhase(t.projectId, [t.id], d.phaseTarget === "unphased" ? null : d.phaseTarget); }
+    else if (!chk.ok) toast(chk.reason, { type: "error" });
+  }
+  else if (d.target) plinkApply(d.id, d.target);
   else if (d.hoverNo) toast(d.hoverNo, { type: "error" });
 }
 document.addEventListener("pointerdown", e => {
