@@ -1239,7 +1239,7 @@ button.loclink-path{all:unset;font-size:11px;color:var(--dim);overflow:hidden;te
   body.drawer-open #trayroot .tray{right:0}
   .dbody{padding:18px 22px 22px}
   .dcols.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-  .dcols.three{grid-template-columns:minmax(0,1.75fr) minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+  .dcols.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
   .dcols.four>.dcol,.dcols.three>.dcol{min-width:0}
   .dcols.four>.dcol+.dcol,.dcols.three>.dcol+.dcol{border-left:1px solid var(--border);padding-left:18px}
 }
@@ -1359,7 +1359,9 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
 /* 標頭：中等寬度（含 Ctrl＋放大）時右側按鈕不拆散；擠不下就整組換到第二行靠右，日期也不折行 */
 .hrow>div:first-child{flex:none}
 .htitle,.hdate{white-space:nowrap}
-@media(min-width:760px){.hrow{flex-wrap:wrap;row-gap:6px}.hright{flex-wrap:nowrap;margin-left:auto}}
+@media(min-width:760px){.hrow{flex-wrap:wrap;row-gap:6px}.hright{flex-wrap:nowrap;margin-left:auto}
+  /* 檢視列＋番茄鐘置中：左邊（標題→檢視列）與右邊（番茄鐘→搜尋）平分剩餘空白 */
+  .hrow>nav.tabs{margin-left:auto}}
 @media(min-width:701px) and (max-width:1180px){.searchwrap input{width:120px}.searchwrap input:focus{width:190px}.pomopill{padding:0 11px 0 8px}}
 /* ===== 閱讀順序由大到小：範圍（專案・象限・狀態）→ 標題＋日期 → 子任務；動作按鈕靠右 =====
    不再依視窗寬度切成上下兩欄（Ctrl＋放大時中間會空一大片），改成內容自然換行 */
@@ -1373,7 +1375,10 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
 .rows .rowdates:empty{display:none}
 .rows .rowdates .startmark,.rows .rowdates .followmark{font-size:11.5px;padding:1px 8px}
 .rows .rowdates .due{font-size:12px}
-.rows .rowdates .due:not(.over):not(.today){color:var(--dim)}
+.rows .rowdates .due:not(.over):not(.today){color:#c2410c;opacity:.8}
+.rows .rowdates .due.near{color:#c2410c;opacity:1}
+.rows .rowdates .due.soon{color:#b91c1c;opacity:1;background:#fef2f2;border:1px solid #fecaca;border-radius:999px;padding:1px 8px}
+[data-theme=dark] .rows .rowdates .due.soon{background:rgba(220,38,38,.16);border-color:rgba(248,113,113,.4);color:#fca5a5}
 .rows .rowdates .remind-pill{white-space:nowrap;font-size:12px;cursor:pointer}
 .rows .rowright{flex-direction:row;align-items:center;gap:6px}
 .rows .tsubs{gap:4px 16px}
@@ -1393,6 +1398,9 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
 }
 @media(max-width:700px){.rows>li{padding:10px 12px}.rows .rowtitle{white-space:normal;overflow-wrap:anywhere}.rows .rowbody{align-items:flex-start}.rows .rowbody:has(.tsubs) .rowmain{flex:1 1 100%;width:auto}.rows .rowbody .tsubs{flex-basis:100%}}
 /* 子任務進度：小格（實心＝已完成）＋已完成/總數，不會被看成日期 */
+/* 重要⭐／緊急🏃 符號 */
+.qsym{font-weight:400;letter-spacing:1px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1;cursor:help}
+.rows .rowmeta:empty{display:none}
 .subprog{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 .subprog-segs{display:inline-flex;align-items:center;gap:2px}
 .subprog-segs i{display:block;width:7px;height:7px;border-radius:2px;background:color-mix(in srgb,var(--dim) 30%,transparent)}
@@ -1576,7 +1584,9 @@ function isOverdue(t) { return !!t.dueDate && !t.done && t.dueDate < todayKey();
 /* 逾期統一寫成「逾期 N 天」（日期放在滑鼠提示），與專案卡片一致 */
 function overdueLabel(due, tk) { return "逾期 " + dayDiff(due, tk || todayKey()) + " 天"; }
 /* 清單右側用相對天數：截止「今天到期／明天到期／N 天到期」、啟動「明天開始／N 天後開始」；滑鼠移上仍看得到原日期 */
-function dueInLabel(due, tk) { const n = dayDiff(tk || todayKey(), due); return n <= 0 ? "今天到期" : n === 1 ? "明天到期" : n + " 天到期"; }
+/* 截止倒數：「剩 N 天截止」比「N 天到期」更有倒數感；3 天內用紅色膠囊，再遠一點用淡紅字 */
+function dueInLabel(due, tk) { const n = dayDiff(tk || todayKey(), due); return n <= 0 ? "今天截止" : n === 1 ? "明天截止" : "剩 " + n + " 天截止"; }
+function dueSoonCls(due, tk) { const n = dayDiff(tk || todayKey(), due); return n <= 3 ? " soon" : n <= 7 ? " near" : ""; }
 function startInLabel(day, tk) { const n = dayDiff(tk || todayKey(), day); return n <= 0 ? "今天" : n === 1 ? "明天開始" : n + " 天後開始"; }
 var startMarkRelative = false;
 function listStartMarkHTML(t) { startMarkRelative = true; try { return startMarkHTML(t); } finally { startMarkRelative = false; } }
@@ -1694,6 +1704,7 @@ function defaultSettings() {
     notifications: false,
     skipWeekend: true,
     skipWeekendV2: true,
+    quadSymbols: true,
     archiveMonths: 12
   };
 }
@@ -1730,6 +1741,7 @@ function normalizeSettings(raw) {
     /* 跳過週末預設開啟：舊資料（沒有 V2 記號）一律開一次，之後照使用者的選擇 */
     skipWeekend: s.skipWeekendV2 ? !!s.skipWeekend : true,
     skipWeekendV2: true,
+    quadSymbols: s.quadSymbols === undefined ? true : !!s.quadSymbols,
     archiveMonths: [6, 12, 24].includes(Number(s.archiveMonths)) ? Number(s.archiveMonths) : 12
   };
 }
@@ -3381,7 +3393,7 @@ function listHTML(visible, kw) {
         + (t.repeat ? "<span>· " + repeatLabel(t.repeat) + "</span>" : "")
         + (t.subtasks.length ? "<span>· 子任務 " + t.subtasks.filter(s => s.done).length + "/" + t.subtasks.length + "</span>" : "")
         + '</span></button><div class="rowright">' + planBtn + startMarkHTML(t)
-        + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + icon("alarm", 11) + " " + (over ? overdueLabel(t.dueDate) : today ? "今天" : fmtDue(t.dueDate)) + "</span>" : '<span class="dim">無期限</span>')
+        + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : dueSoonCls(t.dueDate, tk)) + '" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + icon("alarm", 11) + " " + (over ? overdueLabel(t.dueDate) : today ? "今天" : fmtDue(t.dueDate)) + "</span>" : '<span class="dim">無期限</span>')
         + "</div></li>";
     }).join("") + "</ul>";
   }
@@ -3613,6 +3625,8 @@ function settingsPaneHTML(tab) {
       + "</div></div>"
       + '<div class="card"><h3>快捷日期</h3><p class="desc">「＋明天」、分派日期，以及啟動日的「明天／後天／7 天後」等快捷按鈕，遇到週六、日時改到下一個工作日：週五按「明天」是下週一、「後天」是下週二。截止日的快捷按鈕照實際日期（可以是週末）；手動挑日期、拖到日曆或分派托盤仍可選週末。</p>'
       + '<label class="checkline"><input type="checkbox" data-sskipweekend="1"' + (s.skipWeekend ? " checked" : "") + " /> 快捷日期跳過週末（六、日）</label></div>"
+      + '<div class="card"><h3>重要／緊急的顯示</h3><p class="desc">清單等處用符號表示：⭐ 重要、🏃 緊急；不重要、不緊急不顯示符號。滑鼠移到符號上會顯示文字。取消勾選就改回文字（例如「重要 · 不緊急」）。</p>'
+      + '<label class="checkline"><input type="checkbox" data-squadsym="1"' + (s.quadSymbols !== false ? " checked" : "") + " /> 用符號顯示重要（⭐）與緊急（🏃）</label></div>"
       + '<div class="card"><h3>外觀主題</h3><div class="seg">'
       + THEMES.map(t => '<button type="button" class="segbtn' + (s.display.theme === t.id ? " sel" : "") + '" data-stheme="' + t.id + '">' + t.label + "</button>").join("")
       + "</div></div>"
@@ -4608,6 +4622,12 @@ document.addEventListener("change", e => {
     t.value = state.settings.pomodoro[k];
     if (!pomo.running && pomo.mode === k) pomo.left = pomoDur(k);
     saveState(); savePomo(); renderPomo(); return;
+  }
+  if (t.hasAttribute && t.hasAttribute("data-squadsym")) {
+    state.settings.quadSymbols = !!t.checked;
+    saveState(); renderAll();
+    toast(t.checked ? "已改用符號：⭐ 重要、🏃 緊急" : "已改回文字顯示");
+    return;
   }
   if (t.hasAttribute && t.hasAttribute("data-sskipweekend")) {
     state.settings.skipWeekend = !!t.checked;
@@ -6556,6 +6576,16 @@ function listSortRows(rows) {
     return a.dueDate.localeCompare(b.dueDate) || (b.createdAt - a.createdAt);
   });
 }
+/* 重要／緊急標示：預設用符號（⭐ 重要、🏃 緊急，不重要／不緊急不顯示），設定可改回文字 */
+const QUAD_SYMS = { q1: "⭐🏃", q2: "⭐", q3: "🏃", q4: "" };
+function quadSymbolsOn() { return !(state && state.settings && state.settings.quadSymbols === false); }
+function quadMarkHTML(q) {
+  if (!quadSymbolsOn()) return '<span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>";
+  const sym = QUAD_SYMS[q.id] || "";
+  return sym ? '<span class="qsym" title="' + esc(q.title) + '" aria-label="' + esc(q.title) + '">' + sym + "</span>" : "";
+}
+/* 標示是空的（不重要・不緊急）時，後面第一段的「· 」分隔就拿掉 */
+function quadMetaHTML(q, rest) { const m = quadMarkHTML(q); return m + (m ? rest : rest.replace(/^<span>· /, "<span>")); }
 function listRowHTML(t, tk, kw) {
   const q = quadrantOf(t.quadrant), over = isOverdue(t), today = t.dueDate === tk;
   /* ＋今天／＋明天：下班前可以先把明天要做的排好；已在那天的就不顯示該按鈕 */
@@ -6569,10 +6599,9 @@ function listRowHTML(t, tk, kw) {
     + '<button type="button" class="roundcheck" style="width:24px;height:24px" data-toggle-done="' + t.id + '" aria-label="標為完成">' + icon("check", 13, 3.5) + "</button>"
     + '<div class="rowbody" data-open="' + t.id + '">'
     + '<button type="button" class="rowmain" data-open="' + t.id + '">'
-    + '<span class="rowmeta"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
-    + (t.status === "waiting" ? "<span>· 等待中" + (t.waitingFor ? "：" + esc(t.waitingFor) : "") + "</span>" : t.status === "in_progress" ? "<span>· 進行中</span>" : "")
+    + '<span class="rowmeta">' + quadMetaHTML(q, (t.status === "waiting" ? "<span>· 等待中" + (t.waitingFor ? "：" + esc(t.waitingFor) : "") + "</span>" : t.status === "in_progress" ? "<span>· 進行中</span>" : "")
     + (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
-    + (t.repeat ? "<span>· " + repeatLabel(t.repeat) + "</span>" : "")
+    + (t.repeat ? "<span>· " + repeatLabel(t.repeat) + "</span>" : ""))
     + '</span><span class="rowline"><span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span>"
     + '<span class="rowdates">' + listStartMarkHTML(t) + followMarkHTML(t, tk)
     + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + icon("alarm", 11) + " " + (over ? overdueLabel(t.dueDate, tk) : dueInLabel(t.dueDate, tk)) + "</span>" : "")
@@ -6585,9 +6614,8 @@ function listDoneRowHTML(t, kw) {
   const q = quadrantOf(t.quadrant), d = t.completedAt ? new Date(t.completedAt) : null;
   return '<li class="donerow"><span class="donecircle">' + icon("check", 14, 3) + "</span>"
     + '<button type="button" class="rowmain" data-open="' + t.id + '">'
-    + '<span class="rowmeta">' + projectTagHTML(t) + '<span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
-    + (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
-    + (d ? "<span>· 完成 " + d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + "</span>" : "") + "</span>"
+    + '<span class="rowmeta">' + projectTagHTML(t) + quadMetaHTML(q, (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
+    + (d ? "<span>· 完成 " + d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + "</span>" : "")) + "</span>"
     + '<span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span></button>"
     + '<button type="button" class="restorebtn" data-toggle-done="' + t.id + '">' + icon("undo", 12) + " 還原</button></li>";
 }
@@ -8093,12 +8121,21 @@ function expandedSubsHTML(t) {
   return t.subtasks.length ? todaySubsHTML(t, true) : '<p class="xsub-empty">沒有子任務 · 雙擊開啟編輯</p>';
 }
 let cardClick = { timer: null, id: null, toggledAt: 0 };
+/* 象限便利貼：有子任務的預設展開（收合過的記在 collapsedNotes）；沒有子任務的照舊單擊才展開 */
+const collapsedNotes = new Set();
+function noteDefaultOpen(id) { const t = view === "board" ? taskById(id) : null; return !!(t && t.subtasks && t.subtasks.length); }
+function noteIsOpen(t) { return !t.done && (noteDefaultOpen(t.id) ? !collapsedNotes.has(t.id) : expandedCards.has(t.id)); }
+function flipCardExpand(id) {
+  const set = noteDefaultOpen(id) ? collapsedNotes : expandedCards;
+  if (set.has(id)) set.delete(id); else set.add(id);
+}
+function cardIsOpen(id) { const t = taskById(id); return noteDefaultOpen(id) ? !!t && noteIsOpen(t) : expandedCards.has(id); }
 function toggleCardExpand(id) {
-  if (expandedCards.has(id)) expandedCards.delete(id); else expandedCards.add(id);
+  flipCardExpand(id);
   cardClick.toggledAt = Date.now(); cardClick.id = id;
   renderMain();
   const el = document.querySelector('[data-note="' + id + '"],.calitem[data-open="' + id + '"]');
-  if (el) { el.setAttribute("aria-expanded", expandedCards.has(id) ? "true" : "false"); el.focus({ preventScroll: true }); }
+  if (el) { el.setAttribute("aria-expanded", cardIsOpen(id) ? "true" : "false"); el.focus({ preventScroll: true }); }
 }
 /* 單擊延遲一下再展開，若接著第二下（雙擊）就改開詳情 */
 function cardClicked(e, id) {
@@ -8107,7 +8144,7 @@ function cardClicked(e, id) {
     clearTimeout(cardClick.timer); cardClick.timer = null;
     // 慢一點的雙擊：第一下已經展開／收合了，先還原再開詳情
     if (!pending && cardClick.id === id && Date.now() - cardClick.toggledAt < 500) {
-      if (expandedCards.has(id)) expandedCards.delete(id); else expandedCards.add(id);
+      flipCardExpand(id);
       cardClick.toggledAt = 0;
     }
     openDrawer(id);
@@ -8119,7 +8156,7 @@ function cardClicked(e, id) {
 const xOldNoteCard = noteCardHTML;
 noteCardHTML = function(t, kw) {
   let h = xOldNoteCard(t, kw);
-  const open = expandedCards.has(t.id) && !t.done;
+  const open = noteIsOpen(t);
   h = h.replace('role="button" data-note="', 'role="button" aria-expanded="' + open + '" title="單擊展開子任務、雙擊編輯" data-note="');
   if (!open) return h;
   h = h.replace('class="note', 'class="note expanded');
