@@ -356,6 +356,7 @@ namespace PaperBoard
                     case "/api/open": OpenPath(r, s); return;
                     case "/api/reveal": Reveal(r, s); return;
                     case "/api/stat": Stat(r, s); return;
+                    case "/api/locate": Locate(r, s); return;
                     case "/api/pick": Pick(r, s); return;
                     case "/api/ical": IcalFetch(r, s); return;
                     case "/api/open-data-dir": Process.Start("explorer.exe", "\"" + Program.DataDir + "\""); Send(s, 204, "text/plain", null, null); return;
@@ -558,6 +559,87 @@ namespace PaperBoard
                     if (outList.Count >= 500) break;
                 }
             SendJson(s, 200, outList);
+        }
+        // 從檔案總管拖進來的檔案，瀏覽器只給檔名與大小、不給完整路徑：
+        // 到目前開著的檔案總管視窗（以及桌面、下載、文件）找同名的檔案或資料夾，大小與修改時間相符的優先
+        static void Locate(Req r, NetworkStream s)
+        {
+            if (r.Method != "POST") { SendErr(s, 400, "method"); return; }
+            var b = Body(r);
+            var arr = (b.ContainsKey("items") ? b["items"] : null) as System.Collections.IEnumerable;
+            var items = new List<Dictionary<string, object>>();
+            if (arr != null && !(arr is string))
+                foreach (var o in arr) { var d = o as Dictionary<string, object>; if (d != null) items.Add(d); if (items.Count >= 50) break; }
+            var folders = Program.UI.Run<List<string>>(delegate { return ExplorerFolders(); }) ?? new List<string>();
+            foreach (var sf in new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.CommonDesktopDirectory, Environment.SpecialFolder.MyDocuments })
+            {
+                try { var f = Environment.GetFolderPath(sf); if (!string.IsNullOrEmpty(f)) folders.Add(f); } catch { }
+            }
+            try { folders.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")); } catch { }
+            var outList = new List<object>();
+            foreach (var it in items)
+            {
+                string name = it.ContainsKey("name") ? it["name"] as string : null;
+                bool isDir = it.ContainsKey("isDir") && it["isDir"] is bool && (bool)it["isDir"];
+                long size = -1; double mtime = 0;
+                try { if (it.ContainsKey("size") && it["size"] != null) size = Convert.ToInt64(it["size"]); } catch { }
+                try { if (it.ContainsKey("mtime") && it["mtime"] != null) mtime = Convert.ToDouble(it["mtime"]); } catch { }
+                string best = null; int bestScore = -1;
+                if (!string.IsNullOrEmpty(name) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0)
+                    foreach (var dir in folders)
+                    {
+                        string full;
+                        try { full = Path.Combine(dir, name); } catch { continue; }
+                        int score = -1;
+                        try
+                        {
+                            if (isDir) { if (Directory.Exists(full)) score = 1; }
+                            else if (File.Exists(full))
+                            {
+                                var fi = new FileInfo(full); score = 0;
+                                if (size >= 0 && fi.Length == size) score += 2;
+                                if (mtime > 0)
+                                {
+                                    double ms = (fi.LastWriteTimeUtc - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                                    if (Math.Abs(ms - mtime) < 3000) score += 1;
+                                }
+                            }
+                        }
+                        catch { }
+                        if (score > bestScore) { bestScore = score; best = full; }
+                    }
+                outList.Add(best);
+            }
+            SendJson(s, 200, new Dictionary<string, object> { { "paths", outList } });
+        }
+        static List<string> ExplorerFolders()
+        {
+            var list = new List<string>();
+            try
+            {
+                var t = Type.GetTypeFromProgID("Shell.Application");
+                if (t == null) return list;
+                object sh = Activator.CreateInstance(t);
+                object wins = t.InvokeMember("Windows", System.Reflection.BindingFlags.InvokeMethod, null, sh, null);
+                int count = Convert.ToInt32(wins.GetType().InvokeMember("Count", System.Reflection.BindingFlags.GetProperty, null, wins, null));
+                for (int i = 0; i < count; i++)
+                {
+                    try
+                    {
+                        object w = wins.GetType().InvokeMember("Item", System.Reflection.BindingFlags.InvokeMethod, null, wins, new object[] { i });
+                        if (w == null) continue;
+                        object doc = w.GetType().InvokeMember("Document", System.Reflection.BindingFlags.GetProperty, null, w, null);
+                        object folder = doc.GetType().InvokeMember("Folder", System.Reflection.BindingFlags.GetProperty, null, doc, null);
+                        object self = folder.GetType().InvokeMember("Self", System.Reflection.BindingFlags.GetProperty, null, folder, null);
+                        string path = self.GetType().InvokeMember("Path", System.Reflection.BindingFlags.GetProperty, null, self, null) as string;
+                        if (!string.IsNullOrEmpty(path) && Directory.Exists(path) && !list.Contains(path)) list.Add(path);
+                    }
+                    catch { }
+                }
+                Marshal.ReleaseComObject(sh);
+            }
+            catch { }
+            return list;
         }
         static void Pick(Req r, NetworkStream s)
         {

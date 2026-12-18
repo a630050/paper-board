@@ -1057,7 +1057,15 @@ button.loclink-name{cursor:pointer;color:var(--text)}button.loclink-name:hover{t
 button.loclink-path{all:unset;font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}button.loclink-path:hover{color:var(--text);text-decoration:underline}button.loclink-path:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .loclink-miss{font-size:11px;color:#c2410c;font-weight:600}
 .loclink.missing{border-style:dashed}.loclink.missing .loclink-name{color:var(--dim);text-decoration:line-through}
-.loclink-acts{flex:none;display:flex;gap:4px}.loclink-acts .btn.sm{padding:4px 8px}
+.loclink{position:relative;padding-top:12px}
+.loclinks{gap:12px!important}
+.loclink-tl,.loclink-tr{position:absolute;top:-10px;z-index:3;display:flex;opacity:0;pointer-events:none;transition:opacity .15s}
+.loclink-tl{left:-6px}.loclink-tr{right:-6px}
+.loclink:hover .loclink-tl,.loclink:hover .loclink-tr,.loclink:focus-within .loclink-tl,.loclink:focus-within .loclink-tr{opacity:1;pointer-events:auto}
+@media(hover:none){.loclink-tl,.loclink-tr{opacity:.92;pointer-events:auto}}
+.loclinks{padding-top:6px}
+/* 從檔案總管拖曳到本機檔案區 */
+.loclink-section.dropping .loclink-paste .finput,.loclink-paste .finput.dropping{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .loclink-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .loclink-paste{display:flex;gap:6px;flex:1 1 100%;min-width:0}.loclink-paste .finput{flex:1;min-width:0;margin:0!important}
 .loclink-note{margin-top:6px}
@@ -10968,11 +10976,10 @@ function linkRowHTML(ref, l) {
       ? '<button type="button" class="loclink-path" data-link-act="reveal" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="在檔案總管中顯示所在位置：' + esc(l.path) + '">' + esc(l.path) + "</button>"
       : '<span class="loclink-path">' + esc(l.path) + "</span>")
     + '<span class="loclink-miss" hidden>找不到，可能已移動或改名</span></span>'
-    + '<span class="loclink-acts">'
-    + (desk ? '<button type="button" class="btn sm" data-link-act="open" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="用預設程式開啟' + (l.kind === "dir" ? "資料夾" : "檔案") + '">開啟</button>' : "")
-    + '<button type="button" class="btn sm" data-link-act="copy" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="複製路徑">' + icon("copy", 13) + "</button>"
-    + '<button type="button" class="btn sm" data-link-act="remove" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="移除連結（不會刪除檔案）" aria-label="移除連結「' + esc(l.name) + '」">' + icon("x", 13) + "</button>"
-    + "</span></div>";
+    /* 滑過時才浮出：左上複製路徑、右上移除連結（點檔名開啟、點路徑顯示所在位置），讓檔名與路徑有完整寬度 */
+    + '<span class="loclink-tl"><button type="button" class="nact" data-link-act="copy" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="複製路徑">' + icon("copy", 11) + " 複製路徑</button></span>"
+    + '<span class="loclink-tr"><button type="button" class="nact del" data-link-act="remove" data-link-owner="' + ref + '" data-link-id="' + esc(l.id) + '" title="移除連結（不會刪除檔案）" aria-label="移除連結「' + esc(l.name) + '」">' + icon("x", 11) + "</button></span>"
+    + "</div>";
 }
 function linksSectionHTML(ref, links, readonly) {
   links = links || [];
@@ -10984,7 +10991,7 @@ function linksSectionHTML(ref, links, readonly) {
     h += '<div class="loclink-add">'
       + (desk ? '<button type="button" class="btn sm" data-link-act="add-file" data-link-owner="' + ref + '">' + icon("filetext", 13) + " 加入檔案</button>"
         + '<button type="button" class="btn sm" data-link-act="add-dir" data-link-owner="' + ref + '">' + icon("folder", 13) + " 加入資料夾</button>" : "")
-      + '<form class="loclink-paste" data-link-form="' + ref + '"><input class="finput" maxlength="1000" placeholder="或貼上路徑，例如 D:\\公文\\簽呈.docx" aria-label="貼上檔案或資料夾路徑" autocomplete="off" /><button type="submit" class="btn sm">加入</button></form>'
+      + '<form class="loclink-paste" data-link-form="' + ref + '"><input class="finput" maxlength="1000" placeholder="貼上路徑，或從檔案總管拖曳到這裡" aria-label="貼上檔案或資料夾路徑，或從檔案總管拖曳檔案到這裡" autocomplete="off" /><button type="submit" class="btn sm">加入</button></form>'
       + "</div>";
   }
   if (!desk && links.length) h += '<p class="lite-muted loclink-note">網頁版無法直接開啟本機檔案，可複製路徑後貼到檔案總管。</p>';
@@ -11070,6 +11077,53 @@ document.addEventListener("submit", async e => {
   }
   inp.value = "";
   addLinks(f.dataset.linkForm, [{ path: path, kind: kind }]);
+}, true);
+/* 從檔案總管拖曳到「本機檔案」區：瀏覽器只給檔名，桌面版再到開著的檔案總管視窗找出完整路徑 */
+function linkDropZone(e) {
+  const t = e.target.closest && e.target.closest(".loclink-section");
+  if (!t) return null;
+  const f = t.querySelector("[data-link-form]");
+  return f ? { sec: t, ref: f.dataset.linkForm, inp: f.querySelector("input") } : null;
+}
+function dragHasFiles(e) { const ty = e.dataTransfer && e.dataTransfer.types; return !!ty && Array.from(ty).includes("Files"); }
+document.addEventListener("dragover", e => {
+  if (!dragHasFiles(e)) return;
+  const z = linkDropZone(e); if (!z) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+  document.querySelectorAll(".loclink-section.dropping").forEach(x => { if (x !== z.sec) x.classList.remove("dropping"); });
+  z.sec.classList.add("dropping");
+}, true);
+document.addEventListener("dragleave", e => {
+  const z = linkDropZone(e); if (!z) return;
+  if (!e.relatedTarget || !z.sec.contains(e.relatedTarget)) z.sec.classList.remove("dropping");
+}, true);
+document.addEventListener("drop", async e => {
+  if (!dragHasFiles(e)) return;
+  const z = linkDropZone(e); if (!z) return;
+  e.preventDefault(); e.stopPropagation();
+  z.sec.classList.remove("dropping");
+  const dt = e.dataTransfer, files = Array.from(dt.files || []), items = Array.from(dt.items || []);
+  const list = files.map((f, i) => {
+    const en = items[i] && items[i].webkitGetAsEntry ? items[i].webkitGetAsEntry() : null;
+    return { name: f.name, size: f.size, mtime: f.lastModified || 0, isDir: !!(en && en.isDirectory) };
+  }).slice(0, 20);
+  if (!list.length) return;
+  if (!isDesktop()) {
+    if (z.inp) { z.inp.value = list[0].name; z.inp.focus(); }
+    toast("網頁版拿不到檔案的完整位置；請在檔案總管按 Shift＋右鍵「複製路徑」再貼上，或改用桌面版拖曳", { type: "error", duration: 6500 });
+    return;
+  }
+  try {
+    const res = await (await pbdPost("/api/locate", { items: list })).json();
+    const paths = (res && res.paths) || [];
+    const found = [], missing = [];
+    list.forEach((x, i) => { if (paths[i]) found.push({ path: paths[i], kind: x.isDir ? "dir" : "file" }); else missing.push(x.name); });
+    if (found.length) addLinks(z.ref, found);
+    if (missing.length) {
+      if (z.inp && !found.length) { z.inp.value = missing[0]; z.inp.focus(); }
+      toast("找不到「" + missing.slice(0, 2).join("、") + (missing.length > 2 ? "」等 " + missing.length + " 個" : "」") + "的完整位置：請從開著的檔案總管視窗拖曳，或用 Shift＋右鍵「複製路徑」貼上", { type: "error", duration: 7000 });
+    }
+  } catch (err) { toast(err.message || "無法取得檔案位置", { type: "error" }); }
 }, true);
 
 /* ===================== 專案階段、工作前後關係與流程視覺化 =====================
