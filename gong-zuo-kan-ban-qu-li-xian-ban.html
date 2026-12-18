@@ -1343,7 +1343,60 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
 @container(max-width:340px){.pb-remind .remind-row{flex-direction:column}.pb-remind .remind-row input[type=date],.pb-remind .remind-row input[type=time]{width:100%;flex:none}}
 .pflow-toolgroup{display:inline-flex;gap:6px;align-items:center;flex:none;white-space:nowrap}
 .pflow-help{padding:6px 12px;font-size:11.5px;color:var(--dim);border-bottom:1px solid var(--border)}.pflow-help summary{cursor:pointer}.pflow-help p{margin:6px 0}
-@media(min-width:701px) and (max-width:1279px){.rows .rowbody{display:flex;flex-direction:column;align-items:stretch;gap:6px}.rows .rowbody .rowmain{flex:none;width:100%}.rows .rowbody .tsubs{flex:none}.rows .rowright{align-self:flex-start;align-items:flex-end;flex-direction:column;gap:6px}.rows .rowdates{min-width:0}}
+/* 標頭：中等寬度（含 Ctrl＋放大）時右側按鈕不拆散；擠不下就整組換到第二行靠右，日期也不折行 */
+.hrow>div:first-child{flex:none}
+.htitle,.hdate{white-space:nowrap}
+@media(min-width:760px){.hrow{flex-wrap:wrap;row-gap:6px}.hright{flex-wrap:nowrap;margin-left:auto}}
+@media(min-width:701px) and (max-width:1180px){.searchwrap input{width:120px}.searchwrap input:focus{width:190px}.pomopill{padding:0 11px 0 8px}}
+/* ===== 閱讀順序由大到小：範圍（專案・象限・狀態）→ 標題＋日期 → 子任務；動作按鈕靠右 =====
+   不再依視窗寬度切成上下兩欄（Ctrl＋放大時中間會空一大片），改成內容自然換行 */
+.rows>li{padding:11px 16px}
+.rows .rowbody{align-items:flex-end;align-items:last baseline;gap:6px 30px}
+.rows .rowmain{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.rows .rowmeta{margin:0;font-size:12px;line-height:1.35;gap:3px 6px}
+.rows .rowline{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;min-width:0;max-width:100%}
+.rows .rowtitle{font-size:15.5px;line-height:1.35;min-width:0;max-width:100%}
+.rows .rowdates{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 10px;min-width:0;font-size:12px}
+.rows .rowdates:empty{display:none}
+.rows .rowdates .startmark,.rows .rowdates .followmark{font-size:11.5px;padding:1px 8px}
+.rows .rowdates .due{font-size:12px}
+.rows .rowdates .due:not(.over):not(.today){color:var(--dim)}
+.rows .rowdates .remind-pill{white-space:nowrap;font-size:12px;cursor:pointer}
+.rows .rowright{flex-direction:row;align-items:center;gap:6px}
+.rows .tsubs{gap:4px 16px}
+.rows .tsubs li{font-size:13.5px;max-width:20em}
+.rows .tsubs .tsub-date,.rows .tsubs .tsub-wait{font-size:11.5px}
+.tsubs li.tsub-next .tsub-text{font-weight:700}
+.tsubs li.tsub-count{max-width:none}
+@media (hover:hover) and (pointer:fine){
+  .rows>li .rowacts .btn{opacity:.55;transition:opacity .12s}
+  .rows>li:hover .rowacts .btn,.rows>li:focus-within .rowacts .btn,.rows>li.selected .rowacts .btn{opacity:1}
+}
+@media(max-width:700px){.rows>li{padding:10px 12px}.rows .rowtitle{white-space:normal;overflow-wrap:anywhere}.rows .rowbody{align-items:flex-start}}
+/* 子任務進度：小格（實心＝已完成）＋已完成/總數，不會被看成日期 */
+.subprog{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.subprog-segs{display:inline-flex;align-items:center;gap:2px}
+.subprog-segs i{display:block;width:7px;height:7px;border-radius:2px;background:color-mix(in srgb,var(--dim) 30%,transparent)}
+.subprog-segs i.on{background:var(--pf-ok,#15803d)}
+.subprog-segs i.bar{width:36px;height:5px;border-radius:3px;overflow:hidden}
+.subprog-segs i.bar b{display:block;height:100%;background:var(--pf-ok,#15803d)}
+.tag.subtag .subprog{font-size:inherit;gap:3px;color:inherit}
+.tag.subtag .subprog-segs i{width:5px;height:5px;border-radius:1px}
+.tag.subtag .subprog-segs i:not(.on):not(.bar){background:rgba(0,0,0,.18)}
+/* 今天：專案、分類小字在標題上方 */
+.plan-scope{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:11.5px;line-height:1.35;color:var(--dim);margin-bottom:1px}
+.plan-scope:empty{display:none}
+.plan-scope>span+span::before{content:"·";margin-right:8px}
+.plan-scope .ptag{max-width:100%;white-space:normal}
+.today-row .plan-title{font-size:15px}
+.today-row .plan-meta{font-size:11.5px}
+.today-row .tsubs li{font-size:13px}
+/* 便利貼：所屬專案在標題上方 */
+.note .note-scope{padding-right:22px;font-size:10.5px;line-height:1.3;min-width:0;color:#57534e}
+.note .note-scope .ptag{max-width:100%;font-size:inherit;color:#44403c;white-space:normal;align-items:flex-start}
+.note .note-scope .ptag::before{margin-top:.3em}
+body[data-density=row] .note .note-scope{flex:0 1 auto;max-width:30%;padding-right:0;overflow:hidden}
+body[data-density=row] .note .note-scope .ptag{white-space:nowrap}
 .toast button.toast-dismiss{display:inline-flex;align-items:center;justify-content:center;padding:0;width:28px;height:28px;min-height:28px;flex:none;border-radius:50%}
 .toast button[data-toast-action]{flex:none;white-space:nowrap}
 .pb-date-line{display:flex;align-items:center;gap:6px;min-width:0;width:100%}
@@ -1428,7 +1481,8 @@ const STATUSES = [
 ];
 const STATUS_IDS = STATUSES.map(s => s.id);
 const TRAY_POSITIONS = [{ id: "left", label: "靠左" }, { id: "center", label: "置中" }, { id: "right", label: "靠右" }];
-const UI_SCALES = [{ id: "normal", label: "標準", z: 1 }, { id: "small", label: "小", z: 0.92 }, { id: "smaller", label: "更小", z: 0.85 }];
+/* 整體字級：各級都比舊版大一點（舊「更小」0.85 → 0.92）；另加「大」。陣列第一個是找不到設定時的預設 */
+const UI_SCALES = [{ id: "normal", label: "標準", z: 1 }, { id: "small", label: "小", z: 0.96 }, { id: "smaller", label: "更小", z: 0.92 }, { id: "large", label: "大", z: 1.08 }];
 function uiZoom() { return parseFloat(getComputedStyle(document.documentElement).zoom) || 1; }
 const DENSITIES = [{ id: "comfortable", label: "舒適" }, { id: "compact", label: "緊湊" }];
 const LAYOUTS = [{ id: "grid2x2", label: "2×2 四象限" }, { id: "cols1x4", label: "1×4 垂直四欄" }];
@@ -3130,7 +3184,7 @@ function noteTagsHTML(t, kw) {
   if (t.dueDate) parts.push('<span class="tag' + (over ? " red" : today ? " orange" : "") + '" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + icon("alarm", 9) + " " + (over ? overdueLabel(t.dueDate, tk) : today ? "今天" : fmtDue(t.dueDate)) + "</span>");
   if (t.repeat) parts.push('<span class="tag">' + icon("repeat", 9) + " " + repeatLabel(t.repeat) + "</span>");
   if (t.category) parts.push('<span class="tag">' + highlight(t.category, kw) + "</span>");
-  if (subTotal) parts.push('<span class="tag">' + subDone + "/" + subTotal + "</span>");
+  if (subTotal) parts.push('<span class="tag subtag">' + subProgHTML(subDone, subTotal) + "</span>");
   /* 有追蹤日的等待中工作直接顯示追蹤日（已過紅色），沒有追蹤日才顯示「等待中」 */
   const fm = followMarkHTML(t, tk);
   if (fm) parts.push(fm);
@@ -3155,7 +3209,6 @@ function noteCardHTML(t, kw) {
     + '<span class="tape" aria-hidden="true"></span>'
     + '<button type="button" class="notecheck" data-check="' + t.id + '" aria-label="將「' + esc(t.title) + '」標為完成">' + icon("check", 12, 3.5) + "</button>"
     + "<h3>" + (t.title ? highlight(t.title, kw) : '<span style="opacity:.5">未命名工作</span>') + "</h3>"
-    + (subTotal ? '<div class="subbar" aria-hidden="true"><i style="width:' + Math.round(subDone * 100 / subTotal) + '%"></i></div>' : "")
     + noteTagsHTML(t, kw) + "</article>";
 }
 function boardHTML(visible, kw) {
@@ -3521,7 +3574,7 @@ function settingsPaneHTML(tab) {
       + DENSITIES.map(d => '<button type="button" class="segbtn' + (s.display.density === d.id ? " sel" : "") + '" data-sdensity="' + d.id + '">' + d.label + "</button>").join("")
       + "</div></div>"
       + '<div class="card"><h3>文字大小</h3><p class="desc">整個畫面（文字與間距）一起縮放；選小一點可以看到更多內容。</p><div class="seg">'
-      + UI_SCALES.map(d => '<button type="button" class="segbtn' + (s.display.scale === d.id ? " sel" : "") + '" data-sscale="' + d.id + '">' + d.label + "</button>").join("")
+      + UI_SCALES.slice().sort((a, b) => b.z - a.z).map(d => '<button type="button" class="segbtn' + (s.display.scale === d.id ? " sel" : "") + '" data-sscale="' + d.id + '">' + d.label + "</button>").join("")
       + "</div></div>"
       + '<div class="card"><h3>「分派」按鈕位置</h3><p class="desc">收件匣、象限、清單底部的「分派」按鈕要放在哪一側，依你的使用習慣選擇。</p><div class="seg">'
       + TRAY_POSITIONS.map(d => '<button type="button" class="segbtn' + ((s.display.trayPos || "left") === d.id ? " sel" : "") + '" data-straypos="' + d.id + '">' + d.label + "</button>").join("")
@@ -5413,7 +5466,9 @@ function todayRow(t, kind, index) {
     + (draggable ? gripHTML(t) : "") + check
     + (isFocus ? '<span class="plan-number">' + (index + 1) + "</span>" : "")
     /* 標題 → 子任務（橫排，最多 3 個未完成）→ 標籤；緊貼標題、不另開欄位 */
+    /* 由大到小：範圍（專案、分類）小字在標題上方 → 標題 → 子任務 → 日期與提示 */
     + '<div class="plan-info">'
+    + '<div class="plan-scope">' + (t.category ? "<span>" + esc(t.category) + "</span>" : "") + "</div>"
     + '<button class="plan-title" data-open="' + t.id + '">' + highlight(t.title || "未命名工作", search) + "</button>"
     + (t.done ? "" : t.subtasks.length
       ? (t.nextAction ? '<p class="plan-next">下一步：' + esc(t.nextAction) + "</p>" : "") + todaySubsHTML(t)
@@ -5423,7 +5478,6 @@ function todayRow(t, kind, index) {
     + (kind === "suggest" ? suggestReasonHTML(t) : kind === "important" ? '<span class="pill">' + esc(suggestionReason(t)) + "</span>" : "")
     + (t.dueDate && kind !== "important" && !(kind === "suggest" && suggestInfo(t).due) ? (isOverdue(t) ? '<span class="pill red" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + esc(overdueLabel(t.dueDate)) + "</span>" : '<span class="pill">截止 ' + esc(fmtDue(t.dueDate)) + "</span>") : "")
     + (t.followUpDate && kind === "waiting" ? followMarkHTML(t) : "")
-    + (t.category ? "<span>" + esc(t.category) + "</span>" : "")
     + '</div></div><div class="plan-actions">' + actions + "</div></article>";
 }
 /* 「明天已排」展開狀態：重繪後維持 */
@@ -6457,30 +6511,33 @@ function listRowHTML(t, tk, kw) {
   const tmr = quickDayKey(1), dd = displayDay(t, tk);
   const planBtn = t.status === "waiting" ? planButton("follow", t.id, "追蹤日")
     : (dd === tk ? "" : planButton("today", t.id, "＋今天")) + (t.plannedDate === tmr ? "" : planButton("tomorrow", t.id, "＋" + quickDayLabel(1, tmr)));
+  const rp = remindPill(t);
+  /* 由大到小讀：上方小字是範圍（專案、象限、狀態、分類）→ 標題，日期緊跟在標題後面 → 右側是子任務；
+     最右邊只留動作按鈕，不用眼睛在整列左右來回找日期 */
   return '<li data-row="' + t.id + '"' + (selectedIds.has(t.id) ? ' class="selected"' : "") + ">" + gripHTML(t)
     + '<button type="button" class="roundcheck" style="width:24px;height:24px" data-toggle-done="' + t.id + '" aria-label="標為完成">' + icon("check", 13, 3.5) + "</button>"
-    /* 標題區＋右側子任務（最多 3 個未完成，可直接勾選）；空白處點一下一樣開詳情 */
     + '<div class="rowbody" data-open="' + t.id + '">'
     + '<button type="button" class="rowmain" data-open="' + t.id + '">'
-    + '<span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span>"
     + '<span class="rowmeta"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
     + (t.status === "waiting" ? "<span>· 等待中" + (t.waitingFor ? "：" + esc(t.waitingFor) : "") + "</span>" : t.status === "in_progress" ? "<span>· 進行中</span>" : "")
     + (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
     + (t.repeat ? "<span>· " + repeatLabel(t.repeat) + "</span>" : "")
-    + '</span></button>'
-    + (t.subtasks.length ? todaySubsHTML(t) : "")
-    + '</div><div class="rowright"><span class="rowacts">' + planBtn + '</span><span class="rowdates">' + listStartMarkHTML(t) + followMarkHTML(t, tk)
+    + '</span><span class="rowline"><span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span>"
+    + '<span class="rowdates">' + listStartMarkHTML(t) + followMarkHTML(t, tk)
     + (t.dueDate ? '<span class="due' + (over ? " over" : today ? " today" : "") + '" title="截止 ' + esc(fmtDueLong(t.dueDate)) + '">' + icon("alarm", 11) + " " + (over ? overdueLabel(t.dueDate, tk) : dueInLabel(t.dueDate, tk)) + "</span>" : "")
-    + "</span></div></li>";
+    + (rp ? rp.replace('<span class="remind-pill"', '<span class="remind-pill" data-open="' + t.id + '"') : "")
+    + "</span></span></button>"
+    + (t.subtasks.length ? todaySubsHTML(t) : "")
+    + '</div><div class="rowright"><span class="rowacts">' + planBtn + "</span></div></li>";
 }
 function listDoneRowHTML(t, kw) {
   const q = quadrantOf(t.quadrant), d = t.completedAt ? new Date(t.completedAt) : null;
   return '<li class="donerow"><span class="donecircle">' + icon("check", 14, 3) + "</span>"
     + '<button type="button" class="rowmain" data-open="' + t.id + '">'
-    + '<span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span>"
-    + '<span class="rowmeta"><span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
+    + '<span class="rowmeta">' + projectTagHTML(t) + '<span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>"
     + (t.category ? "<span>· " + highlight(t.category, kw) + "</span>" : "")
-    + (d ? "<span>· 完成 " + d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + "</span>" : "") + "</span></button>"
+    + (d ? "<span>· 完成 " + d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + "</span>" : "") + "</span>"
+    + '<span class="rowtitle">' + highlight(t.title || "未命名工作", kw) + "</span></button>"
     + '<button type="button" class="restorebtn" data-toggle-done="' + t.id + '">' + icon("undo", 12) + " 還原</button></li>";
 }
 listHTML = function(tasks, kw) {
@@ -9007,31 +9064,31 @@ renderDrawer = function() {
   });
 };
 
-/* ----- 今天／清單／日曆：顯示成「大工作 › 下一步」，子任務列把下一步排第一並標日期 ----- */
+/* 子任務進度：6 項以內用小格（實心＝已完成），更多用細進度條；後面接「已完成/總數」 */
+function subProgHTML(done, total) {
+  const segs = total <= 6
+    ? Array.from({ length: total }, (_, i) => "<i" + (i < done ? ' class="on"' : "") + "></i>").join("")
+    : '<i class="bar"><b style="width:' + Math.round(done * 100 / Math.max(1, total)) + '%"></b></i>';
+  return '<span class="subprog" title="子任務已完成 ' + done + " / " + total + '"><span class="subprog-segs" aria-hidden="true">' + segs + "</span>" + done + "/" + total + "</span>";
+}
+/* ----- 今天／清單／日曆：子任務列把下一步排第一並標日期 ----- */
 todaySubsHTML = function(t, vert) {
   const ns = nextStep(t), rest = t.subtasks.filter(s => !s.done && s !== ns);
   const open = ns ? [ns].concat(rest) : rest, doneN = t.subtasks.length - open.length, tk = todayKey();
-  const head = '<span class="tsub-count">子任務 ' + doneN + "/" + t.subtasks.length + "</span>";
+  const head = '<span class="tsub-count">' + subProgHTML(doneN, t.subtasks.length) + "</span>";
   if (!open.length) return '<div class="tsubs' + (vert ? " vert" : "") + '">' + head + '<span class="tsub-all">✓ 全部完成，可以勾選這件工作了</span></div>';
+  /* 進度用小格條＋「已完成/總數」，避免「1/3」被看成 1 月 3 日；最前面那一項（下一步）粗體 */
   return '<ul class="tsubs' + (vert ? " vert" : "") + '" aria-label="未完成的子任務（已完成 ' + doneN + " / " + t.subtasks.length + '）">'
-    + (vert ? "" : '<li class="tsub-count" aria-hidden="true">' + doneN + "/" + t.subtasks.length + "</li>")
-    + open.slice(0, 3).map(s => '<li' + (s === ns ? ' class="tsub-next"' : "") + '><button type="button" class="roundcheck tsub-check" data-today-sub="' + t.id + '" data-sid="' + esc(s.id) + '" aria-label="完成子任務「' + esc(s.text) + '」">' + icon("check", 9, 3.5) + "</button>"
+    + (vert ? "" : '<li class="tsub-count" aria-hidden="true">' + subProgHTML(doneN, t.subtasks.length) + "</li>")
+    + open.slice(0, 3).map((s, i) => '<li' + (i === 0 ? ' class="tsub-next"' : "") + '><button type="button" class="roundcheck tsub-check" data-today-sub="' + t.id + '" data-sid="' + esc(s.id) + '" aria-label="完成子任務「' + esc(s.text) + '」">' + icon("check", 9, 3.5) + "</button>"
       + (s.waiting ? '<span class="tsub-wait' + (s.date && s.date < tk ? " late" : "") + '" title="' + esc(stepWaitTip(s)) + '">⏳' + (s.date ? " " + esc(s.date === tk ? "今天" : fmtDue(s.date)) : "") + "</span>"
         : s.date ? '<span class="tsub-date' + (s.date < tk ? " late" : "") + '">' + esc(s.date === tk ? "今天" : fmtDue(s.date)) + "</span>" : "")
       + '<span class="tsub-text">' + esc(s.text) + "</span></li>").join("")
     + (open.length > 3 ? '<li class="tsub-more"><button type="button" class="tlink" data-open="' + t.id + '">還有 ' + (open.length - 3) + " 項 →</button></li>" : "")
     + "</ul>";
 };
-const stepOldTodayRow = todayRow;
-todayRow = function(t, kind, index) {
-  const h = stepOldTodayRow(t, kind, index), tag = stepTagHTML(t);
-  return tag ? h.replace(/(<button class="plan-title" data-open="\d+">[\s\S]*?)(<\/button>)/, "$1" + tag + "$2") : h;
-};
-const stepOldListRow = listRowHTML;
-listRowHTML = function(t, tk, kw) {
-  const h = stepOldListRow(t, tk, kw), tag = stepTagHTML(t);
-  return tag ? h.replace(/(<span class="rowtitle">[\s\S]*?<\/span>)/, "$1" + tag) : h;
-};
+/* 今天、清單的列已經把子任務列出來（下一步排第一個、粗體），標題後面不再重複「› 下一步」；
+   日曆格子太小不列子任務，才保留標題後的「› 下一步」 */
 const stepOldCalItem = calItemHTML;
 calItemHTML = function(t, day, tk, kw) {
   let h = stepOldCalItem(t, day, tk, kw);
@@ -9456,7 +9513,7 @@ listRowHTML = function(t, tk, kw) {
   if (!w.length) return h;
   const due = w.filter(s => s.date && s.date <= tk).length;
   const pill = '<span class="subwait-pill' + (due ? " due" : "") + '" title="' + esc(w.map(stepWaitTip).join("\n")) + '">⏳ 子任務等待 ' + w.length + (due ? " · 到期 " + due : "") + "</span>";
-  return h.replace(/(<span class="rowmeta">[\s\S]*?)(<\/span><\/button>)/, "$1" + pill + "$2");
+  return h.replace(/(<span class="rowmeta">[\s\S]*?)(<\/span><span class="rowline">)/, "$1" + pill + "$2");
 };
 
 
@@ -9649,9 +9706,7 @@ document.addEventListener("change", e => {
 
 /* 清單／今天的列：有待提醒時標 🔔 */
 function remindPill(t) { return t.remindAt && !t.remindDone && !t.done ? '<span class="remind-pill" data-remind-task="' + t.id + '" title="' + esc("提醒 " + remindLabel(t.remindAt)) + '">🔔 ' + esc(remindLabel(t.remindAt)) + "</span>" : ""; }
-const remindOldListRow = listRowHTML;
-/* 清單列的提醒放在右側「＋今天」左邊，跟日期、按鈕一起看 */
-listRowHTML = function(t, tk, kw) { const h = remindOldListRow(t, tk, kw), p = remindPill(t); return p ? h.replace('<div class="rowright">', '<div class="rowright">' + p.replace('<span class="remind-pill"', '<span class="remind-pill" data-open="' + t.id + '"')) : h; };
+/* 清單列的提醒由 listRowHTML 直接放在標題後的日期旁（跟啟動日、截止日一起看） */
 const remindOldTodayRow = todayRow;
 todayRow = function(t, kind, index) { const h = remindOldTodayRow(t, kind, index), p = remindPill(t); return p ? h.replace('<div class="plan-meta">', '<div class="plan-meta">' + p) : h; };
 
@@ -10337,18 +10392,18 @@ todayRow = function(t, kind, index) {
   }
   if (!t.projectId || (view === "projects" && projectOpenId === t.projectId)) return h;
   const tag = projectTagHTML(t);
-  return tag ? h.replace('<div class="plan-meta">', '<div class="plan-meta">' + tag) : h;
+  return tag ? h.replace('<div class="plan-scope">', '<div class="plan-scope">' + tag) : h;
 };
 const projOldListRow = listRowHTML;
 listRowHTML = function(t, tk, kw) {
   const h = projOldListRow(t, tk, kw), tag = projectTagHTML(t);
   return tag ? h.replace('<span class="rowmeta">', '<span class="rowmeta">' + tag) : h;
 };
-const projOldNoteTags = noteTagsHTML;
-noteTagsHTML = function(t, kw) {
-  const h = projOldNoteTags(t, kw), tag = projectTagHTML(t);
-  if (!tag) return h;
-  return h ? h.replace('<div class="tagrow">', '<div class="tagrow">' + tag) : '<div class="tagrow">' + tag + "</div>";
+/* 便利貼：所屬專案放在標題上方（範圍 → 標題），跟清單、今天的讀法一致 */
+const projOldNoteCard = noteCardHTML;
+noteCardHTML = function(t, kw) {
+  const h = projOldNoteCard(t, kw), tag = projectTagHTML(t);
+  return tag ? h.replace("<h3>", '<div class="note-scope">' + tag + "</div><h3>") : h;
 };
 
 /* ---------- 詳情面板：所屬專案、升級為專案 ---------- */
@@ -12429,6 +12484,9 @@ function pflowProjectRowHTML(t, ev, index, ro) {
   const extraReasons = (ev && ev.reasons && ev.reasons.length > 1)
     ? '<details class="pflow-multi-cond"><summary>全部條件（' + ev.reasons.length + '）</summary><ul>' + ev.reasons.map(r => "<li>" + esc(r.text) + "</li>").join("") + "</ul></details>"
     : "";
+  /* 流程狀態已顯示「📅 X 啟動」「⌛ 等待」時，拿掉列上重複的「啟動 X」「等待」小標 */
+  if (ev && ev.flowState === "future") h = h.replace(/<span class="pill">啟動 [^<]*<\/span>/, "");
+  if (ev && ev.flowState === "waiting") h = h.replace(/<span class="pill">等待[^<]*<\/span>/, "");
   if (badges.length) h = h.replace('<div class="plan-meta">', '<div class="plan-meta">' + badges.join(""));
   if (extraReasons) h = h.replace('</div><div class="plan-actions">', extraReasons + '</div><div class="plan-actions">');
   if (!ro) {
