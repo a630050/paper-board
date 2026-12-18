@@ -1270,6 +1270,25 @@ button.loclink-path{all:unset;font-size:11px;color:var(--dim);overflow:hidden;te
 .dcol.dates .quickdates button.qd-x{padding:2px 5px}
 .dcols.four>.dcol.third>:first-child,.dcols.four>.dcol.fourth>:first-child,.dcols.three>.dcol.third>:first-child{margin-top:0;padding-top:0;border-top:0}
 /* 分類放在底部「重要・緊急」旁，做成標籤樣式 */
+/* 公文文號：#10～11 碼數字顯示成 📄 標籤 */
+.docno{display:inline-flex;align-items:center;gap:1px;padding:0 6px;margin:0 1px;border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));color:var(--text);font-size:.92em;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1.5;white-space:nowrap;vertical-align:baseline;cursor:copy}
+.done .docno,.docno.dim{opacity:.6}
+.detail-view{min-height:96px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;line-height:1.75;padding:10px 12px}
+.detail-view:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.detail-view .docno{cursor:text}
+.detail-view .hashtag{color:var(--accent);font-weight:700}
+#d-detail.is-viewing{display:none}
+.subtxt-wrap{position:relative;flex:1;min-width:0;display:flex}
+.subtxt-wrap input{flex:1;width:100%}
+.subtxt-wrap .sub-docview{position:absolute;inset:0;display:none;align-items:center;padding:0 2px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.subtxt-wrap.has-doc:not(:focus-within) .sub-docview{display:flex}
+.subtxt-wrap.has-doc:not(:focus-within) input{color:transparent!important;text-decoration:none!important}
+.subtxt-wrap .sub-docview.done{color:var(--dim);text-decoration:line-through}
+.subtxt-wrap .sub-docview .docno{cursor:text}
+.sub-docadd{flex-shrink:0;border:1px solid var(--border);background:var(--surface);color:var(--dim);border-radius:999px;font-size:11px;font-weight:700;padding:1px 8px;line-height:1.6;cursor:pointer;opacity:0;transition:opacity .12s}
+.subitem:hover .sub-docadd,.subitem:focus-within .sub-docadd,.sub-docadd:focus-visible{opacity:1}
+.sub-docadd:hover{color:var(--accent);border-color:var(--accent)}
+@media(hover:none){.sub-docadd{opacity:1}}
 .note-actrow{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
 .dfoot .dfoot-cat{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
 .dfoot .dfoot-cat .tagic{position:absolute;left:10px;pointer-events:none;color:var(--dim);font-size:12px;font-weight:700}
@@ -4998,6 +5017,14 @@ function runSelfTest() {
     const b = normalizeNote({ id: 2, title: "B", openCount: 5, pinned: false, createdAt: 200 });
     const c = normalizeNote({ id: 3, title: "C", openCount: 0, pinned: true, createdAt: 300 });
     eq(sortNotes([a, b, c]).map(x => x.title), ["C", "B", "A"]);
+  });
+  test("公文文號：#10 碼或 11 碼數字顯示成 📄 標籤，其他數字與 #標籤不受影響", () => {
+    eq(docNosIn("發文 #1150502579\n函覆 #11505025801"), ["1150502579", "11505025801"]);
+    eq(docNosIn("議價結果簽成#1150502579"), ["1150502579"]);
+    eq(docNosIn("#123456789 #115050257901 電話 0223456789"), []);
+    eq(docNosIn("#1150502579 #1150502579"), ["1150502579"]);
+    eq(docTextHTML("簽 #1150502579 <b>"), '簽 <span class="docno" data-docno="1150502579" title="公文文號 1150502579（點一下複製）">📄1150502579</span> &lt;b&gt;');
+    eq(docTextHTML("沒有文號 #採購"), "沒有文號 #採購");
   });
   test("截止剩 2 天內自動升級緊急：不緊急→緊急，手動搬回同截止日不再搬", () => {
     const tk0 = todayKey(), dk = n => dateKey(addDays(keyToDate(tk0), n));
@@ -8939,7 +8966,7 @@ function stepDayLabel(k, tk) {
 }
 function stepTagHTML(t) {
   const s = nextStep(t);
-  return s ? '<span class="stepref" title="下一步：' + esc(s.text) + "（" + esc(stepDayLabel(s.date)) + '）"> › ' + esc(s.text) + "</span>" : "";
+  return s ? '<span class="stepref" title="下一步：' + esc(s.text) + "（" + esc(stepDayLabel(s.date)) + '）"> › ' + docTextHTML(s.text) + "</span>" : "";
 }
 /* 讓 plannedDate 跟著下一步走；回傳是否有改動。stepAnchor 記錄上次同步的日期，用來判斷使用者是否改了大工作的日期 */
 function syncStepDates(t) {
@@ -9213,7 +9240,7 @@ todaySubsHTML = function(t, vert) {
     + open.slice(0, 3).map((s, i) => '<li' + (i === 0 ? ' class="tsub-next"' : "") + '><button type="button" class="roundcheck tsub-check" data-today-sub="' + t.id + '" data-sid="' + esc(s.id) + '" aria-label="完成子任務「' + esc(s.text) + '」">' + icon("check", 9, 3.5) + "</button>"
       + (s.waiting ? '<span class="tsub-wait' + (s.date && s.date < tk ? " late" : "") + '" title="' + esc(stepWaitTip(s)) + '">⏳' + (s.date ? " " + esc(s.date === tk ? "今天" : fmtDue(s.date)) : "") + "</span>"
         : s.date ? '<span class="tsub-date' + (s.date < tk ? " late" : "") + '">' + esc(s.date === tk ? "今天" : fmtDue(s.date)) + "</span>" : "")
-      + '<span class="tsub-text">' + esc(s.text) + "</span></li>").join("")
+      + '<span class="tsub-text">' + docTextHTML(s.text) + "</span></li>").join("")
     + (open.length > 3 ? '<li class="tsub-more"><button type="button" class="tlink" data-open="' + t.id + '">還有 ' + (open.length - 3) + " 項 →</button></li>" : "")
     + "</ul>";
 };
@@ -9536,7 +9563,7 @@ function subWaitRowHTML(t, s) {
   const tk = todayKey(), late = s.date < tk;
   return '<article class="today-row sub-wait-row" data-plan-row="' + t.id + '">'
     + '<button type="button" class="roundcheck" style="width:22px;height:22px" data-subw="done" data-id="' + t.id + '" data-sid="' + esc(s.id) + '" aria-label="完成子任務「' + esc(s.text) + '」">' + icon("check", 12, 3.5) + "</button>"
-    + '<div class="plan-info"><button class="plan-title" data-open="' + t.id + '">' + esc(t.title || "未命名工作") + '<span class="stepref waiting"> › ⏳ ' + esc(s.text) + "</span></button>"
+    + '<div class="plan-info"><button class="plan-title" data-open="' + t.id + '">' + esc(t.title || "未命名工作") + '<span class="stepref waiting"> › ⏳ ' + docTextHTML(s.text) + "</span></button>"
     + '<div class="plan-meta">' + (s.waitFor ? "<span>等 " + esc(s.waitFor) + "</span>" : "") + '<span class="pill' + (late ? " red" : "") + '">' + esc(stepWaitLabel(s, tk)) + "</span>"
     + (s.waitSince ? "<span>" + esc(fmtDue(dateKey(new Date(s.waitSince)))) + " 起等待</span>" : "") + "</div></div>"
     + '<div class="plan-actions"><button type="button" class="btn sm primary" data-subw="resume" data-id="' + t.id + '" data-sid="' + esc(s.id) + '">已回覆，恢復處理</button>'
@@ -15304,6 +15331,116 @@ function autoUrgentSweep() {
 }
 const autoUrgentOldRenderMain = renderMain;
 renderMain = function() { try { autoUrgentSweep(); } catch (e) { console.warn(e); } return autoUrgentOldRenderMain.apply(this, arguments); };
+
+/* ===== 公文文號：在備註、子工作寫「#」加 10 或 11 碼數字（例 #1150502579、#11505025790），離開編輯就顯示成 📄1150502579 ===== */
+function docNosIn(text) {
+  const re = /#(\d{10,11})(?!\d)/g, out = [];
+  let m;
+  while ((m = re.exec(String(text || "")))) if (!out.includes(m[1])) out.push(m[1]);
+  return out;
+}
+function docChipHTML(no) { return '<span class="docno" data-docno="' + no + '" title="公文文號 ' + no + '（點一下複製）">📄' + no + "</span>"; }
+function docTextHTML(text, tagFn) {
+  const str = String(text == null ? "" : text), re = /#(\d{10,11})(?!\d)/g;
+  let out = "", last = 0, m;
+  const plain = x => tagFn ? tagFn(x) : esc(x);
+  while ((m = re.exec(str))) { out += plain(str.slice(last, m.index)) + docChipHTML(m[1]); last = m.index + m[0].length; }
+  return out + plain(str.slice(last));
+}
+function hashTagViewHTML(x) {
+  return esc(x).replace(/(^|[\s\u3000])#([^\s#\u3000,，。、;；:：!！?？()（）\[\]【】<>&]{1,20})/g, (m0, a, b) => a + '<span class="hashtag">#' + b + "</span>");
+}
+function hasDocNo(text) { return /#\d{10,11}(?!\d)/.test(String(text || "")); }
+
+/* 備註：有內容時平常顯示排版好的樣子（文號標籤、#關鍵字），點一下進入編修，離開後恢復 */
+function syncDetailView(ta) {
+  const view = ta && ta.previousElementSibling && ta.previousElementSibling.classList.contains("detail-view") ? ta.previousElementSibling : null;
+  if (!view) return;
+  const show = !!ta.value.trim() && document.activeElement !== ta;
+  if (show) view.innerHTML = docTextHTML(ta.value, hashTagViewHTML);
+  view.hidden = !show;
+  ta.classList.toggle("is-viewing", show);
+}
+function syncSubDocView(input) {
+  const wrap = input.parentElement;
+  if (!wrap || !wrap.classList.contains("subtxt-wrap")) return;
+  const view = wrap.querySelector(".sub-docview"), has = hasDocNo(input.value);
+  wrap.classList.toggle("has-doc", has);
+  view.classList.toggle("done", input.classList.contains("done"));
+  view.innerHTML = has ? docTextHTML(input.value) : "";
+}
+function enhanceDocDrawer() {
+  const ta = document.getElementById("d-detail");
+  if (ta && !(ta.previousElementSibling && ta.previousElementSibling.classList.contains("detail-view"))) {
+    const view = document.createElement("div");
+    view.className = "finput detail-view"; view.tabIndex = 0; view.setAttribute("role", "button");
+    view.setAttribute("aria-label", "備註（點一下編輯）"); view.title = "點一下編輯";
+    ta.before(view);
+    syncDetailView(ta);
+  }
+  document.querySelectorAll("[data-dsub-text]").forEach(input => {
+    if (input.parentElement.classList.contains("subtxt-wrap")) { syncSubDocView(input); return; }
+    const wrap = document.createElement("span"); wrap.className = "subtxt-wrap";
+    const view = document.createElement("span"); view.className = "sub-docview"; view.setAttribute("aria-hidden", "true");
+    input.before(wrap); wrap.append(input, view);
+    const add = document.createElement("button");
+    add.type = "button"; add.className = "sub-docadd"; add.dataset.subDocadd = input.getAttribute("data-dsub-text");
+    add.textContent = "＋文號"; add.title = "在這個子工作補上公文文號";
+    wrap.after(add);
+    syncSubDocView(input);
+  });
+}
+function openDetailEdit(view) {
+  const ta = view.nextElementSibling;
+  if (!ta) return;
+  view.hidden = true; ta.classList.remove("is-viewing");
+  ta.focus();
+  const n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (e) {}
+  if (typeof autoGrowTextarea === "function") try { autoGrowTextarea(ta); } catch (e) {}
+}
+document.addEventListener("click", e => {
+  const view = e.target.closest && e.target.closest(".detail-view");
+  if (view) { e.preventDefault(); openDetailEdit(view); return; }
+  const add = e.target.closest && e.target.closest("[data-sub-docadd]");
+  if (add) {
+    const input = document.querySelector('[data-dsub-text="' + CSS.escape(add.dataset.subDocadd) + '"]');
+    if (!input) return;
+    const v = input.value.replace(/\s+$/, "");
+    input.value = v + (v ? " #" : "#");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+    const n = input.value.length; try { input.setSelectionRange(n, n); } catch (err) {}
+    return;
+  }
+  /* 抽屜以外的文號標籤：點一下複製文號（不打開工作） */
+  const chip = e.target.closest && e.target.closest(".docno[data-docno]");
+  if (chip && !chip.closest(".detail-view,.sub-docview")) {
+    e.preventDefault(); e.stopPropagation();
+    const no = chip.dataset.docno;
+    const done = () => toast("已複製文號 " + no);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(no).then(done, () => toast("無法複製，文號：" + no));
+    else toast("文號：" + no);
+  }
+}, true);
+document.addEventListener("keydown", e => {
+  const view = e.target.closest && e.target.closest(".detail-view");
+  if (view && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDetailEdit(view); }
+});
+document.addEventListener("focusout", e => {
+  const t = e.target;
+  if (t && t.id === "d-detail") setTimeout(() => syncDetailView(t), 0);
+  if (t && t.hasAttribute && t.hasAttribute("data-dsub-text")) {
+    /* 按了「＋文號」卻沒貼文號：把多出來的 # 拿掉 */
+    if (/\s*#$/.test(t.value)) { t.value = t.value.replace(/\s*#$/, ""); t.dispatchEvent(new Event("input", { bubbles: true })); }
+    setTimeout(() => syncSubDocView(t), 0);
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t && t.hasAttribute && t.hasAttribute("data-dsub-text")) syncSubDocView(t);
+});
+const docOldRenderDrawer = renderDrawer;
+renderDrawer = function() { const r = docOldRenderDrawer.apply(this, arguments); try { enhanceDocDrawer(); } catch (e) { console.warn(e); } return r; };
 </script>
 </body>
 </html>
