@@ -1314,6 +1314,14 @@ body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-colo
 .execution-focus .pflow-node.is-related{opacity:1}
 .execution-focus .pflow-node.is-dimmed{opacity:.28}
 .execution-focus .pflow-node.is-selected,.execution-focus .pflow-node:hover,.execution-focus .pflow-node:focus-within{opacity:1}
+
+/* 100% 桌面顯示：元件依可用欄寬調整，避免日期與操作被擠壓。 */
+body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--tray-h,0px) + var(--footer-h,34px) + 14px));max-height:35vh;overflow-y:auto}
+.drawer .dcol.dates{container-type:inline-size}
+@container(max-width:280px){.pb-remind .remind-row{flex-direction:column}.pb-remind .remind-row input[type=date],.pb-remind .remind-row input[type=time]{width:100%;flex:none}}
+.pflow-toolgroup{display:inline-flex;gap:6px;align-items:center;flex:none;white-space:nowrap}
+.pflow-help{padding:6px 12px;font-size:11.5px;color:var(--dim);border-bottom:1px solid var(--border)}.pflow-help summary{cursor:pointer}.pflow-help p{margin:6px 0}
+@media(min-width:701px) and (max-width:1279px){.rows .rowbody{display:flex;flex-direction:column;align-items:stretch;gap:6px}.rows .rowbody .rowmain{flex:none;width:100%}.rows .rowbody .tsubs{flex:none}.rows .rowright{align-self:flex-start;align-items:flex-end;flex-direction:column;gap:6px}.rows .rowdates{min-width:0}}
 </style>
 </head>
 <body>
@@ -2402,6 +2410,7 @@ function toast(msg, opts) {
   const prev = box.lastElementChild;
   if (prev && prev.querySelector(".tmsg") && prev.querySelector(".tmsg").textContent === String(msg)) prev.remove();
   box.appendChild(div);
+  syncDetailToastPosition();
   while (box.children.length > 2) box.firstChild.remove();
   setTimeout(() => { if (div.parentNode) div.remove(); }, opts.duration || (opts.onAction ? 5500 : 3200));
 }
@@ -12370,20 +12379,17 @@ function pflowGraphHTML(p, index, pref, ro) {
   const srcTask = pflowConnectFrom ? taskById(pflowConnectFrom) : null;
   const connectMap = (srcTask && srcTask.projectId === p.id && !ro) ? pflowBuildConnectMap(srcTask.id, index) : null;
 
-  let h = '<section class="pflow-graph-card' + (pref.flowExecution ? ' execution-focus' : '') + '" aria-label="專案流程圖">';
+  let h = '<section class="pflow-graph-card' + (pref.flowExecution ? ' execution-focus' : '') + '" tabindex="-1" aria-label="專案流程圖">';
   h += '<div class="pflow-graph-tools">'
-    + '<button type="button" class="btn sm" data-pflow="zoom-out" aria-label="縮小">－</button>'
-    + '<button type="button" class="btn sm" data-pflow="execution-toggle" aria-pressed="' + pref.flowExecution + '">' + (pref.flowExecution ? '執行重點' : '完整流程') + '</button>'
+    + '<div class="pflow-toolgroup" role="group" aria-label="流程圖縮放"><button type="button" class="btn sm" data-pflow="zoom-out" aria-label="縮小">－</button>'
     + '<span class="pflow-zoom-val" id="pflow-zoom-val">' + Math.round(pref.flowZoom * 100) + '%</span>'
-    + '<button type="button" class="btn sm" data-pflow="zoom-in" aria-label="放大">＋</button>'
-    + '<button type="button" class="btn sm" data-pflow="zoom-fit">適合視窗</button>'
-    + '<button type="button" class="btn sm" data-pflow="zoom-focus"' + (selectedId ? "" : " disabled") + '>回到選取</button>'
-    + '<span class="spacer"></span>'
-    + '<span class="dhint"><span class="pflow-hint-mouse">拖曳空白平移 · Ctrl＋滾輪縮放 · 點卡片看上下游</span><span class="pflow-hint-touch">左右拖曳平移 · 雙指縮放與移動 · 點卡片看上下游</span></span>'
-    + '<button type="button" class="btn sm" data-pflow="toggle-wide">' + (pref.flowWide ? "顯示右側欄" : "展開寬版") + "</button>"
-    + "</div>";
-
-  if (pref.flowExecution) h += '<p class="dhint" style="padding:0 12px">綠框：可開始 · 橘框：處理中 · 琥珀框：前置工作 · 淡色：已完成／稍後（點選可看完整上下游）</p>';
+    + '<button type="button" class="btn sm" data-pflow="zoom-in" aria-label="放大">＋</button></div>'
+    + '<div class="pflow-toolgroup" role="group" aria-label="流程圖定位"><button type="button" class="btn sm" data-pflow="zoom-fit">適合視窗</button>'
+    + '<button type="button" class="btn sm" data-pflow="zoom-focus"' + (selectedId ? '' : ' disabled') + '>回到選取</button></div>'
+    + '<div class="pflow-toolgroup" role="group" aria-label="流程圖顯示"><button type="button" class="btn sm" data-pflow="execution-toggle" aria-pressed="' + pref.flowExecution + '">' + (pref.flowExecution ? '執行重點' : '完整流程') + '</button>'
+    + '<button type="button" class="btn sm" data-pflow="toggle-wide">' + (pref.flowWide ? '顯示右側欄' : '展開寬版') + '</button></div></div>'
+    + '<details class="pflow-help"><summary>操作說明與圖例</summary><p><span class="pflow-hint-mouse">拖曳空白平移 · Ctrl＋滾輪縮放 · 點卡片看上下游</span><span class="pflow-hint-touch">左右拖曳平移 · 雙指縮放與移動 · 點卡片看上下游</span></p>'
+    + '<p>綠框：可開始 · 橘框：處理中 · 琥珀框：前置工作 · 淡色：已完成／稍後</p></details>';
 
   if (srcTask && srcTask.projectId === p.id && !ro) {
     h += '<div class="pflow-connect-bar" role="status"><span>選擇要接在「' + esc(srcTask.title || "未命名工作") + '」後面的工作（按 Esc 取消）</span><button type="button" class="btn sm" data-pflow="connect-cancel">取消連線</button></div>';
@@ -12637,6 +12643,7 @@ projectDetailHTML = function(p) {
     + '<button type="button" role="tab" aria-selected="' + (pref.viewMode !== "flow") + '" class="' + (pref.viewMode !== "flow" ? "on" : "") + '" data-pflow-view="list">工作清單</button>'
     + '<button type="button" role="tab" aria-selected="' + (pref.viewMode === "flow") + '" class="' + (pref.viewMode === "flow" ? "on" : "") + '" data-pflow-view="flow">流程圖' + (index.edgeCount ? " · " + index.edgeCount : "") + "</button>"
     + '</div><span class="spacer"></span>'
+    + (pref.viewMode === 'flow' ? '<button type="button" class="btn sm" data-pflow="jump-canvas">定位流程圖 ↓</button>' : '')
     + (pref.phaseFilter !== "all" && index.phases.length ? '<button type="button" class="tlink" data-pflow-filter="all">清除階段篩選</button>' : "")
     + "</div>";
 
@@ -13261,6 +13268,7 @@ document.addEventListener("click", e => {
     const tid = Number(actBtn.dataset.taskId) || 0;
     const predId = Number(actBtn.dataset.predId) || 0;
 
+    if (act === 'jump-canvas') { const card = document.querySelector('.pflow-graph-card'); if (card) { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); card.focus({ preventScroll: true }); } return; }
     if (act === 'execution-toggle' && pid) { setProjectUiPref(pid, { flowExecution: !getProjectUiPref(pid).flowExecution }); renderMain(); return; }
     if (act === "phase-new" && pid) { modal = { kind: "pflow-phase-new", projectId: pid }; renderModal(); const el = document.getElementById("pflow-phase-name"); if (el) el.focus(); return; }
     if (act === "phase-edit" && pid && phId) { modal = { kind: "pflow-phase-edit", projectId: pid, phaseId: phId }; renderModal(); const el = document.getElementById("pflow-phase-name"); if (el) el.focus(); return; }
@@ -14727,6 +14735,25 @@ document.addEventListener("keydown", e => {
   if (plink && plink.started && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); plinkFinish(null, true); }
 }, true);
 document.addEventListener("click", e => { if (plinkJust) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+/* 通知位置依詳情操作列實際位置計算，包含視窗縮放與文字大小變更。 */
+var detailToastObserver;
+function syncDetailToastPosition() {
+  const foot = document.querySelector('.drawer .dfoot');
+  if (!foot || !document.body.classList.contains('drawer-open')) { document.documentElement.style.removeProperty('--detail-toast-bottom'); return; }
+  const bottom = (innerHeight - foot.getBoundingClientRect().top) / uiZoom() + 12;
+  document.documentElement.style.setProperty('--detail-toast-bottom', Math.max(0, bottom) + 'px');
+}
+const layoutOldRenderDrawer = renderDrawer;
+renderDrawer = function() {
+  layoutOldRenderDrawer();
+  if (detailToastObserver) detailToastObserver.disconnect();
+  const foot = document.querySelector('.drawer .dfoot');
+  if (foot && typeof ResizeObserver !== 'undefined') { detailToastObserver = new ResizeObserver(syncDetailToastPosition); detailToastObserver.observe(foot); }
+  syncDetailToastPosition();
+  requestAnimationFrame(syncDetailToastPosition);
+};
+window.addEventListener('resize', () => requestAnimationFrame(syncDetailToastPosition));
 </script>
 </body>
 </html>
