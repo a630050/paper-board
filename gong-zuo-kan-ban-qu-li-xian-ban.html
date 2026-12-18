@@ -694,6 +694,7 @@ div.tsubs.vert{flex-direction:row;flex-wrap:wrap;gap:4px 8px}
 .assignmenu .am-pick{display:flex;align-items:center;gap:6px;padding:5px 8px;margin-top:3px;border-top:1px solid var(--border);font-size:11.5px;color:var(--dim)}
 .assignmenu .am-pick input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:3px 6px;background:var(--surface-alt);color:var(--text);font-size:12px}
 .assignmenu .am-clear{color:#b91c1c}
+.assignmenu button[data-wkend]{color:var(--dim);font-weight:500}
 .rowghost{position:fixed!important;left:0;top:0;z-index:90;pointer-events:none;margin:0!important;list-style:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 18px 36px rgba(0,0,0,.25);opacity:.95;padding:8px 10px}
 .today-row.selected,.plan-row.selected,.rows li.selected{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
 .today-row .roundcheck{align-self:center}
@@ -1608,6 +1609,7 @@ function defaultSettings() {
     pomodoro: { focus: 25, short: 5, long: 15 },
     display: { density: "comfortable", layout: "grid2x2", theme: "auto", scale: "smaller", trayPos: "left" },
     notifications: false,
+    skipWeekend: false,
     archiveMonths: 12
   };
 }
@@ -1641,6 +1643,7 @@ function normalizeSettings(raw) {
     },
     dailyCapacity: clampInt(s.dailyCapacity, 0, 1440, 240),
     notifications: !!s.notifications,
+    skipWeekend: !!s.skipWeekend,
     archiveMonths: [6, 12, 24].includes(Number(s.archiveMonths)) ? Number(s.archiveMonths) : 12
   };
 }
@@ -3358,8 +3361,8 @@ function renderDrawer() {
   const q = quadrantOf(t.quadrant);
   const cats = allCategories();
   const pomoCount = state.pomodoroLog.filter(x => x.taskId === t.id).length;
-  const tk = todayKey(), tm = dateKey(addDays(new Date(), 1));
-  const nextWeek = dateKey(addDays(new Date(), 7));
+  const tk = todayKey(), tm = quickDayKey(1);
+  const nextWeek = quickDayKey(7);
   root.innerHTML = '<div class="drawer-backdrop" data-drawer="close"></div>'
     + '<aside class="drawer" role="dialog" aria-label="工作詳情" style="--nc:' + colorBg(t.color) + '">'
     + '<div class="dhead" data-drawer-head="1" title="點擊切換便利貼顏色">'
@@ -3513,6 +3516,8 @@ function settingsPaneHTML(tab) {
       + '<div class="card"><h3>「分派」按鈕位置</h3><p class="desc">收件匣、象限、清單底部的「分派」按鈕要放在哪一側，依你的使用習慣選擇。</p><div class="seg">'
       + TRAY_POSITIONS.map(d => '<button type="button" class="segbtn' + ((s.display.trayPos || "left") === d.id ? " sel" : "") + '" data-straypos="' + d.id + '">' + d.label + "</button>").join("")
       + "</div></div>"
+      + '<div class="card"><h3>快捷日期</h3><p class="desc">「＋明天」、分派日期，以及啟動日、截止日的「明天／後天／7 天後」等快捷按鈕，遇到週六、日時改到下一個工作日：週五按「明天」是下週一、「後天」是下週二。手動挑日期、拖到日曆或分派托盤仍可選週末。</p>'
+      + '<label class="checkline"><input type="checkbox" data-sskipweekend="1"' + (s.skipWeekend ? " checked" : "") + " /> 快捷日期跳過週末（六、日）</label></div>"
       + '<div class="card"><h3>外觀主題</h3><div class="seg">'
       + THEMES.map(t => '<button type="button" class="segbtn' + (s.display.theme === t.id ? " sel" : "") + '" data-stheme="' + t.id + '">' + t.label + "</button>").join("")
       + "</div></div>"
@@ -4508,6 +4513,12 @@ document.addEventListener("change", e => {
     if (!pomo.running && pomo.mode === k) pomo.left = pomoDur(k);
     saveState(); savePomo(); renderPomo(); return;
   }
+  if (t.hasAttribute && t.hasAttribute("data-sskipweekend")) {
+    state.settings.skipWeekend = !!t.checked;
+    saveState(); renderAll();
+    toast(t.checked ? "已開啟：快捷日期跳過週末" : "已關閉：快捷日期照實際日期");
+    return;
+  }
   if (t.hasAttribute && t.hasAttribute("data-snotify")) {
     if (t.checked && ("Notification" in window) && Notification.permission === "default") {
       Notification.requestPermission().then(perm => {
@@ -4855,6 +4866,24 @@ function runSelfTest() {
     const b = normalizeNote({ id: 2, title: "B", openCount: 5, pinned: false, createdAt: 200 });
     const c = normalizeNote({ id: 3, title: "C", openCount: 0, pinned: true, createdAt: 300 });
     eq(sortNotes([a, b, c]).map(x => x.title), ["C", "B", "A"]);
+  });
+  test("快捷日期跳過週末：明天／後天數工作日，7 天後遇週末順延", () => {
+    const prev = state.settings.skipWeekend;
+    try {
+      state.settings.skipWeekend = false;
+      eq(quickDayKey(1, "2026-12-18"), "2026-12-19");
+      eq(quickDayLabel(1, "2026-12-19", "2026-12-18"), "明天");
+      state.settings.skipWeekend = true;
+      eq([1, 2, 7].map(o => quickDayKey(o, "2026-12-18")), ["2026-12-21", "2026-12-22", "2026-12-25"]);
+      eq([1, 2].map(o => quickDayKey(o, "2026-12-17")), ["2026-12-18", "2026-12-21"]);
+      eq([0, 1, 2, 7].map(o => quickDayKey(o, "2026-12-19")), ["2026-12-19", "2026-12-21", "2026-12-22", "2026-12-28"]);
+      eq(quickDayLabel(1, "2026-12-21", "2026-12-18"), "下週一");
+      eq(quickDayLabel(2, "2026-12-21", "2026-12-17"), "下週一");
+      eq(quickDayLabel(1, "2026-12-18", "2026-12-17"), "明天");
+      eq(quickDayLabel(7, "2026-12-28", "2026-12-19"), "下下週一");
+      eq(normalizeSettings({ skipWeekend: 1 }).skipWeekend, true);
+      eq(normalizeSettings({}).skipWeekend, false);
+    } finally { state.settings.skipWeekend = prev; }
   });
   test("常駐筆記：合併匯入與布局設定正規化", () => {
     const n1 = normalizeNote({ id: 11, title: "舊", openCount: 3, createdAt: 1000, updatedAt: 2000 });
@@ -5361,7 +5390,7 @@ function todayRow(t, kind, index) {
   else if (kind === "tomorrow") actions = planButton("today", t.id, "＋今天") + planButton("schedule", t.id, "分派日期");
   else if (!t.done) {
     actions = planButton(isFocus ? "demote" : "priority", t.id, isFocus ? "取消重點" : "★重點")
-      + ((kind === "today" || kind === "focus") ? planButton("tomorrow", t.id, "＋明天") : "")
+      + ((kind === "today" || kind === "focus") ? planButton("tomorrow", t.id, "＋" + quickDayLabel(1, quickDayKey(1))) : "")
       + planButton("schedule", t.id, "分派日期");
     if (isFocus && index > 0) actions += planButton("up", t.id, "↑");
   }
@@ -5435,10 +5464,10 @@ focusHTML = function(visible, kw) {
       + completed.map(t => todayRow(t, "completed")).join("") + "</details>";
   }
   /* 下班前確認明天：已排到明天的工作收在這裡，點開才列出 */
-  const tmrKey = dateKey(addDays(keyToDate(tk), 1));
+  const tmrKey = quickDayKey(1, tk);
   const tomorrowList = dayList(tmrKey, tk).filter(t => !t.done && matches(t));
   if (tomorrowList.length) {
-    h += '<details class="today-subdetails today-tomorrow"' + (tomorrowOpen ? " open" : "") + '><summary>明天已排 ' + tomorrowList.length + " 件（" + esc(fmtDayShort(tmrKey)) + "）</summary>"
+    h += '<details class="today-subdetails today-tomorrow"' + (tomorrowOpen ? " open" : "") + '><summary>' + esc(quickDayLabel(1, tmrKey, tk)) + '已排 ' + tomorrowList.length + " 件（" + esc(fmtDayShort(tmrKey)) + "）</summary>"
       + tomorrowList.map(t => todayRow(t, "tomorrow")).join("") + "</details>";
   }
   h += "</section></div>";
@@ -5482,7 +5511,7 @@ function planningModalHTML() {
   } else if(modal.kind==='schedule') {
     const t=taskById(modal.id); if(!t)return '';
     title=modal.field==='followUpDate'?'改追蹤日':'分派日期';
-    body='<p>'+esc(modal.ids ? '分派 '+modal.ids.length+' 件延續工作' : t.title)+'</p>'+(!modal.ids && modal.field==='plannedDate' && t.plannedDate ? '<p class="plan-sub">目前：'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?'，延續至今天':'')+'</p>':'')+'<p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改啟動日，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週',dateKey(addDays(new Date(),7))]].map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><div class="plan-date-foot"><button class="btn primary" data-plan="date-save">儲存日期</button><button class="btn plan-date-clear" data-plan-date="">'+(modal.field==='followUpDate'?'取消追蹤日期':'取消日期安排')+'</button></div>';
+    body='<p>'+esc(modal.ids ? '分派 '+modal.ids.length+' 件延續工作' : t.title)+'</p>'+(!modal.ids && modal.field==='plannedDate' && t.plannedDate ? '<p class="plan-sub">目前：'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?'，延續至今天':'')+'</p>':'')+'<p class="plan-sub">'+(modal.field==='followUpDate'?'只更改追蹤日期。':'只更改啟動日，截止日保持不變。')+'</p><label class="flabel" for="plan-date">日期</label><input class="finput" id="plan-date" type="date" value="'+esc(t[modal.field]||'')+'" /><div class="plan-date-actions">'+[[0,'今天'],[1,'明天'],[7,'下週']].map(([o,n])=>{const k=quickDayKey(o);return [quickDayShifted(o,k)?quickDayLabel(o,k):n,k];}).filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).map(([label,date])=>'<button class="btn sm" data-plan-date="'+date+'">'+label+'</button>').join('')+'</div><div class="plan-date-foot"><button class="btn primary" data-plan="date-save">儲存日期</button><button class="btn plan-date-clear" data-plan-date="">'+(modal.field==='followUpDate'?'取消追蹤日期':'取消日期安排')+'</button></div>';
   } else {
     title='今日已有三件重點';body='<p class="plan-sub">選擇要替換的重點；原工作仍保留在今天。</p>'+focusTasks(state.tasks).map(t=>'<p><button class="btn" data-plan-replace="'+t.id+'">取代「'+esc(t.title)+'」</button></p>').join('')+'<button class="btn primary" data-plan="priority-other">放入其他今日安排</button>';
   }
@@ -5627,7 +5656,7 @@ document.addEventListener('click',e=>{
   if(action==='priority-other'&&modal){const target=modal.id;closeModal();assignDay([target],todayKey());return;}
   if(!t)return;
   if(action==='today'){if(t.status==='waiting')return scheduleTask(id,'followUpDate');if(displayDay(t)===todayKey()){toast('已在今天的清單中');return;}assignDay([id],todayKey());}
-  else if(action==='tomorrow'){if(t.status==='waiting')return scheduleTask(id,'followUpDate');const tmr=dateKey(addDays(new Date(),1));if(t.plannedDate===tmr){toast('已經排在明天');return;}assignDay([id],tmr);}
+  else if(action==='tomorrow'){if(t.status==='waiting')return scheduleTask(id,'followUpDate');const tmr=quickDayKey(1);if(t.plannedDate===tmr){toast('已經排在'+quickDayLabel(1,tmr));return;}assignDay([id],tmr);}
   else if(action==='priority')promoteTask(id);
   else if(action==='demote')updateTask(id,{focusDate:null});
   else if(action==='unschedule')assignDay([id],null);
@@ -5762,6 +5791,32 @@ function keyToDate(k) { const p = k.split("-").map(Number); return new Date(p[0]
 function dayDiff(a, b) { return Math.round((keyToDate(b) - keyToDate(a)) / 86400000); }
 function fmtDayShort(k) { return fmtDue(k) + " " + WEEK_LABELS[keyToDate(k).getDay()]; }
 function mondayOf(k) { const d = keyToDate(k); return addDays(d, -((d.getDay() + 6) % 7)); }
+/* 快捷日期：設定「快捷日期跳過週末」後，「明天／後天」改數工作日（週一～五）、「7 天後」遇週末順延到週一；
+   啟動日、截止日、追蹤日的快捷按鈕都適用；手動挑日期、拖到日曆或分派托盤仍可選週末。 */
+function skipWeekendOn() { return !!(state && state.settings && state.settings.skipWeekend); }
+function isWeekendKey(k) { const g = keyToDate(k).getDay(); return g === 0 || g === 6; }
+function quickDayKey(offset, baseKey) {
+  const base = keyToDate(baseKey || todayKey());
+  offset = offset || 0;
+  if (!offset || !skipWeekendOn()) return dateKey(addDays(base, offset));
+  let d = base;
+  if (offset < 7) {
+    for (let n = 0; n < offset;) { d = addDays(d, 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
+  } else {
+    d = addDays(base, offset);
+    while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, 1);
+  }
+  return dateKey(d);
+}
+/* 沒被順延時維持「今天／明天／後天／7 天後」；被順延時改用星期稱呼（週一、下週一、下下週一），一看就知道排到哪天 */
+function quickDayLabel(offset, k, baseKey) {
+  baseKey = baseKey || todayKey();
+  offset = offset || 0;
+  if (k === dateKey(addDays(keyToDate(baseKey), offset))) return ({ 0: "今天", 1: "明天", 2: "後天", 7: "7 天後" })[offset] || fmtDayShort(k);
+  const w = Math.round((mondayOf(k) - mondayOf(baseKey)) / (7 * 86400000)), wd = WEEK_LABELS[keyToDate(k).getDay()];
+  return w === 0 ? "週" + wd : w === 1 ? "下週" + wd : w === 2 ? "下下週" + wd : fmtDayShort(k);
+}
+function quickDayShifted(offset, k, baseKey) { return k !== dateKey(addDays(keyToDate(baseKey || todayKey()), offset || 0)); }
 function displayDay(t, tk) {
   tk = tk || todayKey();
   if (t.done) return t.completedAt ? dateKey(new Date(t.completedAt)) : null;
@@ -5925,7 +5980,7 @@ function openAssignMenu(id, anchor) {
   el.setAttribute("aria-label", title);
   el.innerHTML = '<div class="am-head">' + esc(title.length > 22 ? title.slice(0, 21) + "…」" : title) + "</div>"
     + (ids.length===1 && t.plannedDate ? '<p class="am-current">'+fmtDue(t.plannedDate)+' 啟動'+(carryDays(t)?' · 延續至今天':'')+'</p>' : '')
-    + days.map(([k, label]) => '<button type="button" role="menuitem" data-am-day="' + k + '"' + (k === cur ? ' class="cur" aria-current="date"' : "") + ">" + label + (k === cur ? '<span class="am-ck">✓</span>' : "") + "</button>").join("")
+    + days.map(([k, label]) => '<button type="button" role="menuitem" data-am-day="' + k + '"' + (skipWeekendOn() && isWeekendKey(k) ? ' data-wkend="1" title="週末（快捷日期會跳過，這裡仍可手動指定）"' : "") + (k === cur ? ' class="cur" aria-current="date"' : "") + ">" + label + (k === cur ? '<span class="am-ck">✓</span>' : "") + "</button>").join("")
     + '<label class="am-pick" role="none"><span>其他日期</span><input type="date" role="menuitem" data-am-input="1" min="' + tk + '" aria-label="選擇其他日期" value="' + (cur && !days.some(x => x[0] === cur) ? cur : "") + '"></label>'
     + (ids.some(x => (taskById(x) || {}).plannedDate) ? '<button type="button" role="menuitem" class="am-clear" data-am-day="none">取消日期安排</button>'+(impact?'<p class="am-current cancelwait-hint">'+esc(cancelWaitText(impact))+'</p>':'') : "");
   document.body.appendChild(el);
@@ -6389,9 +6444,9 @@ function listSortRows(rows) {
 function listRowHTML(t, tk, kw) {
   const q = quadrantOf(t.quadrant), over = isOverdue(t), today = t.dueDate === tk;
   /* ＋今天／＋明天：下班前可以先把明天要做的排好；已在那天的就不顯示該按鈕 */
-  const tmr = dateKey(addDays(new Date(), 1)), dd = displayDay(t, tk);
+  const tmr = quickDayKey(1), dd = displayDay(t, tk);
   const planBtn = t.status === "waiting" ? planButton("follow", t.id, "追蹤日")
-    : (dd === tk ? "" : planButton("today", t.id, "＋今天")) + (t.plannedDate === tmr ? "" : planButton("tomorrow", t.id, "＋明天"));
+    : (dd === tk ? "" : planButton("today", t.id, "＋今天")) + (t.plannedDate === tmr ? "" : planButton("tomorrow", t.id, "＋" + quickDayLabel(1, tmr)));
   return '<li data-row="' + t.id + '"' + (selectedIds.has(t.id) ? ' class="selected"' : "") + ">" + gripHTML(t)
     + '<button type="button" class="roundcheck" style="width:24px;height:24px" data-toggle-done="' + t.id + '" aria-label="標為完成">' + icon("check", 13, 3.5) + "</button>"
     /* 標題區＋右側子任務（最多 3 個未完成，可直接勾選）；空白處點一下一樣開詳情 */
@@ -8372,7 +8427,7 @@ function wfDecorateDates(){
   const box=document.querySelector('#modalroot .plan-date-actions');
   if(box&&modal&&modal.kind==='schedule'){
     const date=dateKey(addDays(mondayOf(todayKey()),7));
-    if(!box.querySelector('[data-wf-next-mon]'))box.insertAdjacentHTML('beforeend','<button type="button" class="btn sm" data-wf-next-mon="1" data-plan-date="'+date+'">下週一（'+fmtDayShort(date)+'）</button>');
+    if(!box.querySelector('[data-wf-next-mon]')&&!box.querySelector('[data-plan-date="'+date+'"]'))box.insertAdjacentHTML('beforeend','<button type="button" class="btn sm" data-wf-next-mon="1" data-plan-date="'+date+'">下週一（'+fmtDayShort(date)+'）</button>');
   }
 }
 const wfOriginalDrawer=renderDrawer;
@@ -8453,7 +8508,7 @@ function wfBatchModal(){
   let body='<p>已選 '+n+' 件工作；只修改本次指定的欄位。</p>';
   if(m.action==='date'){
     const skipped=m.targets.filter(x=>!canSchedule(taskById(x.id))).length;
-    body+='<label>啟動日<input id="wf-batch-date" class="finput" type="date" min="'+todayKey()+'" /></label><div class="plan-date-actions">'+[['今天',todayKey()],['明天',dateKey(addDays(new Date(),1))],['下週一',dateKey(addDays(mondayOf(todayKey()),7))],['7 天後',dateKey(addDays(new Date(),7))]].map(([l,d])=>wfButton('batch-quick-date',l+'（'+fmtDayShort(d)+'）',' data-date="'+d+'"')).join('')+'</div><label class="checkline"><input id="wf-batch-unplan" type="checkbox" />取消日期安排</label><p class="lite-muted">截止日保持不變；延續工作分派到今天會保留原始啟動日。'+(skipped?'將略過 '+skipped+' 件等待中或已完成工作。':'')+'</p>';
+    body+='<label>啟動日<input id="wf-batch-date" class="finput" type="date" min="'+todayKey()+'" /></label><div class="plan-date-actions">'+[['今天',todayKey()],[quickDayLabel(1,quickDayKey(1)),quickDayKey(1)],['下週一',dateKey(addDays(mondayOf(todayKey()),7))],[quickDayLabel(7,quickDayKey(7)),quickDayKey(7)]].filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).map(([l,d])=>wfButton('batch-quick-date',l+'（'+fmtDayShort(d)+'）',' data-date="'+d+'"')).join('')+'</div><label class="checkline"><input id="wf-batch-unplan" type="checkbox" />取消日期安排</label><p class="lite-muted">截止日保持不變；延續工作分派到今天會保留原始啟動日。'+(skipped?'將略過 '+skipped+' 件等待中或已完成工作。':'')+'</p>';
   }else if(m.action==='category')body+='<label>分類<select id="wf-batch-category" class="finput"><option value="__keep">請選擇，不會自動清空原分類</option><option value="">清除分類</option>'+allCategories().map(c=>'<option value="v:'+esc(c)+'">'+esc(c)+'</option>').join('')+'<option value="__new">輸入新分類</option></select></label><input id="wf-batch-custom" class="finput" maxlength="30" placeholder="新分類名稱" hidden />';
   else if(m.action==='status')body+='<label>工作狀態<select id="wf-batch-status" class="finput"><option value="">請選擇</option>'+STATUSES.filter(s=>s.id!=='done').map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('')+'</select></label><p class="lite-muted">改為等待中會移除今日重點，保留各件工作的等待對象、追蹤日期與紀錄，不新增聯繫紀錄。變更分類或狀態不會自動移出收件匣。</p>';
   else if(m.action==='move')body+='<label>象限<select id="wf-batch-quad" class="finput">'+state.settings.quadrants.map(q=>'<option value="'+q.id+'">'+esc(q.title)+'</option>').join('')+'</select></label>';
@@ -9421,8 +9476,12 @@ const QD_WD = ["日", "一", "二", "三", "四", "五", "六"];
 function qdLabel(name, k) { return name + "(" + QD_WD[keyToDate(k).getDay()] + ")"; }
 function qdButtons(kind, cur, clearLabel) {
   const tk = todayKey(), base = keyToDate(tk);
-  const opts = [["今天", tk], ["明天", dateKey(addDays(base, 1))], ["後天", dateKey(addDays(base, 2))], ["7天後", dateKey(addDays(base, 7))]];
-  return opts.map(([n, k]) => '<button type="button" class="' + (k === cur ? "on" : "") + '" data-qd-' + kind + '="' + k + '" title="' + esc(fmtDueLong(k)) + '"' + (k === cur ? ' aria-pressed="true"' : "") + ">" + qdLabel(n, k) + "</button>").join("")
+  /* 啟動日與截止日的快捷鈕都依「快捷日期跳過週末」推算 */
+  const opts = [[0, "今天"], [1, "明天"], [2, "後天"], [7, "7天後"]].map(([o, n]) => {
+    const k = quickDayKey(o, tk);
+    return [n, k, quickDayShifted(o, k, tk) ? quickDayLabel(o, k, tk) : null];
+  }).filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i);
+  return opts.map(([n, k, shiftedLabel]) => '<button type="button" class="' + (k === cur ? "on" : "") + '" data-qd-' + kind + '="' + k + '" title="' + esc(fmtDueLong(k)) + '"' + (k === cur ? ' aria-pressed="true"' : "") + ">" + (shiftedLabel || qdLabel(n, k)) + "</button>").join("")
     + (cur ? '<button type="button" class="qd-x" data-qd-' + kind + '="" title="' + clearLabel + '" aria-label="' + clearLabel + '">✕</button>' : "");
 }
 function dateClearBesideInput(input, clear) {
@@ -13110,7 +13169,7 @@ pflowModalHTML = function() {
   if (!m || m.kind !== "pflow-plan-blocked") return pbBlockedOldModalHTML();
   const t = taskById(m.taskId);
   if (!t) return "";
-  const names = m.unmetNames, verb = PLAN_BLOCK_CONFIRM[m.action] || "排入";
+  const names = m.unmetNames, verb = m.action === "tomorrow" ? "排到" + quickDayLabel(1, quickDayKey(1)) : PLAN_BLOCK_CONFIRM[m.action] || "排入";
   const lead = names.length === 1 ? "前置「" + names[0] + "」還沒完成" : "前置「" + names[0] + "」等 " + names.length + " 件還沒完成";
   const title = "前置工作還沒完成";
   const body = "<p>" + esc(lead) + "，仍要" + (m.action === "schedule" ? "替" : "把") + "「<b>" + esc(t.title || "未命名工作") + "</b>」" + esc(verb) + "嗎？</p>"
@@ -13139,7 +13198,7 @@ document.addEventListener("click", e => {
   if (!t || !listTaskWaitsPred(t, tk)) return;
   // 已經排好的（已在今天／明天）交給原本流程提示即可，不必再問
   if (el.dataset.plan === "today" && displayDay(t, tk) === tk) return;
-  if (el.dataset.plan === "tomorrow" && t.plannedDate === dateKey(addDays(new Date(), 1))) return;
+  if (el.dataset.plan === "tomorrow" && t.plannedDate === quickDayKey(1)) return;
   const ev = taskFlowQuickEval(t, tk);
   const names = ((ev && ev.unmetPreds) || []).map(x => x.title || "未命名工作");
   if (!names.length) return;
