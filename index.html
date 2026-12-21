@@ -1505,6 +1505,12 @@ body[data-density=row] .note .note-scope .ptag{white-space:nowrap}
 .qnote-pop .qn-input{width:100%;height:36px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface-alt);padding:0 10px;font-size:14px;outline:none}
 .qnote-pop .qn-input:focus{border-color:var(--accent);background:var(--surface)}
 .qnote-pop .qn-hint{margin-top:6px;font-size:11px;color:var(--dim)}
+/* 番茄鐘圓圈左右的 −／＋ */
+.pomowrap .pomopanel .pomoadj{position:absolute;top:50%;transform:translateY(-50%);width:clamp(46px,6.4vh,66px);height:clamp(46px,6.4vh,66px);border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:clamp(24px,3.4vh,34px);font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:background .12s,border-color .12s,color .12s}
+.pomowrap .pomopanel .pomoadj:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.pomowrap .pomopanel .pomoadj:active{transform:translateY(-50%) scale(.94)}
+.pomowrap .pomopanel .pomoadj.minus{right:calc(100% + clamp(18px,3vw,56px))}
+.pomowrap .pomopanel .pomoadj.plus{left:calc(100% + clamp(18px,3vw,56px))}
 /* 番茄鐘：離開前的重置確認 */
 .pomoconfirm{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(255,250,244,.72);backdrop-filter:blur(2px);border-radius:inherit;animation:fadein .12s ease-out}
 .pomoconfirm .pc-card{width:min(440px,86%);padding:24px 26px;border-radius:20px;background:var(--surface);border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.22);text-align:center}
@@ -3160,13 +3166,15 @@ function clearAllData() {
 
 /* ===================== 番茄鐘（跨重新整理保留狀態） ===================== */
 const POMO_LABEL = { focus: "專注", short: "短休息", long: "長休息" };
-let pomo = { mode: "focus", left: 1500, running: false, cycles: 0, justDone: false, focusTaskId: null, open: false, deadline: null, timer: null };
-function pomoDur(m) { return (state.settings.pomodoro[m] || 25) * 60; }
+let pomo = { adjSec: 0, mode: "focus", left: 1500, running: false, cycles: 0, justDone: false, focusTaskId: null, open: false, deadline: null, timer: null };
+/* adjSec：這一輪用 ＋／－ 加減的秒數（一分鐘為單位），換模式、重設、時間到就歸零 */
+function pomoDur(m) { const base = (state.settings.pomodoro[m] || 25) * 60; return m === pomo.mode && pomo.adjSec ? Math.max(60, base + pomo.adjSec) : base; }
+function pomoLabelText() { return POMO_LABEL[pomo.mode] + (pomo.adjSec ? " · " + Math.round(pomoDur(pomo.mode) / 60) + "′" : ""); }
 function savePomo() {
   pomo.focusTaskId = null;
   try {
     localStorage.setItem(LS_POMO, JSON.stringify({
-      mode: pomo.mode, left: pomo.left, running: pomo.running, cycles: pomo.cycles,
+      mode: pomo.mode, adjSec: pomo.adjSec, left: pomo.left, running: pomo.running, cycles: pomo.cycles,
       focusTaskId: pomo.focusTaskId, deadline: pomo.deadline
     }));
   } catch (e) { console.error("番茄鐘狀態儲存失敗", e); }
@@ -3177,6 +3185,7 @@ function loadPomo() {
     const raw = JSON.parse(localStorage.getItem(LS_POMO) || "null");
     if (!raw || typeof raw !== "object") return;
     if (POMO_LABEL[raw.mode]) pomo.mode = raw.mode;
+    pomo.adjSec = Number.isFinite(raw.adjSec) ? Math.max(-180 * 60, Math.min(180 * 60, Math.round(raw.adjSec / 60) * 60)) : 0;
     pomo.cycles = clampInt(raw.cycles, 0, 999, 0);
     pomo.focusTaskId = Number.isSafeInteger(raw.focusTaskId) ? raw.focusTaskId : null;
     if (raw.running && typeof raw.deadline === "number") {
@@ -3214,7 +3223,7 @@ function pomoTick() {
   const changed = remain !== pomo.left;
   pomo.left = remain;
   if (remain <= 0) {
-    pomoStopTimer(); pomo.running = false; pomo.deadline = null; beep(); pomo.justDone = true;
+    pomoStopTimer(); pomo.running = false; pomo.deadline = null; beep(); pomo.justDone = true; pomo.adjSec = 0;
     if (pomo.mode === "focus") {
       pomo.cycles += 1;
 
@@ -3262,21 +3271,21 @@ function pomoToggle() {
   savePomo(); renderPomo();
 }
 function pomoSwitch(m) {
-  pomo.mode = m; pomo.left = pomoDur(m); pomo.running = false; pomo.deadline = null; pomoStopTimer(); pomo.justDone = false;
+  pomo.adjSec = 0; pomo.mode = m; pomo.left = pomoDur(m); pomo.running = false; pomo.deadline = null; pomoStopTimer(); pomo.justDone = false;
   savePomo(); renderPomo();
 }
 function pomoReset() {
-  pomo.running = false; pomo.deadline = null; pomoStopTimer(); pomo.left = pomoDur(pomo.mode); pomo.justDone = false;
+  pomo.adjSec = 0; pomo.running = false; pomo.deadline = null; pomoStopTimer(); pomo.left = pomoDur(pomo.mode); pomo.justDone = false;
   savePomo(); renderPomo();
 }
 function pomoCancel() {
   pomo.running = false; pomo.deadline = null; pomoStopTimer();
-  pomo.mode = "focus"; pomo.left = pomoDur("focus"); pomo.focusTaskId = null; pomo.justDone = false; pomo.open = false;
+  pomo.adjSec = 0; pomo.mode = "focus"; pomo.left = pomoDur("focus"); pomo.focusTaskId = null; pomo.justDone = false; pomo.open = false;
   savePomo(); renderPomo();
   toast("已取消番茄鐘專注");
 }
 function pomoStartFocus(id) {
-  pomo.focusTaskId = id; pomo.mode = "focus"; pomo.left = pomoDur("focus");
+  pomo.adjSec = 0; pomo.focusTaskId = id; pomo.mode = "focus"; pomo.left = pomoDur("focus");
   pomo.deadline = Date.now() + pomo.left * 1000; pomo.justDone = false; pomo.running = true; pomo.open = true;
   pomoStopTimer(); pomo.timer = setInterval(pomoTick, 250);
   savePomo(); renderPomo();
@@ -3675,7 +3684,9 @@ function renderPomo() {
       + '<div class="pomoring"><svg width="128" height="128" viewBox="0 0 128 128">'
       + '<circle cx="64" cy="64" r="' + R + '" fill="none" stroke="var(--border)" stroke-width="8"/>'
       + '<circle class="pomoring-prog" cx="64" cy="64" r="' + R + '" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + (CIRC * (1 - progress)) + '" style="transition:stroke-dashoffset .3s linear"/></svg>'
-      + '<div class="pomotime"><span class="t">' + mmss + '</span><span class="l">' + (pomo.justDone ? "時間到！" : POMO_LABEL[pomo.mode]) + "</span></div></div>"
+      + '<div class="pomotime"><span class="t">' + mmss + '</span><span class="l">' + (pomo.justDone ? "時間到！" : pomoLabelText()) + "</span></div>"
+      + '<button type="button" class="pomoadj minus" data-pomoadj="-1" title="少 1 分鐘（－ 鍵）" aria-label="倒數少 1 分鐘">−</button>'
+      + '<button type="button" class="pomoadj plus" data-pomoadj="1" title="多 1 分鐘（＋ 鍵）" aria-label="倒數多 1 分鐘">＋</button></div>'
       + '<div class="pomocontrols">'
       + '<button type="button" class="pomoreset" data-pomo="reset" title="重設時間" aria-label="重設">' + icon("rotate", 17) + "</button>"
       + '<button type="button" class="pomoplay" data-pomo="toggle" title="' + (pomo.running ? "暫停" : "繼續／開始") + '" aria-label="' + (pomo.running ? "暫停" : "開始") + '">' + icon(pomo.running ? "pause" : "play", 20) + "</button>"
@@ -15969,6 +15980,77 @@ setInterval(() => {
   if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable) && Date.now() - pomoIdleSince < 60000) return;
   if (Date.now() - pomoIdleSince >= 10000) { pomo.open = true; renderPomo(); }
 }, 1000);
+
+/* ===== 番茄鐘 ＋／－：一次一分鐘，倒數中也能加減；剩不到 1 分鐘就不再減，最多 180 分鐘 ===== */
+function pomoAdjust(dir) {
+  const MIN = 60, MAX = 180 * 60;
+  const target = Math.max(Math.min(pomo.left, MIN), Math.min(MAX, pomo.left + dir * 60));
+  const delta = target - pomo.left;
+  if (!delta) { toast(dir < 0 ? "最少保留 1 分鐘" : "最多 180 分鐘"); return; }
+  pomo.left = target; pomo.adjSec += delta; pomo.justDone = false;
+  if (pomo.running && pomo.deadline) pomo.deadline += delta * 1000;
+  savePomo(); updatePomoDisplay();
+  const l = document.querySelector("#pomoroot .pomotime .l");
+  if (l) l.textContent = pomoLabelText();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-pomoadj]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  pomoAdjust(Number(b.dataset.pomoadj));
+}, true);
+document.addEventListener("keydown", e => {
+  if (!pomo.open || modal || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tg = e.target;
+  if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
+  if (document.querySelector("#pomoroot .pomoconfirm")) return;
+  if (e.key === "+" || e.key === "=" ) { e.preventDefault(); pomoAdjust(1); }
+  else if (e.key === "-" || e.key === "_") { e.preventDefault(); pomoAdjust(-1); }
+});
+
+/* ===== 防誤勾完成：子工作沒全勾、或前置工作還沒完成，母工作不能勾完成（取消完成不受限） ===== */
+function doneBlockReason(t) {
+  if (!t || t.done) return "";
+  const openSubs = (t.subtasks || []).filter(s => !s.done);
+  if (openSubs.length) {
+    const names = openSubs.slice(0, 2).map(s => "「" + String(s.text || "").replace(/\s*#\d{10,11}\b/g, "").trim() + "」").join("、");
+    return "還有 " + openSubs.length + " 個子工作沒勾：" + names + (openSubs.length > 2 ? " 等" : "") + "，全部完成後才能勾選";
+  }
+  if (t.projectId && projectById(t.projectId)) {
+    try {
+      const ev = buildProjectFlowIndex(t.projectId, state.tasks, state.projects, todayKey()).evalByTask.get(t.id);
+      if (ev && ev.hasUnmetPreds && ev.unmetPreds.length) {
+        const names = ev.unmetPreds.slice(0, 2).map(x => "「" + (x.title || "未命名工作") + "」").join("、");
+        return "前置工作 " + names + (ev.unmetPreds.length > 2 ? " 等 " + ev.unmetPreds.length + " 件" : "") + " 還沒完成，完成後才能勾選";
+      }
+    } catch (e) { console.error("前置檢查失敗", e); }
+  }
+  return "";
+}
+const guardOldToggleDone = toggleDone;
+toggleDone = function(id, withLeaveAnim, opts) {
+  const t = taskById(id);
+  const why = doneBlockReason(t);
+  if (why) {
+    if (modal && modal.kind === "pflow-early-done") closeModal();
+    toast("⚠ " + why, { actionLabel: "開啟工作", onAction: () => openDrawer(id), duration: 6000 });
+    renderMain(); try { renderDrawer(); } catch (e) {}
+    return;
+  }
+  return guardOldToggleDone.apply(this, arguments);
+};
+const guardOldBatchDone = batchDone;
+batchDone = function() {
+  const blocked = Array.from(selectedIds).map(taskById).filter(t => doneBlockReason(t));
+  blocked.forEach(t => selectedIds.delete(t.id));
+  if (blocked.length && !selectedIds.size) {
+    toast("⚠ 選取的 " + blocked.length + " 件都還有子工作沒勾或前置未完成，沒有標為完成", { duration: 6000 });
+    renderMain(); renderBatchBar(); return;
+  }
+  const r = guardOldBatchDone.apply(this, arguments);
+  if (blocked.length) setTimeout(() => toast("⚠ 已略過 " + blocked.length + " 件：子工作沒勾完或前置工作未完成", { duration: 6000 }), 50);
+  return r;
+};
 </script>
 </body>
 </html>
