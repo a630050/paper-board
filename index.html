@@ -651,6 +651,8 @@ div.tsubs.vert{flex-direction:row;flex-wrap:wrap;gap:4px 8px}
 @media (hover:hover) and (pointer:fine){
   .today-wrap .today-row .plan-actions .btn:not(.primary),.today-wrap .today-row .plan-actions .suggest-skip{opacity:0;transition:opacity .12s}
   .today-wrap .today-row:hover .plan-actions .btn,.today-wrap .today-row:hover .plan-actions .suggest-skip,.today-wrap .today-row:focus-within .plan-actions .btn,.today-wrap .today-row:focus-within .plan-actions .suggest-skip,.today-wrap .today-row.selected .plan-actions .btn{opacity:1}
+  /* 建議安排：「＋明天」和「＋今天」一樣一直顯示 */
+  .today-wrap .today-row .plan-actions:has(.suggest-skip) .btn[data-plan="tomorrow"]{opacity:1}
 }
 .today-row .plan-actions button{min-height:28px;padding:3px 9px;font-size:11px}
 .today-empty{padding:14px 6px;font-size:12px;color:var(--dim);line-height:1.5}
