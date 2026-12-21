@@ -644,6 +644,9 @@ div.tsubs.vert{flex-direction:row;flex-wrap:wrap;gap:4px 8px}
 @media(max-width:700px){.rowbody{gap:3px 12px}.rowbody .tsubs{flex-basis:100%}}
 .today-row .plan-meta{margin-top:3px;gap:5px;font-size:10.5px}
 .today-row .plan-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex-shrink:0;max-width:none}
+/* 建議安排：按鈕排成兩行（＋今天 ＋明天／分派日期 略過），讓專案與工作名稱多一點空間 */
+.plan-actions:has(.suggest-skip){display:grid!important;grid-template-columns:repeat(2,auto);gap:4px 4px;justify-content:end;align-content:center}
+.plan-actions:has(.suggest-skip)>*{justify-self:stretch;text-align:center}
 /* 今天：桌機滑鼠移到那一列（或用鍵盤聚焦）才顯示次要按鈕，主要按鈕（＋今天、已追蹤）一直顯示；觸控裝置照舊 */
 @media (hover:hover) and (pointer:fine){
   .today-wrap .today-row .plan-actions .btn:not(.primary),.today-wrap .today-row .plan-actions .suggest-skip{opacity:0;transition:opacity .12s}
@@ -1500,6 +1503,15 @@ body[data-density=row] .note .note-scope .ptag{white-space:nowrap}
 .qnote-pop .qn-input{width:100%;height:36px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface-alt);padding:0 10px;font-size:14px;outline:none}
 .qnote-pop .qn-input:focus{border-color:var(--accent);background:var(--surface)}
 .qnote-pop .qn-hint{margin-top:6px;font-size:11px;color:var(--dim)}
+/* 番茄鐘：離開前的重置確認 */
+.pomoconfirm{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(255,250,244,.72);backdrop-filter:blur(2px);border-radius:inherit;animation:fadein .12s ease-out}
+.pomoconfirm .pc-card{width:min(440px,86%);padding:24px 26px;border-radius:20px;background:var(--surface);border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.22);text-align:center}
+.pomoconfirm .pc-title{margin:0;font-family:var(--font-display);font-size:22px;font-weight:800}
+.pomoconfirm .pc-desc{margin:8px 0 18px;color:var(--dim);font-size:14px;line-height:1.6}
+.pomoconfirm .pc-btns{display:flex;gap:10px;justify-content:center}
+.pomoconfirm button{min-height:44px;padding:0 22px;border-radius:999px;font-size:15px;font-weight:800;border:1px solid var(--border);background:var(--surface)}
+.pomoconfirm .pc-yes{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.pomoconfirm button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:2px}
 /* 番茄鐘音樂控制列 */
 .pomowrap .pomopanel .pomomusic{margin-top:clamp(10px,1.8vh,22px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;max-width:calc(100% - 48px);padding:10px 16px;border-radius:20px;background:var(--surface-alt);border:1px solid var(--border);font-size:14px}
 .pomomusic .pm-play{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--accent)}
@@ -15524,7 +15536,7 @@ document.addEventListener("click", e => {
   const el = e.target.closest && e.target.closest('[data-pomo="toggle-open"]');
   if (!el) return;
   e.preventDefault(); e.stopPropagation();
-  if (pomo.open) { clearTimeout(pomoClickTimer); pomoClickTimer = null; pomo.open = false; renderPomo(); return; }
+  if (pomo.open) { clearTimeout(pomoClickTimer); pomoClickTimer = null; requestPomoClose(); return; }
   if (pomoClickTimer) {
     clearTimeout(pomoClickTimer); pomoClickTimer = null;
     pomo.open = true;
@@ -15534,7 +15546,7 @@ document.addEventListener("click", e => {
   pomoClickTimer = setTimeout(() => { pomoClickTimer = null; pomo.open = true; renderPomo(); }, 260);
 }, true);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && pomo.open && !modal) { e.preventDefault(); pomo.open = false; renderPomo(); }
+  if (e.key === "Escape" && pomo.open && !modal && !(typeof qnote !== "undefined" && qnote)) { e.preventDefault(); if (document.querySelector(".pomoconfirm")) pomoConfirmAnswer(false, true); else requestPomoClose(); }
 });
 const pomoFullOldRender = renderPomo;
 renderPomo = function() {
@@ -15564,7 +15576,7 @@ function pmLoadPrefs() {
   let p = {};
   try { p = JSON.parse(localStorage.getItem("pb.pomoMusic") || "{}") || {}; } catch (e) {}
   return {
-    vol: typeof p.vol === "number" && p.vol >= 0 && p.vol <= 1 ? p.vol : 0.35,
+    vol: typeof p.vol === "number" && p.vol >= 0 && p.vol <= 1 ? p.vol : 0.6,
     kind: PM_KINDS[p.kind] ? p.kind : "music",
     auto: !!p.auto,
     urls: typeof p.urls === "string" ? p.urls.slice(0, 20000) : ""
@@ -15580,7 +15592,9 @@ function pmCtx() {
     /* 壓縮器當限幅器：音量拉高也不會破音 */
     const comp = pm.ac.createDynamicsCompressor();
     comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.25;
-    pm.master = pm.ac.createGain(); pm.master.gain.value = 0; pm.master.connect(comp); comp.connect(pm.ac.destination);
+    /* boost：內建環境音整體再放大約 2 倍（+6 dB），由壓縮器擋住爆音 */
+    const boost = pm.ac.createGain(); boost.gain.value = 2;
+    pm.master = pm.ac.createGain(); pm.master.gain.value = 0; pm.master.connect(boost); boost.connect(comp); comp.connect(pm.ac.destination);
   }
   if (pm.ac.state === "suspended") pm.ac.resume();
   return pm.ac;
@@ -15715,7 +15729,16 @@ function pmStartList(skipUrl) {
   pm.audio = a;
   let name = url;
   try { const u = new URL(url); name = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() || u.hostname); } catch (e) {}
-  pm.now = "清單：" + name;
+  pm.now = "連線中：" + name;
+  a.addEventListener("playing", () => { if (gen === pm.gen && pm.audio === a) { pm.now = "清單：" + name; pmUpdateUI(); } });
+  /* 串流 12 秒內還沒開始出聲，就改用內建輕音樂 */
+  pmLater(() => {
+    if (pm.playing && gen === pm.gen && pm.audio === a && (a.paused || a.readyState < 3 || a.currentTime === 0)) {
+      toast("串流連不上（可能是網路或公司防火牆），改用內建輕音樂");
+      try { a.pause(); } catch (e) {}
+      pm.audio = null; pmStartAmbient("music"); pmUpdateUI();
+    }
+  }, 12000);
   const p = a.play();
   if (p && p.catch) p.catch(() => { if (pm.playing && gen === pm.gen && pm.audio === a) { toast("無法播放這個網址，改用內建輕音樂"); pm.audio = null; pmStartAmbient("music"); pmUpdateUI(); } });
 }
@@ -15905,6 +15928,45 @@ toast = function(msg, opts) {
   } catch (e) { console.warn(e); }
   return qnOldToast.call(this, msg, opts);
 };
+
+/* ===== 番茄鐘倒數中要離開畫面：先問「要重置嗎？」（預設：是）。選「否」就繼續倒數並收起畫面；
+   之後 10 秒沒有任何操作，自動回到番茄鐘畫面，幫你把注意力拉回來。 ===== */
+function requestPomoClose() {
+  if (!pomo.open) return;
+  if (!pomo.running) { pomo.open = false; renderPomo(); return; }
+  const panel = document.querySelector("#pomoroot .pomopanel");
+  if (!panel) { pomo.open = false; renderPomo(); return; }
+  if (panel.querySelector(".pomoconfirm")) return;
+  const box = document.createElement("div");
+  box.className = "pomoconfirm"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-label", "番茄鐘還在倒數");
+  box.innerHTML = '<div class="pc-card"><p class="pc-title">番茄鐘還在倒數</p><p class="pc-desc">要重置番茄鐘嗎？選「否」會繼續倒數；10 秒沒有操作會自動回到這個畫面。</p>'
+    + '<div class="pc-btns"><button type="button" class="pc-yes" data-pomoconfirm="yes">是，重置</button><button type="button" class="pc-no" data-pomoconfirm="no">否，繼續倒數</button></div></div>';
+  panel.append(box);
+  box.querySelector(".pc-yes").focus();
+}
+function pomoConfirmAnswer(reset, stay) {
+  const box = document.querySelector("#pomoroot .pomoconfirm");
+  if (box) box.remove();
+  if (stay) return;
+  if (reset) { pomoReset(); pomo.open = false; renderPomo(); toast("已重置番茄鐘"); }
+  else { pomo.open = false; renderPomo(); pomoIdleSince = Date.now(); }
+}
+document.addEventListener("click", e => {
+  const yes = e.target.closest && e.target.closest("[data-pomoconfirm]");
+  if (yes) { e.preventDefault(); e.stopPropagation(); pomoConfirmAnswer(yes.dataset.pomoconfirm === "yes"); return; }
+  if (document.querySelector("#pomoroot .pomoconfirm") && e.target.closest && e.target.closest("#pomoroot .pomoconfirm")) { e.stopPropagation(); return; }
+  const close = e.target.closest && e.target.closest('#pomoroot [data-pomo="close"]');
+  if (close && pomo.running) { e.preventDefault(); e.stopPropagation(); requestPomoClose(); }
+}, true);
+let pomoIdleSince = Date.now();
+["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => document.addEventListener(ev, () => { pomoIdleSince = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  if (!pomo.running || pomo.open || modal) return;
+  if (typeof qnote !== "undefined" && qnote) return;
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable) && Date.now() - pomoIdleSince < 60000) return;
+  if (Date.now() - pomoIdleSince >= 10000) { pomo.open = true; renderPomo(); }
+}, 1000);
 </script>
 </body>
 </html>
