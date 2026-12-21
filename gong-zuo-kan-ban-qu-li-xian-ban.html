@@ -1414,6 +1414,8 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
 .rows .rowdates .due.soon{color:#b91c1c;opacity:1;background:#fef2f2;border:1px solid #fecaca;border-radius:999px;padding:1px 8px}
 [data-theme=dark] .rows .rowdates .due.soon{background:rgba(220,38,38,.16);border-color:rgba(248,113,113,.4);color:#fca5a5}
 .rows .rowdates .remind-pill{white-space:nowrap;font-size:12px;cursor:pointer}
+/* 日期標籤（啟動、截止、提醒）太多時在標題欄內換行，不壓到右邊的子任務 */
+.rows .rowline .rowdates{flex-shrink:1;max-width:100%}
 .rows .rowright{flex-direction:row;align-items:center;gap:6px}
 .rows .tsubs{gap:4px 16px}
 /* 有子任務的列：標題區固定寬度，子任務（含進度格）從同一條線靠左開始；標題太長就在欄內換行 */
@@ -1432,7 +1434,7 @@ body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--
 }
 @media(max-width:700px){.rows>li{padding:10px 12px}.rows .rowtitle{white-space:normal;overflow-wrap:anywhere}.rows .rowbody{align-items:flex-start}.rows .rowbody:has(.tsubs) .rowmain{flex:1 1 100%;width:auto}.rows .rowbody .tsubs{flex-basis:100%}}
 /* 子任務進度：小格（實心＝已完成）＋已完成/總數，不會被看成日期 */
-/* 重要⭐／緊急🏃 符號 */
+/* 重要🎯／緊急🏃 符號 */
 .qsym{font-weight:400;letter-spacing:1px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1;cursor:help}
 .rows .rowmeta:empty{display:none}
 .subprog{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1464,6 +1466,58 @@ body[data-density=row] .note .note-scope .ptag{white-space:nowrap}
 .pb-date-line input.finput{flex:1!important;min-width:0!important;width:0!important}
 .pb-date-line .date-clear{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:28px;padding:0;border:1px solid var(--border);border-radius:8px;color:var(--dim);background:var(--surface);cursor:pointer}
 .pb-date-line .date-clear:hover{color:var(--danger);border-color:var(--danger)}
+
+/* 番茄鐘展開：接近全螢幕，四周壓暗，減少其他工作的干擾；按鈕與時間跟著畫面放大，不讓中間顯得空 */
+.pomowrap:has(.pomopanel){z-index:300}
+.pomobackdrop{position:fixed;inset:0;background:rgba(20,14,8,.55);backdrop-filter:blur(3px);animation:fadein .15s ease-out}
+.pomowrap .pomopanel{position:fixed;inset:3vh 3vw;width:auto;z-index:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:28px;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.pomowrap .pomopanel .pomohead{position:absolute;top:20px;left:32px;right:20px}
+.pomowrap .pomopanel .pomohead p{font-size:clamp(18px,2.6vh,26px)}
+.pomowrap .pomopanel .pomohead .iconbtn{width:52px;height:52px}
+.pomowrap .pomopanel .pomohead .iconbtn svg{width:28px;height:28px}
+.pomowrap .pomopanel .pomofocus{font-size:clamp(15px,2.2vh,22px);padding:10px 22px;max-width:min(900px,80vw)}
+.pomowrap .pomopanel .pomomodes{width:min(760px,84vw);margin-top:clamp(10px,2vh,24px);padding:6px}
+.pomowrap .pomopanel .pomomodes button{font-size:clamp(15px,2.3vh,22px);min-height:clamp(44px,6.5vh,64px)}
+.pomowrap .pomopanel .pomoring{width:min(42vh,56vw);height:min(42vh,56vw);margin-top:clamp(16px,3vh,36px)}
+.pomowrap .pomopanel .pomoring>svg{width:100%;height:100%}
+.pomowrap .pomopanel .pomotime .t{font-size:clamp(56px,12vh,150px)}
+.pomowrap .pomopanel .pomotime .l{font-size:clamp(13px,2.2vh,22px)}
+.pomowrap .pomopanel .pomocontrols{margin-top:clamp(18px,3.5vh,44px);gap:clamp(24px,4vh,48px)}
+.pomowrap .pomopanel .pomoplay{width:clamp(88px,14vh,140px);height:clamp(88px,14vh,140px);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.pomowrap .pomopanel .pomoplay svg{width:45%;height:45%}
+.pomowrap .pomopanel .pomoreset{width:clamp(64px,9.5vh,96px);height:clamp(64px,9.5vh,96px)}
+.pomowrap .pomopanel .pomoreset svg{width:42%;height:42%}
+.pomowrap .pomopanel .pomodots{width:clamp(64px,9.5vh,96px);height:clamp(64px,9.5vh,96px);gap:8px}
+.pomowrap .pomopanel .pomodots span{width:clamp(11px,1.6vh,16px);height:clamp(11px,1.6vh,16px)}
+.pomowrap .pomopanel .pomoactions{margin-top:clamp(12px,2.4vh,28px)}
+.pomowrap .pomopanel .pomocancel{font-size:clamp(15px,2.1vh,20px);padding:12px 28px}
+.pomowrap .pomopanel .pomocount{font-size:clamp(13px,1.9vh,18px);margin-top:12px}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* 右鍵補文號／備註的小輸入框 */
+.qnote-pop{position:fixed;z-index:400;width:340px;max-width:calc(100vw - 16px);padding:10px 12px 9px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:0 16px 40px rgba(0,0,0,.22);animation:fadein .12s ease-out}
+.qnote-pop .qn-head{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:800;color:var(--accent);margin-bottom:6px;min-width:0}
+.qnote-pop .qn-of{color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.qnote-pop .qn-input{width:100%;height:36px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface-alt);padding:0 10px;font-size:14px;outline:none}
+.qnote-pop .qn-input:focus{border-color:var(--accent);background:var(--surface)}
+.qnote-pop .qn-hint{margin-top:6px;font-size:11px;color:var(--dim)}
+/* 番茄鐘音樂控制列 */
+.pomowrap .pomopanel .pomomusic{margin-top:clamp(12px,2.2vh,26px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;max-width:calc(100% - 48px);padding:10px 16px;border-radius:20px;background:var(--surface-alt);border:1px solid var(--border);font-size:14px}
+.pomomusic .pm-play{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--accent)}
+.pomomusic.on .pm-play{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.pomomusic .pm-kind{height:38px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:0 12px;font-size:14px;font-weight:700;color:var(--text)}
+.pomomusic .pm-next{height:38px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:0 14px;font-size:14px;font-weight:700;color:var(--text)}
+.pomomusic .pm-next:hover,.pomomusic .pm-play:hover{border-color:var(--accent)}
+.pomomusic .pm-vol{display:inline-flex;align-items:center;gap:6px}
+.pomomusic .pm-vol input{width:140px;accent-color:var(--accent)}
+.pomomusic .pm-auto{display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-weight:600}
+.pomomusic .pm-auto input{accent-color:var(--accent)}
+.pomomusic .pm-now{min-width:150px;color:var(--dim);font-weight:700;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pomomusic.on .pm-now{color:var(--accent)}
+.pomomusic .pm-list{flex-basis:100%;text-align:center}
+.pomomusic .pm-list summary{cursor:pointer;color:var(--dim);font-size:13px;font-weight:700}
+.pomomusic .pm-list textarea{display:block;width:min(640px,80vw);margin:8px auto 0;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:8px 10px;font-size:13px;font-family:ui-monospace,Consolas,monospace;resize:vertical}
+.pomomusic .pm-hint{margin:6px 0 0;font-size:12px;color:var(--dim)}
+
 </style>
 </head>
 <body>
@@ -3660,8 +3714,8 @@ function settingsPaneHTML(tab) {
       + "</div></div>"
       + '<div class="card"><h3>快捷日期</h3><p class="desc">「＋明天」、分派日期，以及啟動日的「明天／後天／7 天後」等快捷按鈕，遇到週六、日時改到下一個工作日：週五按「明天」是下週一、「後天」是下週二。截止日的快捷按鈕照實際日期（可以是週末）；手動挑日期、拖到日曆或分派托盤仍可選週末。</p>'
       + '<label class="checkline"><input type="checkbox" data-sskipweekend="1"' + (s.skipWeekend ? " checked" : "") + " /> 快捷日期跳過週末（六、日）</label></div>"
-      + '<div class="card"><h3>重要／緊急的顯示</h3><p class="desc">清單等處用符號表示：⭐ 重要、🏃 緊急；不重要、不緊急不顯示符號。滑鼠移到符號上會顯示文字。取消勾選就改回文字（例如「重要 · 不緊急」）。</p>'
-      + '<label class="checkline"><input type="checkbox" data-squadsym="1"' + (s.quadSymbols !== false ? " checked" : "") + " /> 用符號顯示重要（⭐）與緊急（🏃）</label></div>"
+      + '<div class="card"><h3>重要／緊急的顯示</h3><p class="desc">清單等處用符號表示：🎯 重要、🏃 緊急；不重要、不緊急不顯示符號。滑鼠移到符號上會顯示文字。取消勾選就改回文字（例如「重要 · 不緊急」）。</p>'
+      + '<label class="checkline"><input type="checkbox" data-squadsym="1"' + (s.quadSymbols !== false ? " checked" : "") + " /> 用符號顯示重要（🎯）與緊急（🏃）</label></div>"
       + '<div class="card"><h3>外觀主題</h3><div class="seg">'
       + THEMES.map(t => '<button type="button" class="segbtn' + (s.display.theme === t.id ? " sel" : "") + '" data-stheme="' + t.id + '">' + t.label + "</button>").join("")
       + "</div></div>"
@@ -4661,7 +4715,7 @@ document.addEventListener("change", e => {
   if (t.hasAttribute && t.hasAttribute("data-squadsym")) {
     state.settings.quadSymbols = !!t.checked;
     saveState(); renderAll();
-    toast(t.checked ? "已改用符號：⭐ 重要、🏃 緊急" : "已改回文字顯示");
+    toast(t.checked ? "已改用符號：🎯 重要、🏃 緊急" : "已改回文字顯示");
     return;
   }
   if (t.hasAttribute && t.hasAttribute("data-sskipweekend")) {
@@ -5017,6 +5071,17 @@ function runSelfTest() {
     const b = normalizeNote({ id: 2, title: "B", openCount: 5, pinned: false, createdAt: 200 });
     const c = normalizeNote({ id: 3, title: "C", openCount: 0, pinned: true, createdAt: 300 });
     eq(sortNotes([a, b, c]).map(x => x.title), ["C", "B", "A"]);
+  });
+  test("補文號：只打 1 開頭 10～11 碼數字自動加 #，電話與已有 # 的不動", () => {
+    eq(normalizeDocInput("1150502579"), "#1150502579");
+    eq(normalizeDocInput("發文 11505025790 函覆 1150502580"), "發文 #11505025790 函覆 #1150502580");
+    eq(normalizeDocInput("#1150502579"), "#1150502579");
+    eq(normalizeDocInput("電話 0223456789、手機 0912345678"), "電話 0223456789、手機 0912345678");
+    eq(normalizeDocInput("21150502579 與 115050257901"), "21150502579 與 115050257901");
+  });
+  test("番茄鐘音樂清單：只收 http(s) 網址、去重、忽略空行與其他文字", () => {
+    eq(pmParseUrls("https://a.example/x.mp3\n\n  http://b.example/live  \n隨便寫的字\nhttps://a.example/x.mp3\nftp://c/d"), ["https://a.example/x.mp3", "http://b.example/live"]);
+    eq(pmParseUrls(""), []);
   });
   test("公文文號：#10 碼或 11 碼數字顯示成 📄 標籤，其他數字與 #標籤不受影響", () => {
     eq(docNosIn("發文 #1150502579\n函覆 #11505025801"), ["1150502579", "11505025801"]);
@@ -6635,8 +6700,8 @@ function listSortRows(rows) {
     return a.dueDate.localeCompare(b.dueDate) || (b.createdAt - a.createdAt);
   });
 }
-/* 重要／緊急標示：預設用符號（⭐ 重要、🏃 緊急，不重要／不緊急不顯示），設定可改回文字 */
-const QUAD_SYMS = { q1: "⭐🏃", q2: "⭐", q3: "🏃", q4: "" };
+/* 重要／緊急標示：預設用符號（🎯 重要、🏃 緊急，不重要／不緊急不顯示），設定可改回文字 */
+const QUAD_SYMS = { q1: "🎯🏃", q2: "🎯", q3: "🏃", q4: "" };
 function quadSymbolsOn() { return !(state && state.settings && state.settings.quadSymbols === false); }
 function quadMarkHTML(q) {
   if (!quadSymbolsOn()) return '<span style="font-weight:800;color:' + q.accent + '">' + esc(q.title) + "</span>";
@@ -15441,6 +15506,399 @@ document.addEventListener("input", e => {
 });
 const docOldRenderDrawer = renderDrawer;
 renderDrawer = function() { const r = docOldRenderDrawer.apply(this, arguments); try { enhanceDocDrawer(); } catch (e) { console.warn(e); } return r; };
+
+/* 「標為完成」移到右側「升級為專案」左邊，離「關閉」遠一點，避免誤按 */
+const doneBtnOldRenderDrawer = renderDrawer;
+renderDrawer = function() {
+  const r = doneBtnOldRenderDrawer.apply(this, arguments);
+  try {
+    const foot = document.querySelector(".dfoot"), btn = foot && foot.querySelector('[data-drawer="toggle-done"]'), end = foot && foot.querySelector(".dfoot-end");
+    if (btn && end && btn.parentElement !== end) end.prepend(btn);
+  } catch (e) { console.warn(e); }
+  return r;
+};
+
+/* ===== 番茄鐘：點一下展開（接近全螢幕）、點兩下展開並直接開始倒數；Esc 或點四周收起 ===== */
+let pomoClickTimer = null;
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-pomo="toggle-open"]');
+  if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  if (pomo.open) { clearTimeout(pomoClickTimer); pomoClickTimer = null; pomo.open = false; renderPomo(); return; }
+  if (pomoClickTimer) {
+    clearTimeout(pomoClickTimer); pomoClickTimer = null;
+    pomo.open = true;
+    if (!pomo.running) { if (pomo.left <= 0) pomo.left = pomoDur(pomo.mode); pomoToggle(); } else renderPomo();
+    return;
+  }
+  pomoClickTimer = setTimeout(() => { pomoClickTimer = null; pomo.open = true; renderPomo(); }, 260);
+}, true);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && pomo.open && !modal) { e.preventDefault(); pomo.open = false; renderPomo(); }
+});
+const pomoFullOldRender = renderPomo;
+renderPomo = function() {
+  const r = pomoFullOldRender.apply(this, arguments);
+  const wrap = document.querySelector("#pomoroot .pomowrap"), panel = wrap && wrap.querySelector(".pomopanel");
+  if (panel && !wrap.querySelector(".pomobackdrop")) {
+    const bd = document.createElement("div");
+    bd.className = "pomobackdrop"; bd.dataset.pomo = "close"; bd.setAttribute("aria-hidden", "true");
+    panel.before(bd);
+  }
+  return r;
+};
+
+/* ===== 番茄鐘音樂：內建環境音（瀏覽器現場合成：輕音樂、雨聲、低頻噪音，不用網路、沒有版權問題）
+   ＋「我的音樂清單」（自己貼的音樂或電台網址，隨機播放；放不出來就改用內建環境音）。
+   設定只存在這台電腦（localStorage），不寫進同步資料夾。 ===== */
+const PM_KINDS = { random: "隨機環境音", music: "輕音樂", rain: "雨聲", brown: "低頻噪音", list: "我的音樂清單" };
+function pmParseUrls(text) {
+  const out = [];
+  String(text || "").split(/\r?\n/).forEach(line => {
+    const u = line.trim();
+    if (/^https?:\/\/\S+$/i.test(u) && !out.includes(u)) out.push(u);
+  });
+  return out;
+}
+function pmLoadPrefs() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem("pb.pomoMusic") || "{}") || {}; } catch (e) {}
+  return {
+    vol: typeof p.vol === "number" && p.vol >= 0 && p.vol <= 1 ? p.vol : 0.35,
+    kind: PM_KINDS[p.kind] ? p.kind : "music",
+    auto: !!p.auto,
+    urls: typeof p.urls === "string" ? p.urls.slice(0, 20000) : ""
+  };
+}
+const pm = Object.assign(pmLoadPrefs(), { ac: null, master: null, nodes: [], timers: [], audio: null, playing: false, now: "", lastUrl: "", lastFR: null, gen: 0 });
+function pmSavePrefs() { try { localStorage.setItem("pb.pomoMusic", JSON.stringify({ vol: pm.vol, kind: pm.kind, auto: pm.auto, urls: pm.urls })); } catch (e) {} }
+function pmCtx() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!pm.ac) {
+    pm.ac = new Ctx();
+    pm.master = pm.ac.createGain(); pm.master.gain.value = 0; pm.master.connect(pm.ac.destination);
+  }
+  if (pm.ac.state === "suspended") pm.ac.resume();
+  return pm.ac;
+}
+function pmNoiseBuffer(ac, type) {
+  const len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  let last = 0, b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    if (type === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+    else { b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.11; }
+  }
+  return buf;
+}
+function pmKeep(node) { pm.nodes.push(node); return node; }
+function pmLater(fn, ms) { const id = setTimeout(fn, ms); pm.timers.push(id); return id; }
+function pmStopSources() {
+  pm.timers.forEach(clearTimeout); pm.timers = [];
+  pm.nodes.forEach(n => { try { if (n.stop) n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+  pm.nodes = [];
+  if (pm.audio) { try { pm.audio.pause(); pm.audio.removeAttribute("src"); pm.audio.load(); } catch (e) {} pm.audio = null; }
+}
+function pmNoiseLayer(ac, type, filters, gainVal) {
+  const src = pmKeep(ac.createBufferSource()); src.buffer = pmNoiseBuffer(ac, type); src.loop = true;
+  let node = src;
+  filters.forEach(f => { const bq = pmKeep(ac.createBiquadFilter()); bq.type = f[0]; bq.frequency.value = f[1]; if (f[2]) bq.Q.value = f[2]; node.connect(bq); node = bq; });
+  const g = pmKeep(ac.createGain()); g.gain.value = gainVal; node.connect(g); g.connect(pm.master);
+  src.start();
+  return g;
+}
+function pmStartRain(ac) {
+  const body = pmNoiseLayer(ac, "pink", [["highpass", 350], ["lowpass", 5200]], 0.55);
+  pmNoiseLayer(ac, "brown", [["lowpass", 260]], 0.35);
+  /* 雨勢慢慢起伏 */
+  const lfo = pmKeep(ac.createOscillator()), lg = pmKeep(ac.createGain());
+  lfo.frequency.value = 0.07; lg.gain.value = 0.18; lfo.connect(lg); lg.connect(body.gain); lfo.start();
+  /* 偶爾的雨滴 */
+  const drop = () => {
+    if (!pm.playing) return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(1800 + Math.random() * 1600, t); o.frequency.exponentialRampToValueAtTime(600, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025 + Math.random() * 0.03, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g); g.connect(pm.master); o.start(t); o.stop(t + 0.12);
+    pmLater(drop, 60 + Math.random() * 380);
+  };
+  drop();
+  return "雨聲";
+}
+function pmStartBrown(ac) {
+  pmNoiseLayer(ac, "brown", [["lowpass", 700]], 0.9);
+  return "低頻噪音";
+}
+function pmMidiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function pmStartMusic(ac) {
+  const keys = [["C", 48], ["D", 50], ["E♭", 51], ["F", 53], ["G", 55], ["A", 57], ["B♭", 58]];
+  const key = keys[Math.floor(Math.random() * keys.length)];
+  const progs = [[0, 9, 5, 7], [2, 7, 0, 9], [0, 4, 5, 5], [5, 7, 4, 9], [0, 5, 9, 7]];
+  const prog = progs[Math.floor(Math.random() * progs.length)];
+  const qual = deg => deg === 0 || deg === 5 ? [0, 4, 7, 11] : deg === 7 ? [0, 4, 7, 14] : [0, 3, 7, 10];
+  const scale = [0, 2, 4, 7, 9];
+  /* 柔和的濾波與延遲，聽起來比較有空間感 */
+  const lp = pmKeep(ac.createBiquadFilter()); lp.type = "lowpass"; lp.frequency.value = 1400;
+  const dry = pmKeep(ac.createGain()); dry.gain.value = 0.8;
+  const dl = pmKeep(ac.createDelay(2)); dl.delayTime.value = 0.42;
+  const fb = pmKeep(ac.createGain()); fb.gain.value = 0.32;
+  const wet = pmKeep(ac.createGain()); wet.gain.value = 0.35;
+  lp.connect(dry); dry.connect(pm.master);
+  lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(pm.master);
+  const CHORD_SEC = 8;
+  let step = 0;
+  const playChord = () => {
+    if (!pm.playing) return;
+    const deg = prog[step % prog.length], root = key[1] + deg, t = ac.currentTime;
+    qual(deg).forEach((iv, i) => {
+      [-4, 4].forEach(cents => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = i === 0 ? "sine" : "triangle";
+        o.frequency.value = pmMidiHz(root + iv + (i === 0 ? -12 : 0)); o.detune.value = cents;
+        const peak = (i === 0 ? 0.05 : 0.026);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 2.2);
+        g.gain.setValueAtTime(peak, t + CHORD_SEC - 1); g.gain.exponentialRampToValueAtTime(0.0001, t + CHORD_SEC + 2.5);
+        o.connect(g); g.connect(lp); o.start(t); o.stop(t + CHORD_SEC + 2.6);
+      });
+    });
+    step++;
+    pmLater(playChord, CHORD_SEC * 1000);
+  };
+  const playNote = () => {
+    if (!pm.playing) return;
+    const t = ac.currentTime;
+    const m = key[1] + 24 + scale[Math.floor(Math.random() * scale.length)] + (Math.random() < 0.3 ? 12 : 0);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = pmMidiHz(m);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t + 3);
+    pmLater(playNote, (Math.random() < 0.25 ? 2600 : 900) + Math.random() * 1500);
+  };
+  playChord();
+  pmLater(playNote, 1800);
+  return "輕音樂（" + key[0] + " 大調）";
+}
+function pmFade(to, sec) {
+  if (!pm.master) return;
+  const t = pm.ac.currentTime, g = pm.master.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t);
+  g.linearRampToValueAtTime(to, t + sec);
+}
+function pmStartAmbient(kind) {
+  const ac = pmCtx();
+  if (!ac) { toast("這個瀏覽器不支援播放環境音"); pm.playing = false; return; }
+  const k = kind === "random" ? ["music", "rain", "brown"][Math.floor(Math.random() * 3)] : kind;
+  pm.now = k === "rain" ? pmStartRain(ac) : k === "brown" ? pmStartBrown(ac) : pmStartMusic(ac);
+  pmFade(pm.vol, 1.2);
+}
+function pmStartList(skipUrl) {
+  const urls = pmParseUrls(pm.urls);
+  if (!urls.length) { toast("「我的音樂清單」還沒有網址，先改用內建輕音樂"); pmStartAmbient("music"); return; }
+  const pool = urls.length > 1 ? urls.filter(u => u !== skipUrl) : urls;
+  const url = pool[Math.floor(Math.random() * pool.length)], gen = pm.gen;
+  pm.lastUrl = url;
+  const a = new Audio();
+  a.preload = "auto"; a.volume = pm.vol; a.src = url;
+  a.addEventListener("ended", () => { if (pm.playing && gen === pm.gen) pmNext(); });
+  a.addEventListener("error", () => {
+    if (!pm.playing || gen !== pm.gen || pm.audio !== a) return;
+    toast("這個網址放不出來，改用內建輕音樂");
+    pm.audio = null; pmStartAmbient("music"); pmUpdateUI();
+  });
+  pm.audio = a;
+  let name = url;
+  try { const u = new URL(url); name = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() || u.hostname); } catch (e) {}
+  pm.now = "清單：" + name;
+  const p = a.play();
+  if (p && p.catch) p.catch(() => { if (pm.playing && gen === pm.gen && pm.audio === a) { toast("無法播放這個網址，改用內建輕音樂"); pm.audio = null; pmStartAmbient("music"); pmUpdateUI(); } });
+}
+function pmPlay() {
+  pmStopSources();
+  pm.gen++; pm.playing = true;
+  if (pm.master) { pm.master.gain.cancelScheduledValues(0); pm.master.gain.value = 0; }
+  if (pm.kind === "list") pmStartList(pm.lastUrl); else pmStartAmbient(pm.kind);
+  pmUpdateUI();
+}
+function pmPause() {
+  pm.playing = false; pm.gen++;
+  if (pm.audio) { pmStopSources(); }
+  else if (pm.master) { pmFade(0, 0.6); const g = pm.gen; setTimeout(() => { if (!pm.playing && g === pm.gen) pmStopSources(); }, 700); }
+  pmUpdateUI();
+}
+function pmNext() { pmPlay(); }
+function pmSetVol(v) {
+  pm.vol = Math.max(0, Math.min(1, v));
+  if (pm.audio) pm.audio.volume = pm.vol;
+  else if (pm.master && pm.playing) { const t = pm.ac.currentTime; pm.master.gain.cancelScheduledValues(t); pm.master.gain.setTargetAtTime(pm.vol, t, 0.05); }
+  pmSavePrefs();
+}
+function pmBarHTML() {
+  const n = pmParseUrls(pm.urls).length;
+  return '<div class="pomomusic" role="group" aria-label="專注音樂">'
+    + '<button type="button" class="pm-play" data-pm="toggle" aria-label="' + (pm.playing ? "暫停音樂" : "播放音樂") + '" title="' + (pm.playing ? "暫停音樂" : "播放音樂") + '">' + icon(pm.playing ? "pause" : "play", 18) + "</button>"
+    + '<select class="pm-kind" data-pm="kind" aria-label="音樂來源">' + Object.keys(PM_KINDS).map(k => '<option value="' + k + '"' + (k === pm.kind ? " selected" : "") + ">" + PM_KINDS[k] + (k === "list" ? "（" + n + "）" : "") + "</option>").join("") + "</select>"
+    + '<button type="button" class="pm-next" data-pm="next" title="隨機換一首">🔀 換一首</button>'
+    + '<label class="pm-vol" title="音量"><span aria-hidden="true">' + (pm.vol === 0 ? "🔇" : pm.vol < 0.4 ? "🔈" : "🔊") + '</span><input type="range" min="0" max="100" step="1" value="' + Math.round(pm.vol * 100) + '" data-pm="vol" aria-label="音量" /></label>'
+    + '<label class="pm-auto"><input type="checkbox" data-pm="auto"' + (pm.auto ? " checked" : "") + " /> 專注時自動播放</label>"
+    + '<span class="pm-now" aria-live="polite">' + (pm.playing ? "♪ " + esc(pm.now) : "音樂已暫停") + "</span>"
+    + '<details class="pm-list"' + (pm.kind === "list" && !n ? " open" : "") + '><summary>我的音樂清單（' + n + "）</summary>"
+    + '<textarea data-pm="urls" rows="4" placeholder="一行一個音樂檔或網路電台的網址（https://…），會隨機挑一首播放">' + esc(pm.urls) + "</textarea>"
+    + '<p class="pm-hint">只存在這台電腦，不會同步。請使用你有權播放的音樂；放不出來時自動改用內建輕音樂。</p></details>'
+    + "</div>";
+}
+function pmUpdateUI() {
+  const bar = document.querySelector("#pomoroot .pomomusic");
+  if (!bar) return;
+  const play = bar.querySelector(".pm-play");
+  play.innerHTML = icon(pm.playing ? "pause" : "play", 18);
+  play.setAttribute("aria-label", pm.playing ? "暫停音樂" : "播放音樂"); play.title = pm.playing ? "暫停音樂" : "播放音樂";
+  bar.querySelector(".pm-now").textContent = pm.playing ? "♪ " + pm.now : "音樂已暫停";
+  bar.querySelector(".pm-vol span").textContent = pm.vol === 0 ? "🔇" : pm.vol < 0.4 ? "🔈" : "🔊";
+  bar.classList.toggle("on", pm.playing);
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest("[data-pm]");
+  if (!el || el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") return;
+  if (el.dataset.pm === "toggle") { if (pm.playing) pmPause(); else pmPlay(); }
+  else if (el.dataset.pm === "next") pmNext();
+});
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.pm) return;
+  if (el.dataset.pm === "vol") { pmSetVol(Number(el.value) / 100); pmUpdateUI(); }
+  else if (el.dataset.pm === "urls") {
+    pm.urls = el.value.slice(0, 20000); pmSavePrefs();
+    const n = pmParseUrls(pm.urls).length, sum = el.closest(".pm-list").querySelector("summary"), opt = document.querySelector('#pomoroot [data-pm="kind"] option[value="list"]');
+    if (sum) sum.textContent = "我的音樂清單（" + n + "）";
+    if (opt) opt.textContent = PM_KINDS.list + "（" + n + "）";
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.pm) return;
+  if (el.dataset.pm === "kind") { pm.kind = PM_KINDS[el.value] ? el.value : "music"; pmSavePrefs(); if (pm.playing) pmPlay(); }
+  else if (el.dataset.pm === "auto") { pm.auto = el.checked; pmSavePrefs(); toast(pm.auto ? "開始專注時會自動播放音樂，暫停或休息時停止" : "已關閉自動播放"); }
+});
+const pmOldRenderPomo = renderPomo;
+renderPomo = function() {
+  const r = pmOldRenderPomo.apply(this, arguments);
+  try {
+    const panel = document.querySelector("#pomoroot .pomopanel");
+    if (panel && !panel.querySelector(".pomomusic")) panel.insertAdjacentHTML("beforeend", pmBarHTML());
+    /* 專注時自動播放：開始專注就播，暫停、休息或取消就停（重新整理後只記錄狀態，不自動出聲） */
+    const fr = !!(pomo.running && pomo.mode === "focus");
+    if (pm.lastFR !== null && pm.auto) {
+      if (fr && !pm.lastFR && !pm.playing) pmPlay();
+      else if (!fr && pm.lastFR && pm.playing) pmPause();
+    }
+    pm.lastFR = fr;
+  } catch (e) { console.warn(e); }
+  return r;
+};
+
+/* ===== 隨時補文號／備註：在工作上按右鍵 → 小輸入框，內容加到備註最後一行；在子工作上按右鍵 → 直接改名（游標在最後）。
+   勾完成時提示也有「＋文號」。只打 1 開頭的 10～11 碼數字（民國年開頭的文號）會自動補上 #。
+   按住 Shift 再按右鍵、或在輸入框裡按右鍵，仍是瀏覽器原本的選單。 ===== */
+function normalizeDocInput(text) {
+  return String(text == null ? "" : text).replace(/(^|[^#\d])(1\d{9,10})(?!\d)/g, "$1#$2");
+}
+let qnote = null; // { el, taskId, subId, initial }
+function closeQuickNote(save) {
+  if (!qnote) return;
+  const q = qnote; qnote = null;
+  const input = q.el.querySelector("input");
+  const raw = input ? input.value : "";
+  q.el.remove();
+  if (!save) return;
+  const t = taskById(q.taskId);
+  if (!t) return;
+  if (q.subId != null) {
+    const text = normalizeDocInput(raw.trim()).slice(0, 300);
+    if (!text || text === q.initial) return;
+    updateTask(t.id, { subtasks: t.subtasks.map(s => s.id === q.subId ? Object.assign({}, s, { text }) : s) });
+    toast("已更新子工作「" + text.slice(0, 24) + "」");
+  } else {
+    const add = normalizeDocInput(raw.trim());
+    if (!add) return;
+    const cur = String(t.detail || "").replace(/\s+$/, "");
+    updateTask(t.id, { detail: (cur ? cur + "\n" + add : add).slice(0, 20000) });
+    toast("已加到「" + (t.title || "未命名工作").slice(0, 20) + "」的備註");
+  }
+}
+function openQuickNote(x, y, taskId, subId) {
+  closeQuickNote(false);
+  const t = taskById(taskId);
+  if (!t) return;
+  const sub = subId != null ? t.subtasks.find(s => s.id === subId) : null;
+  if (subId != null && !sub) return;
+  const el = document.createElement("div");
+  el.className = "qnote-pop"; el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", sub ? "修改子工作名稱" : "補充備註或文號");
+  el.innerHTML = '<div class="qn-head">' + (sub ? "修改子工作" : "補到備註") + '<span class="qn-of">' + esc(t.title || "未命名工作") + "</span></div>"
+    + '<input type="text" class="qn-input" maxlength="' + (sub ? 300 : 1000) + '" placeholder="' + (sub ? "" : "例：發文 1150502579") + '" />'
+    + '<div class="qn-hint">Enter 儲存 · Esc 取消 · 文號只打數字會自動加 #</div>';
+  document.body.appendChild(el);
+  const input = el.querySelector("input");
+  input.value = sub ? sub.text : "";
+  const z = typeof uiZoom === "function" ? uiZoom() : 1, r = el.getBoundingClientRect();
+  const left = Math.max(8, Math.min(x, innerWidth - r.width - 8)), top = Math.max(8, Math.min(y + 6, innerHeight - r.height - 8));
+  el.style.left = left / z + "px"; el.style.top = top / z + "px";
+  qnote = { el, taskId, subId: subId != null ? subId : null, initial: sub ? sub.text : "" };
+  input.focus();
+  if (sub) { const v = input.value.replace(/\s+$/, ""); input.value = v + (v ? " " : ""); }
+  const n = input.value.length; try { input.setSelectionRange(n, n); } catch (e) {}
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); closeQuickNote(true); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeQuickNote(false); }
+  });
+}
+/* 點在小輸入框外面：有打字就存起來，沒打就關掉 */
+document.addEventListener("mousedown", e => {
+  if (qnote && !qnote.el.contains(e.target)) closeQuickNote(true);
+}, true);
+function quickNoteTargetAt(target) {
+  if (!target || !target.closest) return null;
+  if (target.closest('input,textarea,select,[contenteditable="true"],.drawer,#drawerroot,#modalroot,#notesroot,#pomoroot,.qnote-pop')) return null;
+  const subLi = target.closest(".tsubs li");
+  const subBtn = subLi && subLi.querySelector("[data-today-sub][data-sid]");
+  if (subBtn) return { taskId: Number(subBtn.dataset.todaySub), subId: subBtn.dataset.sid };
+  const host = target.closest("[data-row],[data-plan-row],[data-note],[data-cal],[data-open]");
+  if (!host) return null;
+  const id = Number(host.getAttribute("data-row") || host.getAttribute("data-plan-row") || host.getAttribute("data-note") || host.getAttribute("data-cal") || host.getAttribute("data-open"));
+  return taskById(id) ? { taskId: id, subId: null } : null;
+}
+document.addEventListener("contextmenu", e => {
+  if (e.shiftKey || modal) return;
+  const hit = quickNoteTargetAt(e.target);
+  if (!hit) return;
+  e.preventDefault();
+  openQuickNote(e.clientX, e.clientY, hit.taskId, hit.subId);
+});
+/* 勾完成的提示多一顆「＋文號」：工作 → 補到備註；子工作 → 改名補在名字後面 */
+const qnOldToast = toast;
+toast = function(msg, opts) {
+  try {
+    const m = /^(✓ )?已完成「(.*)」/.exec(String(msg || ""));
+    if (m && opts && typeof opts.onAction === "function") {
+      let target = null;
+      if (m[1]) {
+        const key = m[2];
+        const cands = state.tasks.filter(t => !t.deleted && t.subtasks && t.subtasks.some(s => s.done && s.text.slice(0, 20) === key));
+        const t = cands.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+        if (t) target = { taskId: t.id, subId: t.subtasks.find(s => s.done && s.text.slice(0, 20) === key).id };
+      } else {
+        const t = state.tasks.filter(x => x.done && m[2].startsWith(x.title || "")).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0))[0];
+        if (t) target = { taskId: t.id, subId: null };
+      }
+      if (target) {
+        const extra = { label: "＋文號", onAction: () => openQuickNote(innerWidth / 2 - 170, innerHeight - 190, target.taskId, target.subId) };
+        opts = Object.assign({}, opts, { extraActions: (Array.isArray(opts.extraActions) ? opts.extraActions : []).concat([extra]) });
+      }
+    }
+  } catch (e) { console.warn(e); }
+  return qnOldToast.call(this, msg, opts);
+};
 </script>
 </body>
 </html>
