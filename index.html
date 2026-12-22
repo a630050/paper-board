@@ -414,7 +414,7 @@ body.subsorting,body.subsorting *{cursor:grabbing!important;user-select:none}
 .batchbar button{border-radius:999px;padding:5px 10px;min-height:30px;font-size:12px;font-weight:700;background:rgba(255,255,255,.14)}
 .batchbar button:hover{background:rgba(255,255,255,.26)}
 .batchbar .bq{color:#fff}
-.toasts{position:fixed;right:18px;bottom:calc(var(--footer-h,34px) + 14px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;max-width:min(420px,calc(100vw - 24px))}
+.toasts{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;bottom:calc(var(--footer-h,34px) + 14px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;max-width:min(560px,calc(100vw - 24px))}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 24px));border-radius:999px;background:var(--text);color:var(--bg);padding:8px 10px 8px 18px;font-size:13px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,.3);animation:sheet-up .18s ease-out}
 .toast.error{background:#b91c1c;color:#fff;border-radius:16px}
 .toast button{border-radius:999px;padding:4px 12px;min-height:28px;font-size:12px;font-weight:800;background:rgba(255,255,255,.18)}
@@ -1390,6 +1390,8 @@ body.pflow-linking .pflow-row-follow.plink-no.plink-hover{opacity:.9;border-colo
 .execution-focus .pflow-node.is-selected,.execution-focus .pflow-node:hover,.execution-focus .pflow-node:focus-within{opacity:1}
 
 /* 100% 桌面顯示：元件依可用欄寬調整，避免日期與操作被擠壓。 */
+/* 訊息與批次工具列都在底部置中：有選取工作時，訊息往上移到工具列上方 */
+body:has(.batchbar) .toasts{bottom:calc(var(--tray-h,0px) + max(var(--wf-batch-space,0px),64px) + var(--footer-h,34px) + 14px)}
 body.drawer-open .toasts{bottom:max(var(--detail-toast-bottom,112px),calc(var(--tray-h,0px) + var(--footer-h,34px) + 14px));max-height:35vh;overflow-y:auto}
 .drawer .dcol.dates{container-type:inline-size}
 @container(max-width:340px){.pb-remind .remind-row{flex-direction:column}.pb-remind .remind-row input[type=date],.pb-remind .remind-row input[type=time]{width:100%;flex:none}}
