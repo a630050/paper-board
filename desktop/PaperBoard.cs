@@ -6,6 +6,8 @@
 // 安全：只聽 127.0.0.1；每次啟動產生隨機權杖，只寫進本服務送出的頁面；
 //       API 檢查 Host、Origin 與權杖；data 資料夾只允許單純檔名；程式類檔案不直接執行。
 // - 代抓 iCal 行事曆（只接受 https；網頁受跨網域限制無法直接讀 Google 行事曆）
+// - 視窗關掉後留在系統匣，時間到由程式提醒；全域快速鍵叫出「快記」小視窗，內容進收件匣
+//   這些設定與排程只存在這台電腦的 %LOCALAPPDATA%\PaperBoard，不進 data 資料夾
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,14 +25,14 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("PaperBoard 紙感工作看板")]
 [assembly: System.Reflection.AssemblyProduct("PaperBoard")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.3.0.0")]
 
 namespace PaperBoard
 {
     static class Program
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.3.0";
         public const int BasePort = 47820;
         public static string BaseDir, AppDir, DataDir, ProfileDir;
         public static int Port;
@@ -38,7 +40,13 @@ namespace PaperBoard
         public static Invoker UI;
         public static long LastBeat = 0;          // 最後一次收到頁面心跳（UTC ticks）
         public static Process EdgeProc;
+        public static long ByeAt = 0;             // 最後一次收到頁面關閉通知（UTC ticks）
+        public static string PageTitle = "";      // 頁面目前的標題，用來找出已開啟的視窗
+        public static string PendingOpen = null;  // 點了提醒後，等頁面來拿的工作編號
         static NotifyIcon tray;
+        static string balloonTask;
+        static ToolStripMenuItem miQuick, miResident, miAuto;
+        static bool noBrowser;
 
         [STAThread]
         static void Main(string[] args)
@@ -48,7 +56,9 @@ namespace PaperBoard
             DataDir = Path.Combine(BaseDir, "data");
             // 每個 PaperBoard 資料夾用自己的視窗快取，同一台電腦放兩份也不會互相混到資料
             ProfileDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PaperBoard", "Profile-" + ShortHash(DataDir.ToLowerInvariant()));
-            bool noBrowser = Array.IndexOf(args, "--no-browser") >= 0;
+            // 開機啟動用的小幫手：雲端硬碟可能比較晚掛載，等到程式檔出現再啟動
+            if (args.Length >= 2 && args[0] == "--wait-start") { Startup.WaitAndStart(args[1]); return; }
+            noBrowser = Array.IndexOf(args, "--no-browser") >= 0 || Array.IndexOf(args, "--tray") >= 0;
 
             if (!File.Exists(Path.Combine(AppDir, "index.html")))
             {
@@ -68,7 +78,7 @@ namespace PaperBoard
                     string who = Ping(p);
                     if (who != null && who.StartsWith("paperboard-desktop") && who.Contains(DataDir.ToLowerInvariant()))
                     {
-                        if (!noBrowser) LaunchWindow(p);
+                        if (!noBrowser && !AskShow(p)) LaunchWindow(p);
                         return;
                     }
                 }
@@ -81,6 +91,7 @@ namespace PaperBoard
 
             Application.EnableVisualStyles();
             UI = new Invoker();
+            Shell.Load(ShortHash(DataDir.ToLowerInvariant()));
             var server = new Server(listener);
             var th = new Thread(server.Run); th.IsBackground = true; th.Start();
 
@@ -88,26 +99,49 @@ namespace PaperBoard
             tray.Icon = TrayIcon();
             tray.Text = "PaperBoard 紙感工作看板";
             var menu = new ContextMenuStrip();
-            menu.Items.Add("開啟工作看板", null, delegate { LaunchWindow(Port); });
+            menu.Items.Add("開啟工作看板", null, delegate { ShowBoard(); });
+            miQuick = new ToolStripMenuItem("快記到收件匣", null, delegate { QuickForm.Popup(); });
+            menu.Items.Add(miQuick);
             menu.Items.Add("開啟資料資料夾", null, delegate { Process.Start("explorer.exe", "\"" + DataDir + "\""); });
             menu.Items.Add(new ToolStripSeparator());
+            miResident = new ToolStripMenuItem("關閉視窗後繼續在背景提醒", null, delegate { Shell.SetResident(!Shell.Resident); });
+            miAuto = new ToolStripMenuItem("登入 Windows 時自動啟動", null, delegate
+            {
+                try { Startup.Set(!Startup.IsOn()); }
+                catch (Exception ex) { MessageBox.Show("無法變更自動啟動：" + ex.Message, "PaperBoard", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            });
+            menu.Items.Add(miResident);
+            menu.Items.Add(miAuto);
+            menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("結束", null, delegate { Quit(); });
+            menu.Opening += delegate
+            {
+                miResident.Checked = Shell.Resident;
+                miAuto.Checked = Startup.IsOn();
+                miQuick.ShortcutKeyDisplayString = Shell.HotkeyOk ? Shell.Hotkey : "";
+            };
             tray.ContextMenuStrip = menu;
-            tray.DoubleClick += delegate { LaunchWindow(Port); };
+            tray.DoubleClick += delegate { ShowBoard(); };
+            tray.BalloonTipClicked += delegate { PendingOpen = balloonTask; ShowBoard(); };
             tray.Visible = true;
+            UI.OnHotkey = delegate { QuickForm.Popup(); };
+            Shell.ApplyHotkey();
 
             if (!noBrowser) LaunchWindow(Port);
 
-            // 視窗關閉、且一段時間沒有心跳就自動結束（背景分頁的計時器可能一分鐘才跑一次，所以給寬一點）
+            // 視窗關閉、且一段時間沒有心跳：有開「背景提醒」就留著，否則自動結束
+            // （背景分頁的計時器可能一分鐘才跑一次，所以給寬一點）
             var watch = new System.Windows.Forms.Timer(); watch.Interval = 15000;
             long started = DateTime.UtcNow.Ticks;
             watch.Tick += delegate
             {
+                try { Shell.FireDue(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                if (Shell.Resident || noBrowser) return;
                 bool edgeAlive = false;
                 try { edgeAlive = EdgeProc != null && !EdgeProc.HasExited; } catch { }
                 long last = Interlocked.Read(ref LastBeat);
                 long idleFrom = last > 0 ? last : started;
-                if (!edgeAlive && !noBrowser && DateTime.UtcNow.Ticks - idleFrom > TimeSpan.FromMinutes(3).Ticks) Quit();
+                if (!edgeAlive && DateTime.UtcNow.Ticks - idleFrom > TimeSpan.FromMinutes(3).Ticks) Quit();
             };
             watch.Start();
             Application.Run();
@@ -115,9 +149,51 @@ namespace PaperBoard
 
         public static void Quit()
         {
+            try { UI.ClearHotkey(); } catch { }
             try { tray.Visible = false; tray.Dispose(); } catch { }
             Application.Exit();
             Environment.Exit(0);
+        }
+
+        /* 頁面是否還開著：75 秒內有心跳，而且之後沒有收到關閉通知 */
+        public static bool PageAlive()
+        {
+            long beat = Interlocked.Read(ref LastBeat);
+            // 關視窗的瞬間瀏覽器可能來不及送出通知，所以也看 Edge 是不是在最後一次心跳之後結束了
+            try { var ep = EdgeProc; if (ep != null && ep.HasExited && ep.ExitTime.ToUniversalTime().Ticks > beat) return false; } catch { }
+            return beat > Interlocked.Read(ref ByeAt) && DateTime.UtcNow.Ticks - beat < TimeSpan.FromSeconds(75).Ticks;
+        }
+
+        /* 顯示系統通知；點一下會開啟看板（帶工作編號時直接打開那件工作）。要在 UI 執行緒呼叫 */
+        public static void Balloon(string title, string text, string taskId)
+        {
+            balloonTask = taskId;
+            title = string.IsNullOrWhiteSpace(title) ? "PaperBoard" : title.Trim();
+            text = string.IsNullOrWhiteSpace(text) ? "點一下開啟工作看板" : text.Trim();
+            if (title.Length > 60) title = title.Substring(0, 59) + "…";
+            if (text.Length > 240) text = text.Substring(0, 239) + "…";
+            tray.ShowBalloonTip(15000, title, text, ToolTipIcon.Info);
+        }
+
+        /* 視窗已經開著就帶到前面，沒有才開新的 */
+        public static void ShowBoard()
+        {
+            IntPtr h = PageAlive() ? Win.FindBoard(PageTitle, EdgeProc) : IntPtr.Zero;
+            if (h != IntPtr.Zero) Win.BringToFront(h); else LaunchWindow(Port);
+        }
+
+        /* 程式已在執行時又點一次圖示：請原本那一份把視窗叫出來（舊版沒有這個功能就回傳 false） */
+        static bool AskShow(int port)
+        {
+            try
+            {
+                Win.AllowAnyForeground();
+                var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/show");
+                req.Method = "POST"; req.ContentLength = 0; req.Timeout = 3000; req.Proxy = null;
+                req.Headers["X-PB-Show"] = "1";
+                using (var res = (HttpWebResponse)req.GetResponse()) return res.StatusCode == HttpStatusCode.NoContent;
+            }
+            catch { return false; }
         }
 
         /* 系統匣用圖示檔裡的小尺寸版本（只有四色方塊，比縮小的大圖清楚） */
@@ -215,6 +291,294 @@ namespace PaperBoard
             var h = Handle; // 建立視窗代碼，讓 Invoke 可用
         }
         public T Run<T>(Func<T> f) { return (T)Invoke(f); }
+
+        // ---------- 全域快速鍵 ----------
+        public Action OnHotkey;
+        const int HotkeyId = 0x5042;
+        bool hotkeySet;
+        [DllImport("user32.dll", SetLastError = true)] static extern bool RegisterHotKey(IntPtr h, int id, uint mods, uint vk);
+        [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
+        public void ClearHotkey() { if (hotkeySet) { UnregisterHotKey(Handle, HotkeyId); hotkeySet = false; } }
+        public bool SetHotkey(uint mods, uint vk)
+        {
+            ClearHotkey();
+            hotkeySet = RegisterHotKey(Handle, HotkeyId, mods | 0x4000 /*MOD_NOREPEAT*/, vk);
+            return hotkeySet;
+        }
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x0312 /*WM_HOTKEY*/ && m.WParam.ToInt32() == HotkeyId && OnHotkey != null) { OnHotkey(); return; }
+            base.WndProc(ref m);
+        }
+    }
+
+    // 找出並帶出已開啟的看板視窗
+    static class Win
+    {
+        delegate bool EnumProc(IntPtr h, IntPtr p);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr p);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int max);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder sb, int max);
+
+        public static void AllowAnyForeground() { try { AllowSetForegroundWindow(-1); } catch { } }
+        public static void BringToFront(IntPtr h) { if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/); SetForegroundWindow(h); }
+        public static IntPtr FindBoard(string title, Process edge)
+        {
+            int edgePid = 0;
+            try { if (edge != null && !edge.HasExited) edgePid = edge.Id; } catch { }
+            IntPtr byPid = IntPtr.Zero, byTitle = IntPtr.Zero;
+            EnumWindows(delegate (IntPtr h, IntPtr p)
+            {
+                if (!IsWindowVisible(h)) return true;
+                var cls = new StringBuilder(64); GetClassName(h, cls, 64);
+                if (cls.ToString() != "Chrome_WidgetWin_1") return true;
+                var cap = new StringBuilder(512); GetWindowText(h, cap, 512);
+                if (cap.Length == 0) return true;
+                uint pid; GetWindowThreadProcessId(h, out pid);
+                if (edgePid != 0 && pid == (uint)edgePid) { if (byPid == IntPtr.Zero) byPid = h; }
+                else if (!string.IsNullOrEmpty(title) && cap.ToString() == title && byTitle == IntPtr.Zero)
+                {
+                    try { using (var pr = Process.GetProcessById((int)pid)) if (pr.ProcessName.Equals("msedge", StringComparison.OrdinalIgnoreCase)) byTitle = h; } catch { }
+                }
+                return true;
+            }, IntPtr.Zero);
+            return byPid != IntPtr.Zero ? byPid : byTitle;
+        }
+    }
+
+    // 這台電腦專用的設定、提醒排程與快記暫存（%LOCALAPPDATA%\PaperBoard\shell-xxxx.json）
+    static class Shell
+    {
+        public static readonly string[] Hotkeys = { "Ctrl+Alt+Q", "Ctrl+Shift+Space", "Ctrl+Alt+N", "Win+Alt+Q" };
+        static readonly object Gate = new object();
+        static string file;
+        static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+        public static bool Resident = true;
+        public static string Hotkey = "Ctrl+Alt+Q";   // 空字串＝不使用
+        public static bool HotkeyOk = false;
+        static List<Dictionary<string, object>> reminders = new List<Dictionary<string, object>>();
+        static List<Dictionary<string, object>> captures = new List<Dictionary<string, object>>();
+        static readonly Dictionary<string, long> claimed = new Dictionary<string, long>();
+
+        public static void Load(string hash)
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PaperBoard");
+            Directory.CreateDirectory(dir);
+            file = Path.Combine(dir, "shell-" + hash + ".json");
+            try
+            {
+                if (!File.Exists(file)) return;
+                var d = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file, Encoding.UTF8));
+                if (d.ContainsKey("resident") && d["resident"] is bool) Resident = (bool)d["resident"];
+                var hk = d.ContainsKey("hotkey") ? d["hotkey"] as string : null;
+                if (hk != null && (hk == "" || Array.IndexOf(Hotkeys, hk) >= 0)) Hotkey = hk;
+                reminders = Rows(d, "reminders"); captures = Rows(d, "captures");
+            }
+            catch (Exception ex)
+            {
+                // 讀不懂就換新檔，但把原檔留著，避免還沒進看板的快記不見
+                Debug.WriteLine(ex);
+                try { File.Copy(file, file + ".bad", true); } catch { }
+            }
+        }
+        public static List<Dictionary<string, object>> Rows(Dictionary<string, object> d, string key)
+        {
+            var list = new List<Dictionary<string, object>>();
+            var arr = (d.ContainsKey(key) ? d[key] : null) as System.Collections.IEnumerable;
+            if (arr != null && !(arr is string)) foreach (var o in arr) { var x = o as Dictionary<string, object>; if (x != null) list.Add(x); }
+            return list;
+        }
+        static void Save()
+        {
+            var d = new Dictionary<string, object> { { "resident", Resident }, { "hotkey", Hotkey }, { "reminders", reminders }, { "captures", captures } };
+            var tmp = file + ".tmp";
+            File.WriteAllText(tmp, Json.Serialize(d), new UTF8Encoding(false));
+            if (File.Exists(file)) File.Replace(tmp, file, null, true); else File.Move(tmp, file);
+        }
+        static string Str(Dictionary<string, object> d, string k, int max)
+        {
+            var v = d.ContainsKey(k) && d[k] != null ? Convert.ToString(d[k]) : "";
+            return v.Length > max ? v.Substring(0, max) : v;
+        }
+        static long NowMs() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
+
+        public static void SetResident(bool on) { lock (Gate) { Resident = on; Save(); } }
+        /* 以下兩個要在 UI 執行緒呼叫 */
+        public static bool SetHotkey(string hk)
+        {
+            lock (Gate) { Hotkey = hk; Save(); }
+            return ApplyHotkey();
+        }
+        public static bool ApplyHotkey()
+        {
+            HotkeyOk = false;
+            if (Hotkey == "") { Program.UI.ClearHotkey(); return true; }
+            uint mods = 0, vk = 0;
+            foreach (var part in Hotkey.Split('+'))
+            {
+                if (part == "Ctrl") mods |= 2; else if (part == "Alt") mods |= 1; else if (part == "Shift") mods |= 4; else if (part == "Win") mods |= 8;
+                else if (part == "Space") vk = 0x20; else vk = part[0];
+            }
+            HotkeyOk = Program.UI.SetHotkey(mods, vk);
+            return HotkeyOk;
+        }
+
+        // ---------- 提醒：頁面每次變更就送來整份「還沒到的提醒」 ----------
+        public static int SetReminders(List<Dictionary<string, object>> items)
+        {
+            var list = new List<Dictionary<string, object>>();
+            foreach (var x in items)
+            {
+                long at; if (!long.TryParse(Str(x, "at", 20), out at) || at <= 0) continue;
+                list.Add(new Dictionary<string, object> { { "id", Str(x, "id", 20) }, { "at", at }, { "title", Str(x, "title", 200) }, { "body", Str(x, "body", 300) } });
+                if (list.Count >= 500) break;
+            }
+            lock (Gate) { reminders = list; Save(); }
+            return list.Count;
+        }
+        /* 頁面開著時由頁面提醒；超過 3 分鐘還沒處理（例如視窗被系統休眠）才由程式補上 */
+        public static void FireDue()
+        {
+            var due = new List<Dictionary<string, object>>();
+            long now = NowMs(), limit = Program.PageAlive() ? now - 180000 : now;
+            lock (Gate)
+            {
+                foreach (var x in reminders) if (Convert.ToInt64(x["at"]) <= limit) due.Add(x);
+                if (due.Count == 0) return;
+                foreach (var x in due) reminders.Remove(x);
+                Save();
+            }
+            if (due.Count == 1)
+            {
+                var t = Str(due[0], "title", 200);
+                Program.Balloon("🔔 " + (t == "" ? "未命名工作" : t), Str(due[0], "body", 300), Str(due[0], "id", 20));
+                return;
+            }
+            var sb = new StringBuilder();
+            for (int i = 0; i < due.Count && i < 5; i++) sb.Append("・").Append(Str(due[i], "title", 40)).Append("\n");
+            Program.Balloon("🔔 " + due.Count + " 個工作提醒", sb.ToString(), null);
+        }
+
+        // ---------- 快記：先存在本機，頁面來拿並確認存好後才刪 ----------
+        public static void AddCapture(string text)
+        {
+            lock (Gate)
+            {
+                captures.Add(new Dictionary<string, object> { { "id", Guid.NewGuid().ToString("N") }, { "text", text }, { "at", NowMs() } });
+                Save();
+            }
+        }
+        /* 同一則一分鐘內只給一個視窗，避免開兩個視窗時重複建立 */
+        public static List<Dictionary<string, object>> TakeCaptures()
+        {
+            var list = new List<Dictionary<string, object>>();
+            long now = NowMs();
+            lock (Gate)
+                foreach (var x in captures)
+                {
+                    var id = Str(x, "id", 40); long until;
+                    if (claimed.TryGetValue(id, out until) && until > now) continue;
+                    claimed[id] = now + 60000; list.Add(x);
+                }
+            return list;
+        }
+        public static void AckCaptures(ICollection<string> ids)
+        {
+            lock (Gate)
+            {
+                int n = captures.RemoveAll(delegate (Dictionary<string, object> x) { return ids.Contains(Str(x, "id", 40)); });
+                foreach (var id in ids) claimed.Remove(id);
+                if (n > 0) Save();
+            }
+        }
+    }
+
+    // 登入 Windows 時自動啟動（預設關閉，只有使用者自己打開才會寫入）
+    static class Startup
+    {
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        static string Name() { return "PaperBoard-" + Path.GetFileName(Program.ProfileDir).Replace("Profile-", ""); }
+        static string Helper() { return Path.Combine(Path.GetDirectoryName(Program.ProfileDir), "PaperBoardStart.exe"); }
+        public static bool IsOn()
+        {
+            try { using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(Name()) != null; }
+            catch { return false; }
+        }
+        public static void Set(bool on)
+        {
+            using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey))
+            {
+                if (!on) { k.DeleteValue(Name(), false); return; }
+                // 程式可能放在雲端硬碟，登入當下還沒掛載；所以先啟動本機的小幫手，等程式檔出現再開
+                Directory.CreateDirectory(Path.GetDirectoryName(Helper()));
+                try { File.Copy(Application.ExecutablePath, Helper(), true); } catch (IOException) { if (!File.Exists(Helper())) throw; }
+                k.SetValue(Name(), "\"" + Helper() + "\" --wait-start \"" + Application.ExecutablePath + "\"");
+            }
+        }
+        public static void WaitAndStart(string exe)
+        {
+            if (!exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return;
+            for (int i = 0; i < 120; i++)
+            {
+                if (File.Exists(exe))
+                {
+                    try { var psi = new ProcessStartInfo(exe, "--tray"); psi.UseShellExecute = false; psi.WorkingDirectory = Path.GetDirectoryName(exe); Process.Start(psi); return; }
+                    catch (Exception ex) { Debug.WriteLine(ex); }
+                }
+                Thread.Sleep(5000);
+            }
+        }
+    }
+
+    // 「快記」小視窗：任何程式中按快速鍵叫出，Enter 存進收件匣，Esc 取消
+    class QuickForm : Form
+    {
+        static QuickForm current;
+        readonly TextBox box; readonly Label hint;
+        public static void Popup()
+        {
+            if (current != null && !current.IsDisposed) { current.Activate(); current.box.Focus(); return; }
+            current = new QuickForm(); current.Show(); current.Activate(); current.box.Focus();
+        }
+        QuickForm()
+        {
+            Text = "PaperBoard 快記"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true;
+            BackColor = Color.FromArgb(253, 246, 227); Size = new Size(560, 112); StartPosition = FormStartPosition.Manual;
+            var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + area.Height / 4);
+            var title = new Label { Text = "快記到收件匣", Location = new Point(18, 12), AutoSize = true, ForeColor = Color.FromArgb(120, 90, 40), Font = new Font("Microsoft JhengHei UI", 9.5f, FontStyle.Bold) };
+            box = new TextBox { Location = new Point(20, 38), Width = 520, Font = new Font("Microsoft JhengHei UI", 13f), MaxLength = 500, BorderStyle = BorderStyle.FixedSingle };
+            hint = new Label { Text = "Enter 儲存 · Shift＋Enter 存好再記一則 · Esc 取消", Location = new Point(18, 80), AutoSize = true, ForeColor = Color.FromArgb(130, 120, 100), Font = new Font("Microsoft JhengHei UI", 9f) };
+            Controls.Add(title); Controls.Add(box); Controls.Add(hint);
+            box.KeyDown += delegate (object o, KeyEventArgs e)
+            {
+                if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; Close(); }
+                else if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    var t = box.Text.Trim();
+                    if (t == "") { if (!e.Shift) Close(); return; }
+                    try { Shell.AddCapture(t); }
+                    catch (Exception ex) { hint.ForeColor = Color.Firebrick; hint.Text = "沒有存成功：" + ex.Message; return; }
+                    if (e.Shift) { box.Clear(); hint.Text = "已記下「" + (t.Length > 18 ? t.Substring(0, 18) + "…" : t) + "」，可以繼續輸入"; }
+                    else Close();
+                }
+            };
+            // 點到別處：沒打字就收起來，有打字則留著，避免內容不見
+            Deactivate += delegate { if (box.Text.Trim() == "" && !IsDisposed) BeginInvoke(new Action(Close)); };
+            FormClosed += delegate { current = null; };
+        }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            using (var pen = new Pen(Color.FromArgb(200, 170, 110))) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+        }
     }
 
     class Server
@@ -337,6 +701,14 @@ namespace PaperBoard
             if (r.Method == "GET" && r.Path == "/favicon.ico") { Send(s, 404, "text/plain", null, null); return; }
             if (!r.Path.StartsWith("/api/")) { Send(s, 404, "text/plain", null, null); return; }
 
+            // 再點一次程式圖示時用：只會把視窗叫出來。自訂標頭讓一般網頁無法跨網域呼叫
+            if (r.Method == "POST" && r.Path == "/api/show")
+            {
+                if (!r.Headers.ContainsKey("X-PB-Show") || r.Headers.ContainsKey("Origin")) { SendErr(s, 403, "show"); return; }
+                Program.UI.Run<bool>(delegate { Program.ShowBoard(); return true; });
+                Send(s, 204, "text/plain", null, null); return;
+            }
+
             // 以下都要權杖；瀏覽器若帶 Origin，必須是本服務自己
             string origin, token;
             if (r.Headers.TryGetValue("Origin", out origin) && origin != "http://127.0.0.1:" + Program.Port && origin != "http://localhost:" + Program.Port) { SendErr(s, 403, "origin"); return; }
@@ -347,7 +719,19 @@ namespace PaperBoard
             {
                 switch (r.Path)
                 {
-                    case "/api/heartbeat": Interlocked.Exchange(ref Program.LastBeat, DateTime.UtcNow.Ticks); Send(s, 204, "text/plain", null, null); return;
+                    case "/api/heartbeat":
+                        { var hb = Body(r); if (hb.ContainsKey("title")) Program.PageTitle = hb["title"] as string ?? ""; }
+                        Interlocked.Exchange(ref Program.LastBeat, DateTime.UtcNow.Ticks); Send(s, 204, "text/plain", null, null); return;
+                    case "/api/bye": Interlocked.Exchange(ref Program.ByeAt, DateTime.UtcNow.Ticks); Send(s, 204, "text/plain", null, null); return;
+                    case "/api/reminders": SendJson(s, 200, new Dictionary<string, object> { { "count", Shell.SetReminders(Shell.Rows(Body(r), "items")) } }); return;
+                    case "/api/notify": Notify(r, s); return;
+                    case "/api/capture/take":
+                        {
+                            var open = Interlocked.Exchange(ref Program.PendingOpen, null);
+                            SendJson(s, 200, new Dictionary<string, object> { { "items", Shell.TakeCaptures() }, { "open", open } }); return;
+                        }
+                    case "/api/capture/ack": CaptureAck(r, s); return;
+                    case "/api/shell": ShellSettings(r, s); return;
                     case "/api/info": SendJson(s, 200, new Dictionary<string, object> { { "version", Program.Version }, { "dataDir", Program.DataDir }, { "baseDir", Program.BaseDir } }); return;
                     case "/api/data/list": DataList(s); return;
                     case "/api/data/read": DataRead(r, s); return;
@@ -365,6 +749,42 @@ namespace PaperBoard
             }
             catch (ArgumentException ex) { SendErr(s, 400, ex.Message); }
             catch (Exception ex) { SendErr(s, 500, ex.Message); }
+        }
+
+        static void Notify(Req r, NetworkStream s)
+        {
+            if (r.Method != "POST") { SendErr(s, 400, "method"); return; }
+            var b = Body(r);
+            string title = b.ContainsKey("title") ? b["title"] as string : null, body = b.ContainsKey("body") ? b["body"] as string : null;
+            string id = b.ContainsKey("id") && b["id"] != null ? Convert.ToString(b["id"]) : null;
+            Program.UI.Run<bool>(delegate { Program.Balloon(title, body, id); return true; });
+            Send(s, 204, "text/plain", null, null);
+        }
+        static void CaptureAck(Req r, NetworkStream s)
+        {
+            if (r.Method != "POST") { SendErr(s, 400, "method"); return; }
+            var b = Body(r); var ids = new HashSet<string>();
+            var arr = (b.ContainsKey("ids") ? b["ids"] : null) as System.Collections.IEnumerable;
+            if (arr != null && !(arr is string)) foreach (var o in arr) if (o is string) ids.Add((string)o);
+            Shell.AckCaptures(ids);
+            Send(s, 204, "text/plain", null, null);
+        }
+        /* GET 讀設定；POST 只改有帶的項目 */
+        static void ShellSettings(Req r, NetworkStream s)
+        {
+            if (r.Method == "POST")
+            {
+                var b = Body(r);
+                if (b.ContainsKey("resident") && b["resident"] is bool) Shell.SetResident((bool)b["resident"]);
+                if (b.ContainsKey("autostart") && b["autostart"] is bool) Startup.Set((bool)b["autostart"]);
+                if (b.ContainsKey("hotkey"))
+                {
+                    var hk = b["hotkey"] as string ?? "";
+                    if (hk != "" && Array.IndexOf(Shell.Hotkeys, hk) < 0) throw new ArgumentException("不支援這組快速鍵");
+                    Program.UI.Run<bool>(delegate { return Shell.SetHotkey(hk); });
+                }
+            }
+            SendJson(s, 200, new Dictionary<string, object> { { "resident", Shell.Resident }, { "autostart", Startup.IsOn() }, { "hotkey", Shell.Hotkey }, { "hotkeyOk", Shell.HotkeyOk }, { "hotkeys", Shell.Hotkeys } });
         }
 
         static bool FixedEquals(string a, string b)
